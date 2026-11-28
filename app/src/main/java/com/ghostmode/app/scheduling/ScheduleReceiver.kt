@@ -17,13 +17,14 @@ class ScheduleReceiver : BroadcastReceiver() {
         if (action != ACTION_TICK && action !in SYSTEM_ACTIONS) return
         val graph = context.appGraph
         val appContext = context.applicationContext
+        val boundaryMs = if (action == ACTION_TICK) boundaryOf(intent) else null
         val pendingResult = goAsync()
         graph.actions.launch {
             try {
                 if (action == Intent.ACTION_BOOT_COMPLETED && controller.needsReapply()) {
                     reapply()
                 }
-                applySchedule(graph.state.scheduleEnabled.value, isBoundary = action == ACTION_TICK, context = appContext)
+                applySchedule(boundaryMs, context = appContext)
             } catch (error: Exception) {
                 Log.e(TAG, "Handling $action failed", error)
             } finally {
@@ -35,33 +36,40 @@ class ScheduleReceiver : BroadcastReceiver() {
     }
 
     /**
-     * At a boundary the mode follows the window in both directions. On other events it is only
-     * turned on (catching up a start missed while the phone was off) — never forced off, so a
-     * mode turned on manually survives a reboot.
+     * At a boundary the mode follows the window that starts or ends there (see
+     * [ScheduleWindow.boundaryAction]). On other events it is only turned on, catching up a start
+     * missed while the phone was off, and never forced off, so a mode turned on manually survives
+     * a reboot.
      */
-    private suspend fun com.ghostmode.app.system.GhostActions.applySchedule(
-        enabled: Boolean,
-        isBoundary: Boolean,
-        context: Context
-    ) {
-        if (!enabled) return
+    private suspend fun com.ghostmode.app.system.GhostActions.applySchedule(boundaryMs: Long?, context: Context) {
         val state = context.appGraph.state
-        val inWindow = ScheduleWindow.isActive(
-            System.currentTimeMillis(),
-            state.scheduleStartMinuteOfDay.value,
-            state.scheduleEndMinuteOfDay.value,
-            state.scheduleDays.value
-        )
+        if (!state.scheduleEnabled.value) return
+        val entries = state.schedules.value
         val isOn = state.isOn.value
-        when {
-            inWindow && !isOn -> turnOn()
-            !inWindow && isOn && isBoundary -> turnOff()
+        if (boundaryMs != null) {
+            when (ScheduleWindow.boundaryAction(boundaryMs, entries, isOn)) {
+                ScheduleWindow.BoundaryAction.TURN_ON -> turnOn()
+                ScheduleWindow.BoundaryAction.TURN_OFF -> turnOff()
+                ScheduleWindow.BoundaryAction.NONE -> Unit
+            }
+        } else if (!isOn && ScheduleWindow.isActive(System.currentTimeMillis(), entries)) {
+            turnOn()
         }
+    }
+
+    /** The minute the alarm was set for; alarms armed by 0.2.x carry none, so use the current minute. */
+    private fun boundaryOf(intent: Intent): Long {
+        val armed = intent.getLongExtra(EXTRA_BOUNDARY_MS, 0L)
+        if (armed > 0L) return armed
+        val now = System.currentTimeMillis()
+        return now - now % MINUTE_MS
     }
 
     companion object {
         private const val TAG = "GhostSchedule"
+        private const val MINUTE_MS = 60_000L
         const val ACTION_TICK = "com.ghostmode.app.schedule.TICK"
+        const val EXTRA_BOUNDARY_MS = "boundary_ms"
 
         private val SYSTEM_ACTIONS = setOf(
             Intent.ACTION_BOOT_COMPLETED,

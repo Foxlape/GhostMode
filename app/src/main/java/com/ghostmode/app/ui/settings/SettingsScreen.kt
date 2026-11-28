@@ -22,6 +22,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BatterySaver
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -58,11 +60,14 @@ import com.ghostmode.app.data.ThemeMode
 import com.ghostmode.app.support.UpdateState
 import com.ghostmode.app.ui.Format
 import com.ghostmode.app.ui.MainViewModel
+import com.ghostmode.app.ui.components.CodeBlock
 import com.ghostmode.app.ui.components.ScreenPadding
 import com.ghostmode.app.ui.components.SectionHeader
 import com.ghostmode.app.ui.components.SettingsGroup
 import com.ghostmode.app.ui.components.SettingsRow
 import com.ghostmode.app.ui.components.SwitchRow
+import com.ghostmode.app.ui.components.rememberCopyToClipboard
+import com.ghostmode.app.automation.AutomationReceiver
 import com.ghostmode.app.ui.home.requestIgnoreBatteryOptimizations
 import com.ghostmode.app.ui.home.startActivitySafely
 
@@ -80,16 +85,15 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val notificationEnabled by vm.notificationEnabled.collectAsStateWithLifecycle()
-    val scheduleEnabled by vm.scheduleEnabled.collectAsStateWithLifecycle()
-    val scheduleStart by vm.scheduleStart.collectAsStateWithLifecycle()
-    val scheduleEnd by vm.scheduleEnd.collectAsStateWithLifecycle()
-    val scheduleDays by vm.scheduleDays.collectAsStateWithLifecycle()
+    val schedules by vm.schedules.collectAsStateWithLifecycle()
+    val automationEnabled by vm.automationEnabled.collectAsStateWithLifecycle()
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
     val dynamicColor by vm.dynamicColor.collectAsStateWithLifecycle()
     val updateCheck by vm.updateCheckEnabled.collectAsStateWithLifecycle()
     val updateState by vm.updateState.collectAsStateWithLifecycle()
     val systemStatus by vm.systemStatus.collectAsStateWithLifecycle()
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAutomationHelp by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -118,16 +122,7 @@ fun SettingsScreen(
             SettingsRow(
                 icon = Icons.Outlined.Schedule,
                 title = stringResource(R.string.schedule_title),
-                summary = if (scheduleEnabled) {
-                    stringResource(
-                        R.string.settings_schedule_on,
-                        Format.scheduleDays(context, scheduleDays),
-                        Format.minuteOfDay(context, scheduleStart),
-                        Format.minuteOfDay(context, scheduleEnd)
-                    )
-                } else {
-                    stringResource(R.string.value_off)
-                },
+                summary = Format.scheduleSummary(context, schedules, separator = ", ") ?: stringResource(R.string.value_off),
                 onClick = onEditSchedule
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -149,6 +144,42 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_battery),
                 summary = stringResource(if (systemStatus.isBatteryExempt) R.string.value_unrestricted else R.string.settings_battery_restricted),
                 onClick = { context.requestIgnoreBatteryOptimizations() }
+            )
+        }
+
+        SectionHeader(stringResource(R.string.settings_section_automation))
+        SettingsGroup {
+            SwitchRow(
+                icon = Icons.Outlined.Bolt,
+                title = stringResource(R.string.settings_automation),
+                summary = stringResource(R.string.settings_automation_summary),
+                checked = automationEnabled,
+                onCheckedChange = vm::setAutomationEnabled
+            )
+            if (automationEnabled) {
+                Divider()
+                SettingsRow(
+                    icon = Icons.Outlined.Code,
+                    title = stringResource(R.string.settings_automation_help),
+                    summary = stringResource(R.string.settings_automation_help_summary),
+                    onClick = { showAutomationHelp = true }
+                )
+            }
+        }
+        if (showAutomationHelp) {
+            val copy = rememberCopyToClipboard()
+            val code = automationHelpCode(context.packageName)
+            AlertDialog(
+                onDismissRequest = { showAutomationHelp = false },
+                title = { Text(stringResource(R.string.settings_automation_help)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(stringResource(R.string.automation_help_text), style = MaterialTheme.typography.bodyMedium)
+                        CodeBlock(code)
+                    }
+                },
+                confirmButton = { TextButton(onClick = { copy(code) }) { Text(stringResource(R.string.action_copy)) } },
+                dismissButton = { TextButton(onClick = { showAutomationHelp = false }) { Text(stringResource(R.string.action_close)) } }
             )
         }
 
@@ -267,6 +298,18 @@ fun SettingsScreen(
         )
     }
 }
+
+/** What to type into Tasker, Automate or MacroDroid; not translated, these are literal values. */
+private fun automationHelpCode(packageName: String): String = """
+    |Package: $packageName
+    |Action: ${AutomationReceiver.ACTION_TURN_ON}
+    |        ${AutomationReceiver.ACTION_TURN_OFF}
+    |        ${AutomationReceiver.ACTION_TOGGLE}
+    |Extra (optional): ${AutomationReceiver.EXTRA_MINUTES} = 60
+    |
+    |adb shell am broadcast -p $packageName \
+    |  -a ${AutomationReceiver.ACTION_TURN_ON} --ei ${AutomationReceiver.EXTRA_MINUTES} 60
+""".trimMargin()
 
 @Composable
 private fun Divider() = HorizontalDivider(

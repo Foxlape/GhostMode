@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.ghostmode.app.R
 import com.ghostmode.app.appGraph
 import com.ghostmode.app.data.Preset
+import com.ghostmode.app.data.ScheduleEntry
 import com.ghostmode.app.data.SimSlotMode
 import com.ghostmode.app.data.ThemeMode
 import com.ghostmode.app.domain.DiagnosticsReport
@@ -73,9 +74,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val timerFireAtMs = state.timerFireAtMs
     val sessions = state.sessions
     val scheduleEnabled = state.scheduleEnabled
-    val scheduleStart = state.scheduleStartMinuteOfDay
-    val scheduleEnd = state.scheduleEndMinuteOfDay
-    val scheduleDays = state.scheduleDays
+    val schedules = state.schedules
+    val automationEnabled = state.automationEnabled
     val notificationEnabled = state.notificationEnabled
     val themeMode = state.themeMode
     val dynamicColor = state.dynamicColor
@@ -200,10 +200,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         state.setSimSlotMode(mode)
     }
 
-    fun setSchedule(enabled: Boolean, startMinute: Int, endMinute: Int, days: Int) {
-        state.setSchedule(enabled, startMinute, endMinute, days)
+    fun saveSchedule(entry: ScheduleEntry) {
+        state.saveSchedule(entry)
         ScheduleManager.update(getApplication())
     }
+
+    fun deleteSchedule(id: Int) {
+        state.deleteSchedule(id)
+        ScheduleManager.update(getApplication())
+    }
+
+    fun setAutomationEnabled(enabled: Boolean) = state.setAutomationEnabled(enabled)
 
     fun setNotificationEnabled(enabled: Boolean) = state.setNotificationEnabled(enabled)
 

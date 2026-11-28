@@ -81,6 +81,18 @@
             android:name=".service.TimerReceiver"
             android:exported="false" />
 
+        <!-- Tasker / Automate / MacroDroid / adb (#14). Ignored until enabled in Settings. -->
+        <receiver
+            android:name=".automation.AutomationReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="com.ghostmode.app.action.TURN_ON" />
+                <action android:name="com.ghostmode.app.action.TURN_OFF" />
+                <action android:name="com.ghostmode.app.action.TOGGLE" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".widget.GhostWidgetProvider"
             android:exported="false"

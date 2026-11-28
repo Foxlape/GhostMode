@@ -37,7 +37,9 @@ No airplane mode, no call-blocking rules.
   your own command sets with JSON import and export.
 - **Dual SIM**: make SIM 1, SIM 2 or both unreachable.
 - **Quick Settings tile, home screen widget, launcher shortcuts.**
-- **Schedule** (e.g. every night 23:00–07:30, or weekdays only) and an **auto turn-off timer**.
+- **Schedule** as a list of windows, like alarms: every night 23:00–07:30, weekdays 8:00–20:00 with a lunch break,
+  and so on. Plus an **auto turn-off timer**.
+- **Automation**: Tasker, Automate, MacroDroid or `adb` can turn the mode on and off, see [Automation](#automation).
 - **Reboot-aware**: re-applies itself after a restart when root / Sui is available, otherwise shows a notification.
 - **Diagnostics** per SIM, a full **command log** and **statistics**.
 - Material You design, dark and light themes, English, Russian and Simplified Chinese.
@@ -82,6 +84,24 @@ Verify with `apksigner verify --print-certs GhostMode-vX.Y.Z.apk`.
 
 Not working? Open *Settings → Diagnostics* and *Command log*, then
 [open an issue](https://github.com/Foxlape/GhostMode/issues/new/choose) with the copied log.
+
+## Automation
+
+Turn on Settings → Automation, then send a broadcast from Tasker, Automate, MacroDroid or `adb`:
+
+| Field | Value |
+|---|---|
+| Package | `com.ghostmode.app` (required: Android drops broadcasts to apps that don't name the package) |
+| Action | `com.ghostmode.app.action.TURN_ON`, `com.ghostmode.app.action.TURN_OFF` or `com.ghostmode.app.action.TOGGLE` |
+| Extra (optional) | `minutes`: turn the mode off again after that many minutes |
+
+```sh
+adb shell am broadcast -p com.ghostmode.app -a com.ghostmode.app.action.TURN_ON --ei minutes 60
+```
+
+Conditions such as "only while Wi-Fi is off" or "only at the office" are easiest to build in the automation app. While
+the switch is off, every request is ignored and noted in the command log. Keep in mind that once it is on, any app on the
+phone can send these broadcasts.
 
 ## How it works
 
@@ -162,7 +182,8 @@ app/src/main/java/com/ghostmode/app/
 ├── domain/            GhostModeController (apply / restore / diagnostics), network masks
 ├── shell/             root and Shizuku executors, Shizuku user service
 ├── system/            GhostActions: entry point for every mode change
-├── scheduling/        schedule and timer alarms, boot handling
+├── scheduling/        schedule windows and timer alarms, boot handling
+├── automation/        broadcasts from Tasker, Automate, MacroDroid, adb
 ├── service/           status notification and its actions
 ├── tile/, widget/     Quick Settings tile, home screen widget
 └── ui/                Jetpack Compose UI (home, presets, settings, tools)

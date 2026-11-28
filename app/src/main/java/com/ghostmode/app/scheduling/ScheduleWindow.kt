@@ -1,5 +1,6 @@
 package com.ghostmode.app.scheduling
 
+import com.ghostmode.app.data.ScheduleEntry
 import java.util.Calendar
 
 /** Daily time window `[start, end)` in minutes of day; wraps over midnight when `start > end`. */
@@ -83,6 +84,40 @@ object ScheduleWindow {
         }
         return best
     }
+
+    /** Whether any enabled window of [entries] is active at [nowMs]. */
+    fun isActive(nowMs: Long, entries: List<ScheduleEntry>): Boolean =
+        entries.any { it.enabled && it.isActiveAt(nowMs) }
+
+    /** Nearest start or end of any enabled window, or `null` if none of them can fire. */
+    fun nextBoundaryMs(nowMs: Long, entries: List<ScheduleEntry>): Long? =
+        entries.filter { it.enabled }
+            .mapNotNull { nextBoundaryMs(nowMs, it.startMinute, it.endMinute, it.days) }
+            .minOrNull()
+
+    enum class BoundaryAction { TURN_ON, TURN_OFF, NONE }
+
+    /**
+     * What to do at [boundaryMs], the minute the alarm was set for (it may fire a little later).
+     * A window starting there turns the mode on. A window ending there turns it off unless another
+     * one is still active, so 8:00 – 12:00 plus 10:00 – 14:00 stays on until 14:00, and the end
+     * of one window does not undo a manual change made inside another.
+     */
+    fun boundaryAction(boundaryMs: Long, entries: List<ScheduleEntry>, isOn: Boolean): BoundaryAction {
+        val enabled = entries.filter { it.enabled }
+        val before = boundaryMs - MINUTE_MS
+        val starts = enabled.any { it.isActiveAt(boundaryMs) && !it.isActiveAt(before) }
+        val ends = enabled.any { !it.isActiveAt(boundaryMs) && it.isActiveAt(before) }
+        return when {
+            starts -> if (isOn) BoundaryAction.NONE else BoundaryAction.TURN_ON
+            ends && isOn && !isActive(boundaryMs, enabled) -> BoundaryAction.TURN_OFF
+            else -> BoundaryAction.NONE
+        }
+    }
+
+    private fun ScheduleEntry.isActiveAt(timeMs: Long): Boolean = isActive(timeMs, startMinute, endMinute, days)
+
+    private const val MINUTE_MS = 60_000L
 
     private fun atMinute(day: Calendar, minuteOfDay: Int): Long = (day.clone() as Calendar).apply {
         set(Calendar.HOUR_OF_DAY, minuteOfDay / 60)

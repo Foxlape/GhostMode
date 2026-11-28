@@ -48,10 +48,9 @@ class GhostStateRepository(
     private val simSlotModeFlow = MutableStateFlow(SimSlotMode.fromStorage(store.getString(KEY_SIM_SLOT_MODE)))
     private val activePresetIdFlow = MutableStateFlow(store.getString(KEY_ACTIVE_PRESET_ID) ?: BuiltInPresets.DEFAULT_ID)
     private val notificationEnabledFlow = MutableStateFlow(store.getBoolean(KEY_NOTIFICATION_ENABLED, false))
-    private val scheduleEnabledFlow = MutableStateFlow(store.getBoolean(KEY_SCHEDULE_ENABLED, false))
-    private val scheduleStartFlow = MutableStateFlow(store.getInt(KEY_SCHEDULE_START_MINUTE, DEFAULT_SCHEDULE_START))
-    private val scheduleEndFlow = MutableStateFlow(store.getInt(KEY_SCHEDULE_END_MINUTE, DEFAULT_SCHEDULE_END))
-    private val scheduleDaysFlow = MutableStateFlow(store.getInt(KEY_SCHEDULE_DAYS, ScheduleWindow.ALL_DAYS))
+    private val schedulesFlow = MutableStateFlow(loadSchedules())
+    private val scheduleEnabledFlow = MutableStateFlow(hasActiveWindow(schedulesFlow.value))
+    private val automationEnabledFlow = MutableStateFlow(store.getBoolean(KEY_AUTOMATION_ENABLED, false))
     private val themeModeFlow = MutableStateFlow(ThemeMode.fromStorage(store.getString(KEY_THEME_MODE)))
     private val dynamicColorFlow = MutableStateFlow(store.getBoolean(KEY_DYNAMIC_COLOR, false))
     private val timerFireAtFlow = MutableStateFlow(store.getLong(KEY_TIMER_FIRE_AT, NONE))
@@ -66,12 +65,15 @@ class GhostStateRepository(
     val simSlotMode: StateFlow<SimSlotMode> = simSlotModeFlow.asStateFlow()
     val activePresetId: StateFlow<String> = activePresetIdFlow.asStateFlow()
     val notificationEnabled: StateFlow<Boolean> = notificationEnabledFlow.asStateFlow()
-    val scheduleEnabled: StateFlow<Boolean> = scheduleEnabledFlow.asStateFlow()
-    val scheduleStartMinuteOfDay: StateFlow<Int> = scheduleStartFlow.asStateFlow()
-    val scheduleEndMinuteOfDay: StateFlow<Int> = scheduleEndFlow.asStateFlow()
 
-    /** Days the window starts on, see [ScheduleWindow.dayBit]. Older versions ran every day. */
-    val scheduleDays: StateFlow<Int> = scheduleDaysFlow.asStateFlow()
+    /** Time windows of the schedule (#14), in the order they were added. */
+    val schedules: StateFlow<List<ScheduleEntry>> = schedulesFlow.asStateFlow()
+
+    /** `true` while at least one window is enabled and can fire. */
+    val scheduleEnabled: StateFlow<Boolean> = scheduleEnabledFlow.asStateFlow()
+
+    /** Whether other apps (Tasker, Automate, MacroDroid, adb) may turn the mode on and off. */
+    val automationEnabled: StateFlow<Boolean> = automationEnabledFlow.asStateFlow()
     val themeMode: StateFlow<ThemeMode> = themeModeFlow.asStateFlow()
     val dynamicColor: StateFlow<Boolean> = dynamicColorFlow.asStateFlow()
     val timerFireAtMs: StateFlow<Long> = timerFireAtFlow.asStateFlow()
@@ -147,17 +149,58 @@ class GhostStateRepository(
         store.edit { putBoolean(KEY_NOTIFICATION_ENABLED, value) }
     }
 
-    fun setSchedule(enabled: Boolean, startMinuteOfDay: Int, endMinuteOfDay: Int, days: Int = ScheduleWindow.ALL_DAYS) {
-        scheduleEnabledFlow.value = enabled
-        scheduleStartFlow.value = startMinuteOfDay
-        scheduleEndFlow.value = endMinuteOfDay
-        scheduleDaysFlow.value = days
-        store.edit {
-            putBoolean(KEY_SCHEDULE_ENABLED, enabled)
-            putInt(KEY_SCHEDULE_START_MINUTE, startMinuteOfDay)
-            putInt(KEY_SCHEDULE_END_MINUTE, endMinuteOfDay)
-            putInt(KEY_SCHEDULE_DAYS, days)
+    /** Adds [entry] when its id is [ScheduleEntry.NEW_ID], otherwise replaces the window with the same id. */
+    fun saveSchedule(entry: ScheduleEntry): ScheduleEntry {
+        val current = schedulesFlow.value
+        val saved = if (entry.id == ScheduleEntry.NEW_ID) {
+            entry.copy(id = (current.maxOfOrNull { it.id } ?: 0) + 1)
+        } else {
+            entry
         }
+        val updated = if (current.any { it.id == saved.id }) {
+            current.map { if (it.id == saved.id) saved else it }
+        } else {
+            current + saved
+        }
+        writeSchedules(updated)
+        return saved
+    }
+
+    fun deleteSchedule(id: Int) {
+        writeSchedules(schedulesFlow.value.filterNot { it.id == id })
+    }
+
+    fun setAutomationEnabled(enabled: Boolean) {
+        automationEnabledFlow.value = enabled
+        store.edit { putBoolean(KEY_AUTOMATION_ENABLED, enabled) }
+    }
+
+    private fun writeSchedules(entries: List<ScheduleEntry>) {
+        schedulesFlow.value = entries
+        scheduleEnabledFlow.value = hasActiveWindow(entries)
+        store.edit { putString(KEY_SCHEDULES, ScheduleEntry.toJson(entries)) }
+    }
+
+    private fun hasActiveWindow(entries: List<ScheduleEntry>): Boolean = entries.any { it.enabled && it.isValid }
+
+    /**
+     * Versions up to 0.2.x kept a single window under separate keys. A window that was ever saved
+     * becomes the first entry and keeps its on/off state; a never used schedule starts empty.
+     */
+    private fun loadSchedules(): List<ScheduleEntry> {
+        ScheduleEntry.fromJson(store.getString(KEY_SCHEDULES))?.let { return it }
+        val legacyStart = store.getInt(KEY_SCHEDULE_START_MINUTE, LEGACY_NOT_SET)
+        val legacyEnd = store.getInt(KEY_SCHEDULE_END_MINUTE, LEGACY_NOT_SET)
+        if (legacyStart == LEGACY_NOT_SET || legacyEnd == LEGACY_NOT_SET) return emptyList()
+        return listOf(
+            ScheduleEntry(
+                id = 1,
+                startMinute = legacyStart,
+                endMinute = legacyEnd,
+                days = store.getInt(KEY_SCHEDULE_DAYS, ScheduleWindow.ALL_DAYS),
+                enabled = store.getBoolean(KEY_SCHEDULE_ENABLED, false)
+            )
+        )
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -281,6 +324,9 @@ class GhostStateRepository(
         private const val KEY_SCHEDULE_START_MINUTE = "schedule_start_minute"
         private const val KEY_SCHEDULE_END_MINUTE = "schedule_end_minute"
         private const val KEY_SCHEDULE_DAYS = "schedule_days"
+        private const val KEY_SCHEDULES = "schedules"
+        private const val KEY_AUTOMATION_ENABLED = "automation_enabled"
+        private const val LEGACY_NOT_SET = -1
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val KEY_IMS_UNBOUND_AT_BOOT = "ims_unbound_at_boot"
@@ -290,7 +336,5 @@ class GhostStateRepository(
         private const val KEY_APPLIED_SNAPSHOT = "applied_snapshot"
 
         private const val SESSION_CAPACITY = 500
-        private const val DEFAULT_SCHEDULE_START = 23 * 60
-        private const val DEFAULT_SCHEDULE_END = 8 * 60
     }
 }

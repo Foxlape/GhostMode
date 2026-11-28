@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.ghostmode.app.data.ScheduleEntry
 import java.util.Calendar
 
 class ScheduleWindowTest {
@@ -104,6 +105,71 @@ class ScheduleWindowTest {
         assertFalse(ScheduleWindow.isActive(at(friday, 12), 8 * 60, 20 * 60, 0))
         assertEquals(null, ScheduleWindow.nextBoundaryMs(at(friday, 12), 8 * 60, 20 * 60, 0))
     }
+
+    // #14: workdays with a lunch break, and a later window overlapping the morning one.
+    private val morning = ScheduleEntry(1, 8 * 60, 12 * 60, ScheduleWindow.WEEKDAYS)
+    private val afternoon = ScheduleEntry(2, 13 * 60, 20 * 60, ScheduleWindow.WEEKDAYS)
+    private val lateMorning = ScheduleEntry(3, 10 * 60, 14 * 60, ScheduleWindow.WEEKDAYS)
+
+    @Test
+    fun severalWindows_activeWhileAnyIs() {
+        val windows = listOf(morning, afternoon)
+        assertTrue(ScheduleWindow.isActive(at(friday, 9), windows))
+        assertFalse(ScheduleWindow.isActive(at(friday, 12, 30), windows))
+        assertTrue(ScheduleWindow.isActive(at(friday, 15), windows))
+        assertFalse(ScheduleWindow.isActive(at(saturday, 9), windows))
+        assertFalse(ScheduleWindow.isActive(at(friday, 9), listOf(morning.copy(enabled = false), afternoon)))
+    }
+
+    @Test
+    fun severalWindows_nextBoundaryIsTheNearest() {
+        val windows = listOf(afternoon, morning)
+        assertEquals(at(friday, 12), ScheduleWindow.nextBoundaryMs(at(friday, 9), windows))
+        assertEquals(at(friday, 13), ScheduleWindow.nextBoundaryMs(at(friday, 12, 30), windows))
+        assertEquals(at(monday, 8), ScheduleWindow.nextBoundaryMs(at(friday, 21), windows))
+        assertEquals(null, ScheduleWindow.nextBoundaryMs(at(friday, 9), listOf(morning.copy(enabled = false))))
+    }
+
+    @Test
+    fun boundary_lunchBreakTurnsOffAndBackOn() {
+        val windows = listOf(morning, afternoon)
+        assertEquals(ScheduleWindow.BoundaryAction.TURN_ON, ScheduleWindow.boundaryAction(at(friday, 8), windows, isOn = false))
+        assertEquals(ScheduleWindow.BoundaryAction.TURN_OFF, ScheduleWindow.boundaryAction(at(friday, 12), windows, isOn = true))
+        assertEquals(ScheduleWindow.BoundaryAction.TURN_ON, ScheduleWindow.boundaryAction(at(friday, 13), windows, isOn = false))
+        assertEquals(ScheduleWindow.BoundaryAction.TURN_OFF, ScheduleWindow.boundaryAction(at(friday, 20), windows, isOn = true))
+    }
+
+    @Test
+    fun boundary_overlappingWindowKeepsTheModeOn() {
+        val windows = listOf(morning, lateMorning)
+        // 10:00 starts the second window while the first is running: nothing to do.
+        assertEquals(ScheduleWindow.BoundaryAction.NONE, ScheduleWindow.boundaryAction(at(friday, 10), windows, isOn = true))
+        // 12:00 ends the first one, but 10:00 – 14:00 is still active.
+        assertEquals(ScheduleWindow.BoundaryAction.NONE, ScheduleWindow.boundaryAction(at(friday, 12), windows, isOn = true))
+        assertEquals(ScheduleWindow.BoundaryAction.TURN_OFF, ScheduleWindow.boundaryAction(at(friday, 14), windows, isOn = true))
+    }
+
+    @Test
+    fun boundary_endOfOneWindowDoesNotUndoAManualChange() {
+        // Turned off by hand at 11:00; the end of the first window at 12:00 must not turn it back on.
+        val windows = listOf(morning, lateMorning)
+        assertEquals(ScheduleWindow.BoundaryAction.NONE, ScheduleWindow.boundaryAction(at(friday, 12), windows, isOn = false))
+    }
+
+    @Test
+    fun boundary_backToBackWindowsStayOn() {
+        val windows = listOf(morning, ScheduleEntry(4, 12 * 60, 18 * 60, ScheduleWindow.WEEKDAYS))
+        assertEquals(ScheduleWindow.BoundaryAction.NONE, ScheduleWindow.boundaryAction(at(friday, 12), windows, isOn = true))
+    }
+
+    @Test
+    fun boundary_overnightWindowEndsOnTheNextDay() {
+        val night = listOf(ScheduleEntry(5, 23 * 60, 8 * 60, dayBitOf(Calendar.FRIDAY)))
+        assertEquals(ScheduleWindow.BoundaryAction.TURN_ON, ScheduleWindow.boundaryAction(at(friday, 23), night, isOn = false))
+        assertEquals(ScheduleWindow.BoundaryAction.TURN_OFF, ScheduleWindow.boundaryAction(at(saturday, 8), night, isOn = true))
+    }
+
+    private fun dayBitOf(calendarDay: Int) = ScheduleWindow.dayBit(calendarDay)
 
     @Test
     fun weekOrder_followsTheLocale() {

@@ -195,7 +195,6 @@
     <string name="settings_section_about">About</string>
     <string name="settings_notification">Status notification</string>
     <string name="settings_notification_summary">Ongoing notification with elapsed time and a “Turn off” button</string>
-    <string name="settings_schedule_on">%1$s, %2$s – %3$s</string>
     <string name="settings_exact_alarms">Alarms &amp; reminders</string>
     <string name="settings_exact_alarms_denied">Not allowed — schedule may be late</string>
     <string name="settings_battery">Background work</string>
@@ -314,4 +313,20 @@
     <string name="shortcut_turn_off">Turn off</string>
     <string name="shortcut_timer_1h">For 1 hour</string>
     <string name="shortcut_timer_1h_long">Turn on for 1 hour</string>
+    <string name="schedule_new_window">New time window</string>
+    <string name="schedule_edit_window">Time window</string>
+    <string name="schedule_add">Add window</string>
+    <string name="schedule_list_empty">No windows yet. Add one, for example weekdays 8:00 – 20:00.</string>
+    <string name="schedule_overlap_hint">Ghost Mode stays on while any window is active, so windows can overlap. When one window ends and another is still running, the mode stays on.</string>
+    <string name="settings_section_automation">Automation</string>
+    <string name="settings_automation">Automation apps</string>
+    <string name="settings_automation_summary">Let Tasker, Automate, MacroDroid or adb turn Ghost Mode on and off. Any app on this phone will be able to do it.</string>
+    <string name="settings_automation_help">How to set it up</string>
+    <string name="settings_automation_help_summary">Package, actions and an example</string>
+    <string name="automation_help_text">Send a broadcast with these values. The package has to be set, otherwise Android won\'t deliver it. Requests that arrive while the switch is off are noted in the command log.</string>
+    <string name="action_copy">Copy</string>
+    <plurals name="schedule_windows">
+        <item quantity="one">%d window</item>
+        <item quantity="other">%d windows</item>
+    </plurals>
 </resources>

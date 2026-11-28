@@ -1,0 +1,4 @@
+Several schedule windows and automation apps.
+• The schedule is a list of windows like alarms, each with its own days and switch. Windows may overlap
+• Tasker, Automate, MacroDroid or adb can turn Ghost Mode on and off (Settings → Automation)
+• Diagnostics no longer list unrelated apps as IMS packages
