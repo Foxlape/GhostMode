@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
 import com.ghostmode.app.ui.home.HomeScreen
 import com.ghostmode.app.ui.presets.PresetsScreen
+import com.ghostmode.app.ui.schedule.SchedulesScreen
 import com.ghostmode.app.ui.settings.SettingsScreen
 import com.ghostmode.app.ui.tools.AboutScreen
 import com.ghostmode.app.ui.tools.DiagnosticsScreen
@@ -59,9 +60,9 @@ enum class Tab(val label: Int, val icon: ImageVector, val selectedIcon: ImageVec
     SETTINGS(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings)
 }
 
-enum class Page { DIAGNOSTICS, LOG, STATS, ABOUT }
+enum class Page { SCHEDULE, DIAGNOSTICS, LOG, STATS, ABOUT }
 
-private enum class Sheet { SCHEDULE, SIM }
+private enum class Sheet { SIM }
 
 /** Callbacks that need the Activity (permissions, file pickers, external links). */
 data class AppHost(
@@ -126,6 +127,7 @@ fun GhostApp(vm: MainViewModel, host: AppHost, initialTab: Tab = Tab.HOME, initi
                     onSheet = { sheet = it },
                     snackbar = snackbar
                 )
+                Page.SCHEDULE -> SchedulesScreen(vm, onBack = ::pop)
                 Page.DIAGNOSTICS -> DiagnosticsScreen(vm, onBack = ::pop, onOpenLog = { push(Page.LOG) })
                 Page.LOG -> LogScreen(vm, onBack = ::pop)
                 Page.STATS -> StatsScreen(vm, onBack = ::pop)
@@ -138,13 +140,6 @@ fun GhostApp(vm: MainViewModel, host: AppHost, initialTab: Tab = Tab.HOME, initi
     }
 
     when (sheet) {
-        Sheet.SCHEDULE -> {
-            val enabled by vm.scheduleEnabled.collectAsStateWithLifecycle()
-            val start by vm.scheduleStart.collectAsStateWithLifecycle()
-            val end by vm.scheduleEnd.collectAsStateWithLifecycle()
-            val days by vm.scheduleDays.collectAsStateWithLifecycle()
-            ScheduleSheet(enabled, start, end, days, onApply = vm::setSchedule, onDismiss = { sheet = null })
-        }
         Sheet.SIM -> {
             val mode by vm.simSlotMode.collectAsStateWithLifecycle()
             val isOn by vm.isOn.collectAsStateWithLifecycle()
@@ -192,7 +187,7 @@ private fun MainTabs(
                     onOpenPresets = { onTabChange(Tab.PRESETS) },
                     onOpenDiagnostics = { onOpen(Page.DIAGNOSTICS) },
                     onOpenStats = { onOpen(Page.STATS) },
-                    onEditSchedule = { onSheet(Sheet.SCHEDULE) },
+                    onEditSchedule = { onOpen(Page.SCHEDULE) },
                     onEditSim = { onSheet(Sheet.SIM) },
                     onOpenUrl = host.onOpenUrl
                 )
@@ -201,7 +196,7 @@ private fun MainTabs(
                     vm = vm,
                     contentPadding = padding,
                     onNotificationToggle = host.onNotificationToggle,
-                    onEditSchedule = { onSheet(Sheet.SCHEDULE) },
+                    onEditSchedule = { onOpen(Page.SCHEDULE) },
                     onAddTile = host.onAddTile,
                     onOpenDiagnostics = { onOpen(Page.DIAGNOSTICS) },
                     onOpenLog = { onOpen(Page.LOG) },

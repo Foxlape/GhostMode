@@ -600,6 +600,19 @@ class GhostModeControllerTest {
         assertEquals(listOf("org.codeaurora.ims"), report.disabledImsPackages)
     }
 
+    @Test
+    fun diagnostics_ignoresPackagesThatOnlyContainIms() = runTest {
+        // #7: "acidburn.stims" is not an IMS package, and Shizuku may not enable it.
+        shell.on(
+            "pm list packages -d",
+            stdout = "package:acidburn.stims\npackage:com.sec.imsservice\npackage:com.claims.app\n"
+        )
+
+        val report = controller.runDiagnostics()!!
+
+        assertEquals(listOf("com.sec.imsservice"), report.disabledImsPackages)
+    }
+
     private companion object {
         const val ORIGINAL_MASK = "11001111101111111111"
     }

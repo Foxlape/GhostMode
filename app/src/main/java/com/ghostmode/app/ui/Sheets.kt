@@ -16,13 +16,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import android.text.format.DateFormat
 import com.ghostmode.app.R
+import com.ghostmode.app.data.ScheduleEntry
 import com.ghostmode.app.data.SimSlotMode
 import com.ghostmode.app.scheduling.ScheduleWindow
 import com.ghostmode.app.ui.home.simLabel
@@ -101,21 +102,19 @@ fun SimSheet(
     }
 }
 
+/** Editor for one schedule window; [onDelete] is `null` for a window that is not saved yet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleSheet(
-    enabled: Boolean,
-    startMinute: Int,
-    endMinute: Int,
-    days: Int,
-    onApply: (Boolean, Int, Int, Int) -> Unit,
+    entry: ScheduleEntry,
+    onSave: (ScheduleEntry) -> Unit,
+    onDelete: (() -> Unit)?,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    var isEnabled by rememberSaveable { mutableStateOf(enabled) }
-    var start by rememberSaveable { mutableIntStateOf(startMinute) }
-    var end by rememberSaveable { mutableIntStateOf(endMinute) }
-    var selectedDays by rememberSaveable { mutableIntStateOf(days) }
+    var start by rememberSaveable { mutableIntStateOf(entry.startMinute) }
+    var end by rememberSaveable { mutableIntStateOf(entry.endMinute) }
+    var selectedDays by rememberSaveable { mutableIntStateOf(entry.days) }
     var picking by rememberSaveable { mutableStateOf<String?>(null) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -123,22 +122,15 @@ fun ScheduleSheet(
             Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.schedule_title), style = MaterialTheme.typography.titleLarge)
-                    Text(
-                        stringResource(R.string.schedule_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(checked = isEnabled, onCheckedChange = { isEnabled = it })
-            }
+            Text(
+                stringResource(if (onDelete == null) R.string.schedule_new_window else R.string.schedule_edit_window),
+                style = MaterialTheme.typography.titleLarge
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TimeBox(stringResource(R.string.schedule_from), Format.minuteOfDay(context, start), isEnabled, Modifier.weight(1f)) { picking = "start" }
-                TimeBox(stringResource(R.string.schedule_to), Format.minuteOfDay(context, end), isEnabled, Modifier.weight(1f)) { picking = "end" }
+                TimeBox(stringResource(R.string.schedule_from), Format.minuteOfDay(context, start), true, Modifier.weight(1f)) { picking = "start" }
+                TimeBox(stringResource(R.string.schedule_to), Format.minuteOfDay(context, end), true, Modifier.weight(1f)) { picking = "end" }
             }
-            DayPicker(selectedDays, isEnabled) { selectedDays = it }
+            DayPicker(selectedDays, true) { selectedDays = it }
             val length = ScheduleWindow.durationMinutes(start, end)
             val noDays = selectedDays and ScheduleWindow.ALL_DAYS == 0
             val everyDay = selectedDays and ScheduleWindow.ALL_DAYS == ScheduleWindow.ALL_DAYS
@@ -153,21 +145,31 @@ fun ScheduleSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (start == end || noDays) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Text(
-                if (start > end && !everyDay) {
-                    stringResource(R.string.schedule_overnight_hint) + "\n" + stringResource(R.string.schedule_hint)
-                } else {
-                    stringResource(R.string.schedule_hint)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            if (start > end && !everyDay) {
+                Text(
+                    stringResource(R.string.schedule_overnight_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (onDelete != null) {
+                    TextButton(
+                        onClick = {
+                            onDelete()
+                            onDismiss()
+                        },
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) { Text(stringResource(R.string.action_delete)) }
+                }
+                Spacer(Modifier.weight(1f))
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                Spacer(Modifier.width(8.dp))
                 Button(
-                    enabled = !isEnabled || (start != end && !noDays),
+                    enabled = start != end && !noDays,
                     onClick = {
-                        onApply(isEnabled, start, end, selectedDays)
+                        // Saving a window means it should run, like setting an alarm.
+                        onSave(entry.copy(startMinute = start, endMinute = end, days = selectedDays, enabled = true))
                         onDismiss()
                     }
                 ) { Text(stringResource(R.string.action_save)) }

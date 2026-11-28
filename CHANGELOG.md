@@ -6,6 +6,30 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-11-28
+
+### Added
+
+- **Several schedule windows, like alarms ([#14](https://github.com/Foxlape/GhostMode/issues/14)).** The schedule is
+  now a list of time windows, each with its own days and its own switch: weekdays 8:00 – 12:00 and 13:00 – 20:00 with a
+  lunch break, weekend mornings 5:00 – 12:00, and so on. Ghost Mode is on while any window is active, so windows may
+  overlap. A window that ends while another one is running leaves the mode on, and the end of one window doesn't undo
+  a change you made by hand inside another. The single window from 0.2.x becomes the first entry and keeps its on/off
+  state.
+- **Automation apps ([#14](https://github.com/Foxlape/GhostMode/issues/14)).** Tasker, Automate, MacroDroid or `adb` can
+  turn Ghost Mode on, off or toggle it with a broadcast (`com.ghostmode.app.action.TURN_ON`, `TURN_OFF`, `TOGGLE`, with
+  an optional `minutes` extra for the auto turn-off timer). That also covers conditions such as "only while Wi-Fi is
+  off". Off by default: Settings → Automation. Requests that arrive while it is off are noted in the command log.
+
+### Fixed
+
+- **Diagnostics listed unrelated apps as disabled IMS packages ([#7](https://github.com/Foxlape/GhostMode/issues/7)).**
+  Any package with "ims" in its name counted, so `acidburn.stims` showed up and "Enable packages" failed on it with a
+  `SecurityException`. Only packages with a name part starting with "ims" count now, such as `com.sec.imsservice` or
+  `org.codeaurora.ims`. The same check decides which disabled packages appear in the command log.
+- **The IMS package list in diagnostics failed on Samsung with Secure Folder.** It now asks for user 0 only, like the
+  disabled-package list since 0.2.4.
+
 ## [0.2.6] — 2026-11-28
 
 ### Changed
@@ -296,6 +320,7 @@ First public release: Shizuku and root backends, presets for Pixel / AOSP, Xiaom
 Android 9–11, custom presets with JSON import/export, Quick Settings tile, home screen widget, daily schedule,
 usage statistics, English and Russian UI.
 
+[0.3.0]: https://github.com/Foxlape/GhostMode/compare/v0.2.6...v0.3.0
 [0.2.6]: https://github.com/Foxlape/GhostMode/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/Foxlape/GhostMode/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/Foxlape/GhostMode/compare/v0.2.3...v0.2.4

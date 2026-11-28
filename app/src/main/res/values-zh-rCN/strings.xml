@@ -191,7 +191,6 @@
     <string name="settings_section_about">关于</string>
     <string name="settings_notification">状态通知</string>
     <string name="settings_notification_summary">显示已用时间和“关闭”按钮的常驻通知</string>
-    <string name="settings_schedule_on">%1$s，%2$s – %3$s</string>
     <string name="settings_exact_alarms">闹钟和提醒</string>
     <string name="settings_exact_alarms_denied">未允许：定时计划可能延迟</string>
     <string name="settings_battery">后台运行</string>
@@ -307,4 +306,19 @@
     <string name="shortcut_turn_off">关闭</string>
     <string name="shortcut_timer_1h">开启 1 小时</string>
     <string name="shortcut_timer_1h_long">开启 1 小时</string>
+    <string name="schedule_new_window">新时段</string>
+    <string name="schedule_edit_window">时段</string>
+    <string name="schedule_add">添加时段</string>
+    <string name="schedule_list_empty">还没有时段。添加一个，例如工作日 8:00 – 20:00。</string>
+    <string name="schedule_overlap_hint">只要有任一时段生效，模式就保持开启，因此时段可以重叠。某个时段结束时，如果另一个时段仍在进行，模式不会关闭。</string>
+    <string name="settings_section_automation">自动化</string>
+    <string name="settings_automation">自动化应用</string>
+    <string name="settings_automation_summary">允许 Tasker、Automate、MacroDroid 或 adb 开启和关闭 Ghost Mode。手机上的任何应用都将能够这样做。</string>
+    <string name="settings_automation_help">设置方法</string>
+    <string name="settings_automation_help_summary">包名、操作和示例</string>
+    <string name="automation_help_text">使用以下值发送广播。必须指定包名，否则 Android 不会投递。开关关闭时收到的请求会记录在命令日志中。</string>
+    <string name="action_copy">复制</string>
+    <plurals name="schedule_windows">
+        <item quantity="other">%d 个时段</item>
+    </plurals>
 </resources>

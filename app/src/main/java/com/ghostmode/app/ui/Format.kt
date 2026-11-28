@@ -6,6 +6,7 @@ import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.ghostmode.app.R
+import com.ghostmode.app.data.ScheduleEntry
 import com.ghostmode.app.scheduling.ScheduleWindow
 import java.text.DateFormatSymbols
 import java.util.Calendar
@@ -41,6 +42,28 @@ object Format {
     fun date(context: Context, timeMs: Long): String = DateFormat.getMediumDateFormat(context).format(Date(timeMs))
 
     /** "Every day", "Weekdays", "Weekends" or a list of short day names in the locale's week order. */
+    fun window(context: Context, startMinute: Int, endMinute: Int): String =
+        "${minuteOfDay(context, startMinute)} – ${minuteOfDay(context, endMinute)}"
+
+    /**
+     * Short summary of the schedule for tiles and settings rows: the window itself when only one
+     * runs (with its days unless it runs every day), otherwise the number of windows, or `null`
+     * when the schedule is off.
+     */
+    fun scheduleSummary(context: Context, entries: List<ScheduleEntry>, separator: String): String? {
+        val active = entries.filter { it.enabled && it.isValid }
+        return when (active.size) {
+            0 -> null
+            1 -> {
+                val entry = active.single()
+                val hours = window(context, entry.startMinute, entry.endMinute)
+                if (entry.days and ScheduleWindow.ALL_DAYS == ScheduleWindow.ALL_DAYS) hours
+                else hours + separator + scheduleDays(context, entry.days)
+            }
+            else -> context.resources.getQuantityString(R.plurals.schedule_windows, active.size, active.size)
+        }
+    }
+
     fun scheduleDays(context: Context, days: Int): String = when (days and ScheduleWindow.ALL_DAYS) {
         ScheduleWindow.ALL_DAYS -> context.getString(R.string.schedule_every_day)
         ScheduleWindow.WEEKDAYS -> context.getString(R.string.schedule_weekdays)

@@ -59,7 +59,7 @@ class GhostStateRepositoryTest {
     fun stateSurvivesReload() {
         repository.markOn(snapshot())
         repository.setSavedNetworkMask(1, "0101")
-        repository.setSchedule(true, 22 * 60, 7 * 60, ScheduleWindow.WEEKDAYS)
+        repository.saveSchedule(ScheduleEntry(ScheduleEntry.NEW_ID, 22 * 60, 7 * 60, ScheduleWindow.WEEKDAYS))
         repository.setSimSlotMode(SimSlotMode.SIM_2)
 
         val reloaded = GhostStateRepository(store) { now }
@@ -68,10 +68,69 @@ class GhostStateRepositoryTest {
         assertEquals(snapshot(), reloaded.appliedSnapshot.value)
         assertEquals("0101", reloaded.getSavedNetworkMask(1))
         assertTrue(reloaded.scheduleEnabled.value)
-        assertEquals(22 * 60, reloaded.scheduleStartMinuteOfDay.value)
-        assertEquals(ScheduleWindow.WEEKDAYS, reloaded.scheduleDays.value)
+        assertEquals(listOf(ScheduleEntry(1, 22 * 60, 7 * 60, ScheduleWindow.WEEKDAYS)), reloaded.schedules.value)
         assertEquals(SimSlotMode.SIM_2, reloaded.simSlotMode.value)
         assertEquals(1, reloaded.sessions.value.size)
+    }
+
+    @Test
+    fun schedules_singleWindowFrom02x_becomesFirstEntry() {
+        store.edit {
+            putBoolean("schedule_enabled", true)
+            putInt("schedule_start_minute", 23 * 60)
+            putInt("schedule_end_minute", 7 * 60)
+            putInt("schedule_days", ScheduleWindow.WEEKEND)
+        }
+
+        val migrated = GhostStateRepository(store) { now }
+
+        assertEquals(listOf(ScheduleEntry(1, 23 * 60, 7 * 60, ScheduleWindow.WEEKEND, enabled = true)), migrated.schedules.value)
+        assertTrue(migrated.scheduleEnabled.value)
+    }
+
+    @Test
+    fun schedules_turnedOffIn02x_stayOff() {
+        store.edit {
+            putBoolean("schedule_enabled", false)
+            putInt("schedule_start_minute", 23 * 60)
+            putInt("schedule_end_minute", 7 * 60)
+        }
+
+        val migrated = GhostStateRepository(store) { now }
+
+        assertEquals(1, migrated.schedules.value.size)
+        assertFalse(migrated.schedules.value.single().enabled)
+        assertFalse(migrated.scheduleEnabled.value)
+    }
+
+    @Test
+    fun schedules_neverUsed_startEmpty() {
+        assertTrue(repository.schedules.value.isEmpty())
+        assertFalse(repository.scheduleEnabled.value)
+    }
+
+    @Test
+    fun schedules_addReplaceDelete() {
+        val first = repository.saveSchedule(ScheduleEntry(ScheduleEntry.NEW_ID, 8 * 60, 12 * 60, ScheduleWindow.WEEKDAYS))
+        val second = repository.saveSchedule(ScheduleEntry(ScheduleEntry.NEW_ID, 13 * 60, 20 * 60, ScheduleWindow.WEEKDAYS))
+        assertEquals(listOf(1, 2), repository.schedules.value.map { it.id })
+
+        repository.saveSchedule(first.copy(enabled = false))
+        assertTrue(repository.scheduleEnabled.value)
+        repository.saveSchedule(second.copy(enabled = false))
+        assertFalse(repository.scheduleEnabled.value)
+
+        repository.deleteSchedule(first.id)
+        assertEquals(listOf(2), repository.schedules.value.map { it.id })
+        // A new window gets the id after the highest one.
+        assertEquals(3, repository.saveSchedule(ScheduleEntry(ScheduleEntry.NEW_ID, 1, 2)).id)
+    }
+
+    @Test
+    fun automation_isOffByDefaultAndPersists() {
+        assertFalse(repository.automationEnabled.value)
+        repository.setAutomationEnabled(true)
+        assertTrue(GhostStateRepository(store) { now }.automationEnabled.value)
     }
 
     @Test

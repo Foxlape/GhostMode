@@ -10,6 +10,8 @@ import com.ghostmode.app.data.AppliedSnapshot
 import com.ghostmode.app.data.BuiltInPresets
 import com.ghostmode.app.data.CommandLogEntry
 import com.ghostmode.app.data.GhostStateRepository
+import com.ghostmode.app.data.ScheduleEntry
+import com.ghostmode.app.scheduling.ScheduleWindow
 import com.ghostmode.app.data.PresetRepository
 import com.ghostmode.app.ui.theme.GhostModeTheme
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -48,6 +50,13 @@ class ScreenshotTest {
 
     private companion object {
         val LOCALES = mapOf("en" to "en-US", "ru" to "ru-RU")
+
+        /** NiX's example from #14: workdays with a lunch break, plus weekend mornings. */
+        val DEMO_WINDOWS = listOf(
+            ScheduleEntry(1, 8 * 60, 12 * 60, ScheduleWindow.WEEKDAYS),
+            ScheduleEntry(2, 13 * 60, 20 * 60, ScheduleWindow.WEEKDAYS),
+            ScheduleEntry(3, 5 * 60, 12 * 60, ScheduleWindow.WEEKEND, enabled = false)
+        )
     }
 
     @Before
@@ -72,6 +81,10 @@ class ScreenshotTest {
     // Review-only renders go to app/build/screenshots.
     @Test fun homeNoAccess_dark_ru() = shot("home_no_access_dark", "ru", dark = true, on = false, root = false)
     @Test fun log_dark_ru() = shot("log_dark", "ru", dark = true, on = true, pages = listOf(Page.LOG))
+    @Test fun schedule_dark_en() = shot("schedule_dark", "en", dark = true, on = false, pages = listOf(Page.SCHEDULE), schedules = DEMO_WINDOWS)
+    @Test fun schedule_dark_ru() = shot("schedule_dark", "ru", dark = true, on = false, pages = listOf(Page.SCHEDULE), schedules = DEMO_WINDOWS)
+    @Test fun schedule_dark_zh() = shot("schedule_dark", "zh-rCN", dark = true, on = false, pages = listOf(Page.SCHEDULE), schedules = DEMO_WINDOWS)
+    @Test fun settings_dark_zh() = shot("settings_dark", "zh-rCN", dark = true, on = false, tab = Tab.SETTINGS)
     @Test fun about_dark_ru() = shot("about_dark", "ru", dark = true, on = false, pages = listOf(Page.ABOUT))
 
     /** 512×512 launcher icon for store listings (fastlane `images/icon.png`). */
@@ -95,10 +108,11 @@ class ScreenshotTest {
         root: Boolean = true,
         tab: Tab = Tab.HOME,
         pages: List<Page> = emptyList(),
-        listing: Int? = null
+        listing: Int? = null,
+        schedules: List<ScheduleEntry>? = null
     ) {
         RuntimeEnvironment.setQualifiers("+$lang-${if (dark) "night" else "notnight"}")
-        seedPreferences(on)
+        seedPreferences(on, schedules)
         val graph = AppGraph(app)
         graph.root.pinAvailabilityForTest(root)
         if (on) seedLog(graph)
@@ -118,7 +132,7 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage(target.path)
     }
 
-    private fun seedPreferences(on: Boolean) {
+    private fun seedPreferences(on: Boolean, schedules: List<ScheduleEntry>?) {
         val state = app.getSharedPreferences(GhostStateRepository.PREFS_NAME, Context.MODE_PRIVATE)
         val sessions = JSONArray()
         // A week of nights plus a couple of daytime sessions.
@@ -134,6 +148,7 @@ class ScreenshotTest {
             .putInt("schedule_start_minute", 23 * 60)
             .putInt("schedule_end_minute", 7 * 60 + 30)
             .putBoolean("notification_enabled", true)
+            .putString("schedules", schedules?.let(ScheduleEntry::toJson))
             .putString("active_preset_id", BuiltInPresets.ID_UNIVERSAL)
         if (on) {
             val snapshot = AppliedSnapshot(

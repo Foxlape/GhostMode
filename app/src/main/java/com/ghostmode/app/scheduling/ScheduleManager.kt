@@ -7,23 +7,17 @@ import android.content.Intent
 import android.os.Build
 import com.ghostmode.app.appGraph
 
-/** Keeps exactly one alarm armed for the nearest schedule boundary. */
+/** Keeps exactly one alarm armed for the nearest boundary of any schedule window. */
 object ScheduleManager {
 
     fun update(context: Context) {
         val appContext = context.applicationContext
         val alarmManager = appContext.getSystemService(AlarmManager::class.java) ?: return
         val state = appContext.appGraph.state
-        val pendingIntent = tickPendingIntent(appContext)
-        alarmManager.cancel(pendingIntent)
+        alarmManager.cancel(tickPendingIntent(appContext, boundaryMs = 0L))
         if (!state.scheduleEnabled.value) return
-        val triggerAtMs = ScheduleWindow.nextBoundaryMs(
-            System.currentTimeMillis(),
-            state.scheduleStartMinuteOfDay.value,
-            state.scheduleEndMinuteOfDay.value,
-            state.scheduleDays.value
-        ) ?: return
-        setAlarm(alarmManager, triggerAtMs, pendingIntent)
+        val triggerAtMs = ScheduleWindow.nextBoundaryMs(System.currentTimeMillis(), state.schedules.value) ?: return
+        setAlarm(alarmManager, triggerAtMs, tickPendingIntent(appContext, triggerAtMs))
     }
 
     fun canScheduleExact(context: Context): Boolean {
@@ -39,11 +33,14 @@ object ScheduleManager {
         }
     }
 
-    private fun tickPendingIntent(context: Context): PendingIntent =
+    /** Extras don't take part in PendingIntent matching, so any [boundaryMs] cancels the armed alarm. */
+    private fun tickPendingIntent(context: Context, boundaryMs: Long): PendingIntent =
         PendingIntent.getBroadcast(
             context,
             REQUEST_CODE_TICK,
-            Intent(context, ScheduleReceiver::class.java).setAction(ScheduleReceiver.ACTION_TICK),
+            Intent(context, ScheduleReceiver::class.java)
+                .setAction(ScheduleReceiver.ACTION_TICK)
+                .putExtra(ScheduleReceiver.EXTRA_BOUNDARY_MS, boundaryMs),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 

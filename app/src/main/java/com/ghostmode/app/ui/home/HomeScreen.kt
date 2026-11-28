@@ -58,7 +58,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
 import com.ghostmode.app.data.SessionStats
 import com.ghostmode.app.data.SimSlotMode
-import com.ghostmode.app.scheduling.ScheduleWindow
 import com.ghostmode.app.shell.ShellBackend
 import com.ghostmode.app.shell.ShizukuStatus
 import com.ghostmode.app.support.UpdateState
@@ -98,9 +97,7 @@ fun HomeScreen(
     val timerFireAt by vm.timerFireAtMs.collectAsStateWithLifecycle()
     val sessions by vm.sessions.collectAsStateWithLifecycle()
     val scheduleEnabled by vm.scheduleEnabled.collectAsStateWithLifecycle()
-    val scheduleStart by vm.scheduleStart.collectAsStateWithLifecycle()
-    val scheduleEnd by vm.scheduleEnd.collectAsStateWithLifecycle()
-    val scheduleDays by vm.scheduleDays.collectAsStateWithLifecycle()
+    val schedules by vm.schedules.collectAsStateWithLifecycle()
     val updateState by vm.updateState.collectAsStateWithLifecycle()
     val systemStatus by vm.systemStatus.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -260,12 +257,7 @@ fun HomeScreen(
             QuickTile(
                 icon = Icons.Outlined.Schedule,
                 title = stringResource(R.string.tile_schedule),
-                value = if (scheduleEnabled) {
-                    val hours = "${Format.minuteOfDay(context, scheduleStart)} – ${Format.minuteOfDay(context, scheduleEnd)}"
-                    if (scheduleDays == ScheduleWindow.ALL_DAYS) hours else "$hours\n${Format.scheduleDays(context, scheduleDays)}"
-                } else {
-                    stringResource(R.string.value_off)
-                },
+                value = Format.scheduleSummary(context, schedules, separator = "\n") ?: stringResource(R.string.value_off),
                 onClick = onEditSchedule,
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )

@@ -124,7 +124,7 @@ class GhostModeController(
                     boundImsPackages = discoverImsPackages(listOf(slot))
                 )
             }
-            val disabled = listDisabledPackages().filter { it.contains(IMS_KEYWORD, ignoreCase = true) }
+            val disabled = listDisabledPackages().filter { IMS_PACKAGE.containsMatchIn(it) }
             DIAGNOSTICS_EXTRA_COMMANDS.forEach { execute(it) }
             return DiagnosticsReport(slotReports, disabled.sorted())
         } finally {
@@ -379,7 +379,7 @@ class GhostModeController(
         val preset = resolveActivePreset() ?: return null
         val explicit = preset.onCommands.mapNotNull { PM_DISABLE.matchEntire(it)?.groupValues?.get(1) }
         val discovered = if (preset.onCommands.any { it.contains(BuiltInPresets.IMS_PACKAGES_PLACEHOLDER) }) {
-            listDisabledPackages().filter { it.contains(IMS_KEYWORD, ignoreCase = true) }
+            listDisabledPackages().filter { IMS_PACKAGE.containsMatchIn(it) }
         } else {
             emptyList()
         }
@@ -443,7 +443,7 @@ class GhostModeController(
     private suspend fun listDisabledPackages(): Set<String> {
         // Which other apps the user has disabled is nobody's business: log IMS packages only.
         val result = execute(LIST_DISABLED_PACKAGES_COMMAND) { output ->
-            output.lineSequence().filter { it.contains(IMS_KEYWORD, ignoreCase = true) }.joinToString("\n")
+            output.lineSequence().filter { IMS_PACKAGE.containsMatchIn(it) }.joinToString("\n")
         }
         if (!result.isSuccess) return emptySet()
         return result.stdout.lineSequence()
@@ -499,7 +499,8 @@ class GhostModeController(
             "None of these IMS packages could be disabled — calls over VoLTE / VoWiFi may still come through."
 
         private const val EXIT_FAILURE = -1
-        private const val IMS_KEYWORD = "ims"
+        // A name segment starting with "ims": com.sec.imsservice, org.codeaurora.ims, but not acidburn.stims (#7).
+        private val IMS_PACKAGE = Regex("(^|[.:])ims", RegexOption.IGNORE_CASE)
         private const val SETTINGS_NULL = "null"
         private val SAMSUNG_CALL_SWITCHES =
             Regex("^(${BuiltInPresets.SAMSUNG_VOLTE_SWITCH}|${BuiltInPresets.SAMSUNG_VIDEO_SWITCH})")
@@ -525,7 +526,7 @@ class GhostModeController(
             "for p in ro.product.model ro.build.version.release ro.build.version.sdk ro.build.version.oneui " +
                 "ro.build.display.id ro.csc.sales_code gsm.sim.state gsm.network.type gsm.sim.operator.numeric " +
                 "gsm.sim.operator.alpha gsm.operator.numeric; do echo \"\$p=\$(getprop \$p)\"; done",
-            "pm list packages -s | grep -i ims",
+            "pm list packages -s --user 0 | grep -i -E \"[.:]ims\"",
             "for p in ${BuiltInPresets.SAMSUNG_IMS_PACKAGE} ${BuiltInPresets.SAMSUNG_IMS_PACKAGE_NEW} " +
                 "${BuiltInPresets.QUALCOMM_IMS_PACKAGE} ${BuiltInPresets.MEDIATEK_IMS_PACKAGE}; do " +
                 "echo \"\$p: \$(pidof \$p || echo not running)\"; done",

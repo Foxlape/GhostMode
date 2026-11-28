@@ -194,7 +194,6 @@
     <string name="settings_section_about">О приложении</string>
     <string name="settings_notification">Уведомление о статусе</string>
     <string name="settings_notification_summary">Постоянное уведомление с таймером и кнопкой «Выключить»</string>
-    <string name="settings_schedule_on">%1$s, %2$s – %3$s</string>
     <string name="settings_exact_alarms">Будильники и напоминания</string>
     <string name="settings_exact_alarms_denied">Запрещено — расписание может опаздывать</string>
     <string name="settings_battery">Работа в фоне</string>
@@ -310,4 +309,22 @@
     <string name="shortcut_turn_off">Выключить</string>
     <string name="shortcut_timer_1h">На 1 час</string>
     <string name="shortcut_timer_1h_long">Включить на 1 час</string>
+    <string name="schedule_new_window">Новое окно</string>
+    <string name="schedule_edit_window">Окно расписания</string>
+    <string name="schedule_add">Добавить окно</string>
+    <string name="schedule_list_empty">Окон пока нет. Добавьте, например, будни с 8:00 до 20:00.</string>
+    <string name="schedule_overlap_hint">Режим включён, пока активно хотя бы одно окно, поэтому окна могут пересекаться. Если одно окно закончилось, а другое ещё идёт, режим не выключится.</string>
+    <string name="settings_section_automation">Автоматизация</string>
+    <string name="settings_automation">Приложения автоматизации</string>
+    <string name="settings_automation_summary">Tasker, Automate, MacroDroid или adb смогут включать и выключать Ghost Mode. Это сможет сделать любое приложение на телефоне.</string>
+    <string name="settings_automation_help">Как настроить</string>
+    <string name="settings_automation_help_summary">Пакет, действия и пример</string>
+    <string name="automation_help_text">Отправьте broadcast с этими значениями. Пакет указывать обязательно, иначе Android его не доставит. Запросы, пришедшие при выключенном переключателе, отмечаются в журнале команд.</string>
+    <string name="action_copy">Копировать</string>
+    <plurals name="schedule_windows">
+        <item quantity="one">%d окно</item>
+        <item quantity="few">%d окна</item>
+        <item quantity="many">%d окон</item>
+        <item quantity="other">%d окна</item>
+    </plurals>
 </resources>
