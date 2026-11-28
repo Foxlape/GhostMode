@@ -319,7 +319,7 @@
     <string name="settings_automation_summary">Tasker, Automate, MacroDroid или adb смогут включать и выключать Ghost Mode. Это сможет сделать любое приложение на телефоне.</string>
     <string name="settings_automation_help">Как настроить</string>
     <string name="settings_automation_help_summary">Пакет, действия и пример</string>
-    <string name="automation_help_text">Отправьте broadcast с этими значениями. Пакет указывать обязательно, иначе Android его не доставит. Запросы, пришедшие при выключенном переключателе, отмечаются в журнале команд.</string>
+    <string name="automation_help_text">Отправьте broadcast с этими значениями. Пакет указывать обязательно, иначе Android его не доставит. Запросы, пришедшие при выключенном переключателе или с неверным таймером, не выполняются и отмечаются в журнале команд.</string>
     <string name="action_copy">Копировать</string>
     <plurals name="schedule_windows">
         <item quantity="one">%d окно</item>

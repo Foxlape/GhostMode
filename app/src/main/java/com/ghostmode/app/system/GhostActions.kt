@@ -23,9 +23,13 @@ class GhostActions(
     private val scope: CoroutineScope
 ) {
 
-    suspend fun turnOn(timerMinutes: Int? = null): TurnOutcome {
+    suspend fun turnOn(timerMinutes: Int? = null): TurnOutcome =
+        turnOnUntil(timerMinutes?.let { System.currentTimeMillis() + it * MILLIS_PER_MINUTE })
+
+    /** Turns the mode on and, if [offAtMs] is set, arms the auto turn-off timer for that moment. */
+    suspend fun turnOnUntil(offAtMs: Long?): TurnOutcome {
         val outcome = if (state.isOn.value) controller.reapply() else controller.turnOn()
-        if (timerMinutes != null && state.isOn.value) armTimerAt(System.currentTimeMillis() + timerMinutes * MILLIS_PER_MINUTE)
+        if (offAtMs != null && state.isOn.value) armTimerAt(offAtMs)
         refreshSurfaces()
         return outcome
     }
