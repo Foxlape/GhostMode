@@ -305,7 +305,10 @@ private fun automationHelpCode(packageName: String): String = """
     |Action: ${AutomationReceiver.ACTION_TURN_ON}
     |        ${AutomationReceiver.ACTION_TURN_OFF}
     |        ${AutomationReceiver.ACTION_TOGGLE}
-    |Extra (optional): ${AutomationReceiver.EXTRA_MINUTES} = 60
+    |Timer (optional, pick one):
+    |  ${AutomationReceiver.EXTRA_MINUTES} = 60  (or 1.5)
+    |  ${AutomationReceiver.EXTRA_SECONDS} = 90
+    |  ${AutomationReceiver.EXTRA_UNTIL} = Unix time, s or ms
     |
     |adb shell am broadcast -p $packageName \
     |  -a ${AutomationReceiver.ACTION_TURN_ON} --ei ${AutomationReceiver.EXTRA_MINUTES} 60

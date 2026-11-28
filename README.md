@@ -93,11 +93,15 @@ Turn on Settings → Automation, then send a broadcast from Tasker, Automate, Ma
 |---|---|
 | Package | `com.ghostmode.app` (required: Android drops broadcasts to apps that don't name the package) |
 | Action | `com.ghostmode.app.action.TURN_ON`, `com.ghostmode.app.action.TURN_OFF` or `com.ghostmode.app.action.TOGGLE` |
-| Extra (optional) | `minutes`: turn the mode off again after that many minutes |
+| Timer (optional) | turns the mode off again: `minutes` (fractions work, `1.5`), `seconds`, or `until` (Unix time in seconds or milliseconds) |
 
 ```sh
 adb shell am broadcast -p com.ghostmode.app -a com.ghostmode.app.action.TURN_ON --ei minutes 60
 ```
+
+Numbers can be sent as int, long, float, double or string. If a request sets more than one timer, `until` wins over
+`seconds` and `seconds` over `minutes`. A request whose timer isn't between one second and seven days from now does
+nothing and shows up in the command log, so a typo can't leave the phone silent for good.
 
 Conditions such as "only while Wi-Fi is off" or "only at the office" are easiest to build in the automation app. While
 the switch is off, every request is ignored and noted in the command log. Keep in mind that once it is on, any app on the

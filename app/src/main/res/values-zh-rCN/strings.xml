@@ -316,7 +316,7 @@
     <string name="settings_automation_summary">允许 Tasker、Automate、MacroDroid 或 adb 开启和关闭 Ghost Mode。手机上的任何应用都将能够这样做。</string>
     <string name="settings_automation_help">设置方法</string>
     <string name="settings_automation_help_summary">包名、操作和示例</string>
-    <string name="automation_help_text">使用以下值发送广播。必须指定包名，否则 Android 不会投递。开关关闭时收到的请求会记录在命令日志中。</string>
+    <string name="automation_help_text">使用以下值发送广播。必须指定包名，否则 Android 不会投递。开关关闭时收到的请求或计时器无效的请求不会执行，并会记录在命令日志中。</string>
     <string name="action_copy">复制</string>
     <plurals name="schedule_windows">
         <item quantity="other">%d 个时段</item>

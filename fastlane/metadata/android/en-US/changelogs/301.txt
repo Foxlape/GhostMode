@@ -1,0 +1,3 @@
+More precise timers for automation apps.
+• Broadcasts can set the timer in seconds or as an exact end time (until), and minutes take fractions
+• A broadcast with a wrong timer no longer turns the mode on and is noted in the command log

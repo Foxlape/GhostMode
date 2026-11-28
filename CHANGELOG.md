@@ -6,6 +6,20 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-11-28
+
+### Added
+
+- **Seconds and exact end times for automation timers ([#14](https://github.com/Foxlape/GhostMode/issues/14)).** A
+  broadcast can now set `seconds` or `until` (Unix time in seconds or milliseconds) besides `minutes`, and `minutes`
+  takes fractions such as `1.5`. Numbers may come as int, long, float, double or string; 0.3.0 ignored everything except
+  int, long and string.
+
+### Changed
+
+- **A broadcast with a broken timer no longer turns the mode on.** In 0.3.0 a wrong `minutes` value was dropped and the
+  mode stayed on with no timer. Now nothing changes, and the command log names the extra that was wrong.
+
 ## [0.3.0] — 2026-11-28
 
 ### Added
@@ -320,6 +334,7 @@ First public release: Shizuku and root backends, presets for Pixel / AOSP, Xiaom
 Android 9–11, custom presets with JSON import/export, Quick Settings tile, home screen widget, daily schedule,
 usage statistics, English and Russian UI.
 
+[0.3.1]: https://github.com/Foxlape/GhostMode/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Foxlape/GhostMode/compare/v0.2.6...v0.3.0
 [0.2.6]: https://github.com/Foxlape/GhostMode/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/Foxlape/GhostMode/compare/v0.2.4...v0.2.5

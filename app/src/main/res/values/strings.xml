@@ -323,7 +323,7 @@
     <string name="settings_automation_summary">Let Tasker, Automate, MacroDroid or adb turn Ghost Mode on and off. Any app on this phone will be able to do it.</string>
     <string name="settings_automation_help">How to set it up</string>
     <string name="settings_automation_help_summary">Package, actions and an example</string>
-    <string name="automation_help_text">Send a broadcast with these values. The package has to be set, otherwise Android won\'t deliver it. Requests that arrive while the switch is off are noted in the command log.</string>
+    <string name="automation_help_text">Send a broadcast with these values. The package has to be set, otherwise Android won\'t deliver it. Requests that arrive while the switch is off or with a timer that makes no sense are ignored and noted in the command log.</string>
     <string name="action_copy">Copy</string>
     <plurals name="schedule_windows">
         <item quantity="one">%d window</item>
