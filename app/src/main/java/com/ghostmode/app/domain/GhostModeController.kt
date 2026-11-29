@@ -4,8 +4,11 @@ import com.ghostmode.app.data.AppliedSnapshot
 import com.ghostmode.app.data.BuiltInPresets
 import com.ghostmode.app.data.CommandLogEntry
 import com.ghostmode.app.data.GhostStateRepository
+import com.ghostmode.app.data.ImsUnbindPolicy
 import com.ghostmode.app.data.Preset
 import com.ghostmode.app.data.PresetRepository
+import com.ghostmode.app.data.RestartAdvice
+import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.shell.CommandResult
 import com.ghostmode.app.shell.ShellExecutor
 import kotlinx.coroutines.delay
@@ -103,6 +106,51 @@ class GhostModeController(
             applied != current
     }
 
+    /** The restart hint of the last turn-on, as long as the phone hasn't restarted since. */
+    fun restartHint(): RestartHint {
+        if (!state.isOn.value) return RestartHint.NONE
+        val advice = state.restartAdvice.value
+        return if (advice.bootCount == bootCount()) advice.hint else RestartHint.NONE
+    }
+
+    /**
+     * Restarts the phone from the home screen (#7). On Samsung with VoLTE forced by the carrier this
+     * is what stops the disabled IMS service. Remembered first, so the restart is never taken for a
+     * crash caused by the unbinding.
+     */
+    suspend fun restartPhone(): Boolean {
+        if (!shell.awaitReady(readyTimeoutMs)) return false
+        state.setRestartRequestedAtBoot(bootCount())
+        val result = execute(RESTART_COMMAND)
+        if (!result.isSuccess) state.setRestartRequestedAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
+        return result.isSuccess
+    }
+
+    /**
+     * Safety net for [unbindCarrierImsService]. A restart while the IMS service was unbound may mean
+     * the unbinding took the phone down, as `am crash` did in 0.2.5, or just that the user or
+     * Samsung's auto restart rebooted it. Boot reasons can't tell these apart on Samsung, so the
+     * home screen asks the user, and nothing is unbound until they answer. Cheap and shell-free:
+     * runs at boot, when the app opens and before every on/off.
+     */
+    fun checkRebootWhileUnbound() {
+        val unboundAt = state.imsUnboundAtBoot()
+        val current = bootCount()
+        if (unboundAt == AppliedSnapshot.BOOT_COUNT_UNKNOWN || current == AppliedSnapshot.BOOT_COUNT_UNKNOWN) return
+        if (current == unboundAt) return
+        state.setImsUnboundAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
+        if (state.restartRequestedAtBoot() == unboundAt) return
+        if (state.imsUnbindPolicy.value != ImsUnbindPolicy.ALLOWED) return
+        state.setImsUnbindPolicy(ImsUnbindPolicy.ASK)
+        logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_REBOOTED_WHILE_UNBOUND)
+    }
+
+    /** The user's answer to the home screen question asked by [checkRebootWhileUnbound]. */
+    fun answerRebootQuestion(restartedByUser: Boolean) {
+        state.setImsUnbindPolicy(if (restartedByUser) ImsUnbindPolicy.ALLOWED else ImsUnbindPolicy.BLOCKED)
+        logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, if (restartedByUser) NOTE_USER_RESTARTED else NOTE_IMS_UNBIND_BLOCKED)
+    }
+
     /** Changing the preset while the mode is on would make the next OFF inconsistent. */
     fun selectPreset(presetId: String): Boolean {
         if (state.isOn.value || presets.getPreset(presetId) == null) return false
@@ -160,13 +208,17 @@ class GhostModeController(
         val alreadyDisabled = if (commands.any { PM_DISABLE.matches(it) }) listDisabledPackages() else emptySet()
         val disabledByUs = previous?.disabledPackages.orEmpty().toMutableSet()
         val targetedPackages = mutableSetOf<String>()
+        val disabledPackages = mutableSetOf<String>()
         var anyPackageDisabled = false
         val results = commands.map { command ->
             execute(command).also { result ->
                 val pkg = PM_DISABLE.matchEntire(command)?.groupValues?.get(1) ?: return@also
                 targetedPackages += pkg
                 val nowDisabled = result.isSuccess && result.stdout.contains(DISABLED_STATE_MARKER)
-                if (nowDisabled || pkg in alreadyDisabled || pkg in disabledByUs) anyPackageDisabled = true
+                if (nowDisabled || pkg in alreadyDisabled || pkg in disabledByUs) {
+                    anyPackageDisabled = true
+                    disabledPackages += pkg
+                }
                 if (nowDisabled && pkg !in alreadyDisabled) disabledByUs += pkg
             }
         }
@@ -189,7 +241,24 @@ class GhostModeController(
             )
         }
         var volteForcedOn = isVolteForcedOn(commands)
-        if (volteForcedOn && unbindCarrierImsService(slots)) volteForcedOn = false
+        // After a restart the disabled IMS service is gone, and a VoLTE switch it can't serve is harmless.
+        if (volteForcedOn && allStopped(disabledPackages)) {
+            logNote(disabledPackages.sorted().joinToString(), NOTE_IMS_NOT_RUNNING)
+            volteForcedOn = false
+        }
+        var unbound = false
+        if (volteForcedOn && unbindCarrierImsService(slots)) {
+            volteForcedOn = false
+            unbound = true
+        }
+        if (state.isOn.value) {
+            val hint = when {
+                volteForcedOn -> RestartHint.NEEDED
+                unbound -> RestartHint.CHECK_CALLS
+                else -> RestartHint.NONE
+            }
+            state.setRestartAdvice(RestartAdvice(hint, bootCount()))
+        }
         val outcome = outcomeOf(results, changed)
         return if ((imsStillActive || volteForcedOn) && outcome !is TurnOutcome.Failure) {
             TurnOutcome.Partial(results, imsStillActive, volteForcedOn)
@@ -209,9 +278,16 @@ class GhostModeController(
      */
     private suspend fun unbindCarrierImsService(slots: List<Int>): Boolean {
         checkRebootWhileUnbound()
-        if (state.isImsUnbindBlocked()) {
-            logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_IMS_UNBIND_BLOCKED)
-            return false
+        when (state.imsUnbindPolicy.value) {
+            ImsUnbindPolicy.ALLOWED -> Unit
+            ImsUnbindPolicy.ASK -> {
+                logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_IMS_UNBIND_ASK)
+                return false
+            }
+            ImsUnbindPolicy.BLOCKED -> {
+                logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_IMS_UNBIND_BLOCKED)
+                return false
+            }
         }
         val states = slots.map { slot ->
             val carrier = firstLine(forSlot(BuiltInPresets.GET_IMS_SERVICE_CARRIER_COMMAND, slot))
@@ -234,20 +310,12 @@ class GhostModeController(
         return unbound
     }
 
-    /**
-     * Safety net for [unbindCarrierImsService]. If the phone rebooted while the IMS service was
-     * unbound and the user didn't ask for that reboot, assume the unbinding caused it, as
-     * `am crash` did in 0.2.5, and never unbind on this phone again. Worst case it reboots once.
-     */
-    private suspend fun checkRebootWhileUnbound() {
-        val unboundAt = state.imsUnboundAtBoot()
-        val current = bootCount()
-        if (unboundAt == AppliedSnapshot.BOOT_COUNT_UNKNOWN || current == AppliedSnapshot.BOOT_COUNT_UNKNOWN) return
-        if (current == unboundAt) return
-        val reason = execute(BOOT_REASON_COMMAND).stdout.trim()
-        if (!USER_REBOOT_REASON.containsMatchIn(reason)) state.blockImsUnbind()
-        state.setImsUnboundAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
-    }
+    /** `true` only if none of [packages] runs: `pidof` exits with 1 and prints nothing for each. */
+    private suspend fun allStopped(packages: Collection<String>): Boolean =
+        packages.isNotEmpty() && packages.all { pkg ->
+            val result = execute("pidof $pkg")
+            result.exitCode == 1 && result.stdout.isBlank() && result.stderr.isBlank()
+        }
 
     private suspend fun firstLine(command: String): String? =
         execute(command).stdout.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }
@@ -484,17 +552,22 @@ class GhostModeController(
         const val NOTE_MASK_FALLBACK =
             "Original network mask unavailable — the full set of standard network types will be restored."
         const val NOTE_NO_IMS_PACKAGES = "No bound IMS service found — nothing to disable."
-        const val NOTE_VOLTE_FORCED =
-            "The VoLTE switch was turned back on by the system — the carrier requires VoLTE. A reboot is needed."
+        const val NOTE_VOLTE_FORCED = "The VoLTE switch was turned back on by the system: the carrier requires VoLTE."
+        const val NOTE_IMS_NOT_RUNNING =
+            "The IMS service is disabled and not running, so VoLTE can't carry calls. No restart needed."
         const val NOTE_IMS_UNBOUND =
-            "Experimental: the IMS service was unbound from telephony instead, no reboot needed. Call yourself to check; if calls still come through, reboot."
+            "Experimental: the IMS service was unbound from telephony instead, no restart needed. Call yourself to check; if calls still come through, restart the phone from the home screen."
         const val NOTE_IMS_UNBIND_FAILED =
-            "The IMS service could not be unbound from telephony, so a reboot is still needed."
+            "The IMS service could not be unbound from telephony, so a restart is needed."
+        const val NOTE_REBOOTED_WHILE_UNBOUND =
+            "The phone restarted while the IMS service was unbound. Ghost Mode won't unbind it again until you answer on the home screen whether you restarted the phone yourself."
+        const val NOTE_IMS_UNBIND_ASK =
+            "Waiting for your answer on the home screen about the last restart, so the IMS service stays bound. A restart is needed instead."
         const val NOTE_IMS_UNBIND_BLOCKED =
-            "The phone once rebooted by itself while the IMS service was unbound, so Ghost Mode no longer unbinds it on this phone. A reboot is needed instead."
-        const val BOOT_REASON_COMMAND = "getprop sys.boot.reason"
-        /** Restarts from the power menu, `adb reboot` or `svc power reboot`; anything else counts as unexpected. */
-        private val USER_REBOOT_REASON = Regex("userrequested|shell|adb")
+            "You said the phone restarted by itself while the IMS service was unbound, so Ghost Mode no longer unbinds it on this phone. A restart is needed instead."
+        const val NOTE_USER_RESTARTED =
+            "You said you restarted the phone yourself, so Ghost Mode keeps unbinding the IMS service when the carrier forces VoLTE."
+        const val RESTART_COMMAND = "svc power reboot"
         const val NOTE_IMS_NOT_DISABLED =
             "None of these IMS packages could be disabled — calls over VoLTE / VoWiFi may still come through."
 
@@ -525,7 +598,8 @@ class GhostModeController(
         private val DIAGNOSTICS_EXTRA_COMMANDS = listOf(
             "for p in ro.product.model ro.build.version.release ro.build.version.sdk ro.build.version.oneui " +
                 "ro.build.display.id ro.csc.sales_code gsm.sim.state gsm.network.type gsm.sim.operator.numeric " +
-                "gsm.sim.operator.alpha gsm.operator.numeric; do echo \"\$p=\$(getprop \$p)\"; done",
+                "gsm.sim.operator.alpha gsm.operator.numeric sys.boot.reason persist.sys.boot.reason.history; " +
+                "do echo \"\$p=\$(getprop \$p)\"; done",
             "pm list packages -s --user 0 | grep -i -E \"[.:]ims\"",
             "for p in ${BuiltInPresets.SAMSUNG_IMS_PACKAGE} ${BuiltInPresets.SAMSUNG_IMS_PACKAGE_NEW} " +
                 "${BuiltInPresets.QUALCOMM_IMS_PACKAGE} ${BuiltInPresets.MEDIATEK_IMS_PACKAGE}; do " +

@@ -58,6 +58,13 @@ class GhostStateRepository(
     private val appliedSnapshotFlow = MutableStateFlow(AppliedSnapshot.fromJson(store.getString(KEY_APPLIED_SNAPSHOT)))
     private val sessionsFlow = MutableStateFlow(loadSessions())
     private val logEntriesFlow = MutableStateFlow<List<CommandLogEntry>>(emptyList())
+    private val imsUnbindPolicyFlow = MutableStateFlow(loadImsUnbindPolicy())
+    private val restartAdviceFlow = MutableStateFlow(
+        RestartAdvice(
+            RestartHint.fromStorage(store.getString(KEY_RESTART_HINT)),
+            store.getInt(KEY_RESTART_HINT_BOOT, AppliedSnapshot.BOOT_COUNT_UNKNOWN)
+        )
+    )
     private val sessionsLock = Any()
 
     val isOn: StateFlow<Boolean> = isOnFlow.asStateFlow()
@@ -78,6 +85,12 @@ class GhostStateRepository(
     val dynamicColor: StateFlow<Boolean> = dynamicColorFlow.asStateFlow()
     val timerFireAtMs: StateFlow<Long> = timerFireAtFlow.asStateFlow()
     val updateCheckEnabled: StateFlow<Boolean> = updateCheckEnabledFlow.asStateFlow()
+
+    /** Whether Samsung's IMS service may be unbound instead of asking for a restart (#7). */
+    val imsUnbindPolicy: StateFlow<ImsUnbindPolicy> = imsUnbindPolicyFlow.asStateFlow()
+
+    /** What the last turn-on suggested about restarting, and in which boot. */
+    val restartAdvice: StateFlow<RestartAdvice> = restartAdviceFlow.asStateFlow()
     val appliedSnapshot: StateFlow<AppliedSnapshot?> = appliedSnapshotFlow.asStateFlow()
     val sessions: StateFlow<List<GhostSession>> = sessionsFlow.asStateFlow()
     val logEntries: StateFlow<List<CommandLogEntry>> = logEntriesFlow.asStateFlow()
@@ -107,11 +120,14 @@ class GhostStateRepository(
         isOnTimestampFlow.value = NONE
         appliedSnapshotFlow.value = null
         timerFireAtFlow.value = NONE
+        restartAdviceFlow.value = RestartAdvice.NONE
         store.edit {
             putBoolean(KEY_IS_ON, false)
             putLong(KEY_IS_ON_TIMESTAMP, NONE)
             remove(KEY_APPLIED_SNAPSHOT)
             putLong(KEY_TIMER_FIRE_AT, NONE)
+            remove(KEY_RESTART_HINT)
+            remove(KEY_RESTART_HINT_BOOT)
         }
         closeOpenSessions()
     }
@@ -223,11 +239,35 @@ class GhostStateRepository(
         store.edit { putInt(KEY_IMS_UNBOUND_AT_BOOT, bootCount) }
     }
 
-    /** Set once the phone rebooted by itself while the IMS service was unbound: never unbind it again. */
-    fun isImsUnbindBlocked(): Boolean = store.getBoolean(KEY_IMS_UNBIND_BLOCKED, false)
+    fun setImsUnbindPolicy(policy: ImsUnbindPolicy) {
+        imsUnbindPolicyFlow.value = policy
+        store.edit {
+            putString(KEY_IMS_UNBIND_POLICY, policy.name)
+            remove(KEY_IMS_UNBIND_BLOCKED_LEGACY)
+        }
+    }
 
-    fun blockImsUnbind() {
-        store.edit { putBoolean(KEY_IMS_UNBIND_BLOCKED, true) }
+    /**
+     * 0.2.6 - 0.3.1 blocked unbinding for good after any restart whose boot reason it didn't
+     * recognise, and on Samsung that caught normal restarts too (#7). Those phones get asked instead.
+     */
+    private fun loadImsUnbindPolicy(): ImsUnbindPolicy =
+        ImsUnbindPolicy.fromStorage(store.getString(KEY_IMS_UNBIND_POLICY))
+            ?: if (store.getBoolean(KEY_IMS_UNBIND_BLOCKED_LEGACY, false)) ImsUnbindPolicy.ASK else ImsUnbindPolicy.ALLOWED
+
+    /** The boot in which the user tapped Restart, so that restart is not mistaken for a crash. */
+    fun restartRequestedAtBoot(): Int = store.getInt(KEY_RESTART_REQUESTED_AT_BOOT, AppliedSnapshot.BOOT_COUNT_UNKNOWN)
+
+    fun setRestartRequestedAtBoot(bootCount: Int) {
+        store.edit { putInt(KEY_RESTART_REQUESTED_AT_BOOT, bootCount) }
+    }
+
+    fun setRestartAdvice(advice: RestartAdvice) {
+        restartAdviceFlow.value = advice
+        store.edit {
+            putString(KEY_RESTART_HINT, advice.hint.name)
+            putInt(KEY_RESTART_HINT_BOOT, advice.bootCount)
+        }
     }
 
     fun setUpdateCheckEnabled(enabled: Boolean) {
@@ -330,7 +370,11 @@ class GhostStateRepository(
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
         private const val KEY_IMS_UNBOUND_AT_BOOT = "ims_unbound_at_boot"
-        private const val KEY_IMS_UNBIND_BLOCKED = "ims_unbind_blocked"
+        private const val KEY_IMS_UNBIND_BLOCKED_LEGACY = "ims_unbind_blocked"
+        private const val KEY_IMS_UNBIND_POLICY = "ims_unbind_policy"
+        private const val KEY_RESTART_REQUESTED_AT_BOOT = "restart_requested_at_boot"
+        private const val KEY_RESTART_HINT = "restart_hint"
+        private const val KEY_RESTART_HINT_BOOT = "restart_hint_boot"
         private const val KEY_TIMER_FIRE_AT = "timer_fire_at"
         private const val KEY_UPDATE_CHECK_ENABLED = "update_check_enabled"
         private const val KEY_APPLIED_SNAPSHOT = "applied_snapshot"

@@ -2,9 +2,11 @@ package com.ghostmode.app.domain
 
 import com.ghostmode.app.data.BuiltInPresets
 import com.ghostmode.app.data.GhostStateRepository
+import com.ghostmode.app.data.ImsUnbindPolicy
 import com.ghostmode.app.data.InMemoryStore
 import com.ghostmode.app.data.KeyValueStore
 import com.ghostmode.app.data.PresetRepository
+import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.data.SimSlotMode
 import com.ghostmode.app.shell.CommandResult
 import com.ghostmode.app.shell.ShellExecutor
@@ -360,18 +362,32 @@ class GhostModeControllerTest {
         assertTrue(enable in 0 until rebind)
     }
 
-    private fun carrierForcesVolteWithCarrierBoundIms(bootReason: String) {
+    private fun carrierForcesVolteWithCarrierBoundIms() {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
         shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("get-ims-service -s 0 -c", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
         shell.on("set-ims-service", stdout = "true")
-        shell.on(GhostModeController.BOOT_REASON_COMMAND, stdout = bootReason)
     }
 
     @Test
-    fun unbinding_phoneRebootedByItselfWhileUnbound_isNotRetried() = runTest {
-        carrierForcesVolteWithCarrierBoundIms(bootReason = "reboot,rescueparty")
+    fun unbinding_noRestartInBetween_keepsUnbinding_andAsksForACallCheck() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
+        controller.turnOn()
+        controller.turnOff()
+        shell.executed.clear()
+
+        val outcome = controller.turnOn()
+
+        assertEquals(ImsUnbindPolicy.ALLOWED, state.imsUnbindPolicy.value)
+        assertTrue(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
+        assertTrue(outcome is TurnOutcome.Success)
+        assertEquals(RestartHint.CHECK_CALLS, controller.restartHint())
+    }
+
+    @Test
+    fun unbinding_restartWhileUnbound_asksBeforeUnbindingAgain() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
         controller.turnOn()
 
         bootCount++
@@ -379,35 +395,103 @@ class GhostModeControllerTest {
         shell.executed.clear()
         val outcome = controller.turnOn()
 
+        assertEquals(ImsUnbindPolicy.ASK, state.imsUnbindPolicy.value)
+        assertTrue(shell.executedMatching("set-ims-service").isEmpty())
+        assertTrue(outcome is TurnOutcome.Partial && outcome.volteForcedOn)
+        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_IMS_UNBIND_ASK })
+    }
+
+    @Test
+    fun unbinding_userRestartedThePhone_unbindsAgain() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
+        controller.turnOn()
+        bootCount++
+        controller.checkRebootWhileUnbound()
+
+        controller.answerRebootQuestion(restartedByUser = true)
+        controller.turnOff()
+        shell.executed.clear()
+        val outcome = controller.turnOn()
+
+        assertEquals(ImsUnbindPolicy.ALLOWED, state.imsUnbindPolicy.value)
+        assertTrue(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
+        assertTrue(outcome is TurnOutcome.Success)
+    }
+
+    @Test
+    fun unbinding_phoneRestartedByItself_isNeverRetried() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
+        controller.turnOn()
+        bootCount++
+        controller.checkRebootWhileUnbound()
+
+        controller.answerRebootQuestion(restartedByUser = false)
+        controller.turnOff()
+        shell.executed.clear()
+        val outcome = controller.turnOn()
+
+        assertEquals(ImsUnbindPolicy.BLOCKED, state.imsUnbindPolicy.value)
         assertTrue(shell.executedMatching("set-ims-service").isEmpty())
         assertTrue(outcome is TurnOutcome.Partial && outcome.volteForcedOn)
         assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_IMS_UNBIND_BLOCKED })
     }
 
     @Test
-    fun unbinding_userRestartWhileUnbound_keepsUnbinding() = runTest {
-        carrierForcesVolteWithCarrierBoundIms(bootReason = "reboot,userrequested")
+    fun unbinding_restartFromTheApp_isNotAskedAbout() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
         controller.turnOn()
 
+        assertTrue(controller.restartPhone())
         bootCount++
-        controller.turnOff()
-        shell.executed.clear()
-        val outcome = controller.turnOn()
+        controller.checkRebootWhileUnbound()
 
-        assertTrue(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
-        assertTrue(outcome is TurnOutcome.Success)
+        assertTrue(shell.executed.contains(GhostModeController.RESTART_COMMAND))
+        assertEquals(ImsUnbindPolicy.ALLOWED, state.imsUnbindPolicy.value)
     }
 
     @Test
-    fun unbinding_noRebootInBetween_doesNotReadBootReason() = runTest {
-        carrierForcesVolteWithCarrierBoundIms(bootReason = "")
+    fun restartPhone_whenItFails_stillAsksAboutTheNextRestart() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
+        shell.on("svc power reboot", exitCode = 255)
         controller.turnOn()
-        controller.turnOff()
+
+        assertFalse(controller.restartPhone())
+        bootCount++
+        controller.checkRebootWhileUnbound()
+
+        assertEquals(ImsUnbindPolicy.ASK, state.imsUnbindPolicy.value)
+    }
+
+    @Test
+    fun volteForced_imsServiceNotRunning_needsNoRestart() = runTest {
+        // After the restart: the carrier still flips the switch, but the disabled service is gone.
+        carrierForcesVolteWithCarrierBoundIms()
+        shell.on("pidof", exitCode = 1)
 
         val outcome = controller.turnOn()
 
-        assertTrue(shell.executedMatching(GhostModeController.BOOT_REASON_COMMAND).isEmpty())
         assertTrue(outcome is TurnOutcome.Success)
+        assertTrue(shell.executedMatching("set-ims-service").isEmpty())
+        assertEquals(RestartHint.NONE, controller.restartHint())
+        assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_IMS_NOT_RUNNING })
+    }
+
+    @Test
+    fun restartHint_lastsUntilTheRestartOrTurningOff() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+        shell.on("pm disable-user", stdout = "new state: disabled-user")
+        shell.on("settings get system voicecall_type", stdout = "0")
+        shell.on("get-ims-service -s 0 -d", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
+        controller.turnOn()
+        assertEquals(RestartHint.NEEDED, controller.restartHint())
+
+        bootCount++
+        assertEquals(RestartHint.NONE, controller.restartHint())
+
+        bootCount--
+        controller.turnOff()
+        assertEquals(RestartHint.NONE, controller.restartHint())
     }
 
     @Test

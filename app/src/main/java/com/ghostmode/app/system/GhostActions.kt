@@ -2,6 +2,7 @@ package com.ghostmode.app.system
 
 import android.content.Context
 import com.ghostmode.app.data.GhostStateRepository
+import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.domain.GhostModeController
 import com.ghostmode.app.domain.TurnOutcome
 import com.ghostmode.app.scheduling.TimerManager
@@ -71,7 +72,8 @@ class GhostActions(
             isOn = isOn,
             showStatus = state.notificationEnabled.value,
             sinceMs = state.isOnTimestampMs.value,
-            needsReapply = controller.needsReapply()
+            needsReapply = controller.needsReapply(),
+            needsRestart = controller.restartHint() == RestartHint.NEEDED
         )
     }
 

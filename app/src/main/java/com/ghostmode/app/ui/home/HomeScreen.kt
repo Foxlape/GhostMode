@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.Close
@@ -41,10 +43,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.AssistChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +62,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
+import com.ghostmode.app.data.ImsUnbindPolicy
+import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.data.SessionStats
 import com.ghostmode.app.data.SimSlotMode
 import com.ghostmode.app.shell.ShellBackend
@@ -89,6 +97,9 @@ fun HomeScreen(
     val backend by vm.backend.collectAsStateWithLifecycle()
     val shizukuStatus by vm.shizukuStatus.collectAsStateWithLifecycle()
     val needsReapply by vm.needsReapply.collectAsStateWithLifecycle()
+    val restartHint by vm.restartHint.collectAsStateWithLifecycle()
+    val imsUnbindPolicy by vm.imsUnbindPolicy.collectAsStateWithLifecycle()
+    var confirmRestart by rememberSaveable { mutableStateOf(false) }
     val sinceMs by vm.isOnSinceMs.collectAsStateWithLifecycle()
     val presets by vm.presets.collectAsStateWithLifecycle()
     val activePresetId by vm.activePresetId.collectAsStateWithLifecycle()
@@ -135,6 +146,63 @@ fun HomeScreen(
                 TextButton(onClick = vm::turnOff, enabled = !isBusy) { Text(stringResource(R.string.action_turn_off)) }
                 Button(onClick = vm::reapply, enabled = !isBusy) { Text(stringResource(R.string.action_reapply)) }
             }
+        }
+
+        if (imsUnbindPolicy == ImsUnbindPolicy.ASK) {
+            AlertCard(
+                icon = Icons.AutoMirrored.Outlined.HelpOutline,
+                title = stringResource(R.string.alert_reboot_question_title),
+                text = stringResource(R.string.alert_reboot_question_text),
+                container = MaterialTheme.colorScheme.tertiaryContainer,
+                content = MaterialTheme.colorScheme.onTertiaryContainer
+            ) {
+                TextButton(onClick = { vm.answerRebootQuestion(restartedByUser = false) }) {
+                    Text(stringResource(R.string.action_restarted_by_itself))
+                }
+                Button(onClick = { vm.answerRebootQuestion(restartedByUser = true) }) {
+                    Text(stringResource(R.string.action_restarted_by_me))
+                }
+            }
+        }
+
+        if (restartHint != RestartHint.NONE && !needsReapply) {
+            val needed = restartHint == RestartHint.NEEDED
+            AlertCard(
+                icon = if (needed) Icons.Outlined.RestartAlt else Icons.Outlined.Call,
+                title = stringResource(if (needed) R.string.alert_restart_title else R.string.alert_check_calls_title),
+                text = stringResource(if (needed) R.string.alert_restart_text else R.string.alert_check_calls_text),
+                container = if (needed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
+                content = if (needed) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer
+            ) {
+                if (needed) {
+                    Button(onClick = { confirmRestart = true }, enabled = hasBackend && !isBusy) {
+                        Text(stringResource(R.string.action_restart))
+                    }
+                } else {
+                    FilledTonalButton(onClick = { confirmRestart = true }, enabled = hasBackend && !isBusy) {
+                        Text(stringResource(R.string.action_restart))
+                    }
+                }
+            }
+        }
+
+        if (confirmRestart) {
+            val text = stringResource(R.string.restart_dialog_text)
+            val shizukuNote = stringResource(R.string.restart_dialog_shizuku)
+            AlertDialog(
+                onDismissRequest = { confirmRestart = false },
+                title = { Text(stringResource(R.string.restart_dialog_title)) },
+                text = { Text(if (backend == ShellBackend.SHIZUKU) "$text\n\n$shizukuNote" else text) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmRestart = false
+                        vm.restartPhone()
+                    }) { Text(stringResource(R.string.action_restart)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmRestart = false }) { Text(stringResource(R.string.action_cancel)) }
+                }
+            )
         }
 
         if (!hasBackend) BackendAlert(shizukuStatus, vm)

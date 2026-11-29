@@ -144,4 +144,33 @@ class GhostStateRepositoryTest {
         repository.clearLog()
         assertTrue(repository.logEntries.value.isEmpty())
     }
+
+    @Test
+    fun imsUnbind_isAllowedByDefault() {
+        assertEquals(ImsUnbindPolicy.ALLOWED, GhostStateRepository(InMemoryStore()).imsUnbindPolicy.value)
+    }
+
+    @Test
+    fun imsUnbind_blockFrom026To031_becomesAQuestion() {
+        val store = InMemoryStore()
+        store.edit { putBoolean("ims_unbind_blocked", true) }
+
+        val repo = GhostStateRepository(store)
+        assertEquals(ImsUnbindPolicy.ASK, repo.imsUnbindPolicy.value)
+
+        repo.setImsUnbindPolicy(ImsUnbindPolicy.ALLOWED)
+        assertEquals(ImsUnbindPolicy.ALLOWED, GhostStateRepository(store).imsUnbindPolicy.value)
+    }
+
+    @Test
+    fun restartAdvice_survivesTheApp_andIsClearedWhenTurnedOff() {
+        val store = InMemoryStore()
+        val repo = GhostStateRepository(store)
+
+        repo.setRestartAdvice(RestartAdvice(RestartHint.NEEDED, 3))
+        assertEquals(RestartAdvice(RestartHint.NEEDED, 3), GhostStateRepository(store).restartAdvice.value)
+
+        repo.markOff()
+        assertEquals(RestartAdvice.NONE, GhostStateRepository(store).restartAdvice.value)
+    }
 }
