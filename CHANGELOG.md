@@ -6,6 +6,31 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-11-29
+
+### Added
+
+- **Restart button for Samsung ([#7](https://github.com/Foxlape/GhostMode/issues/7)).** When the carrier forces VoLTE
+  back on and the IMS service can't be unbound, the home screen shows "Restart to finish" with a Restart button instead
+  of a message telling you to reboot. A notification says the same when the schedule or an automation app turned the
+  mode on. A restart is what testers confirmed to work: the mode stays on and the disabled IMS service doesn't start
+  again. After the experimental unbinding, the home screen asks you to check with a call and offers the same button.
+- Diagnostics show the boot reason and its history.
+
+### Changed
+
+- **The safety check for IMS unbinding asks instead of guessing ([#7](https://github.com/Foxlape/GhostMode/issues/7)).**
+  0.2.6 to 0.3.1 used the boot reason to decide whether a restart while the service was unbound was a crash. On Samsung
+  it took normal restarts for crashes too and switched the no-restart method off for good. Now the home screen asks
+  whether you restarted the phone yourself, and nothing is unbound until you answer. Restarts from the app's own button
+  don't count. Phones blocked by the old check get the question once.
+
+### Fixed
+
+- **Another "reboot needed" right after the reboot.** Turning on or re-applying after a restart could ask for one more
+  restart, because the carrier flips the VoLTE switch back even when the IMS service is gone. Ghost Mode now checks
+  whether the disabled IMS service is actually running.
+
 ## [0.3.1] — 2026-11-28
 
 ### Added
@@ -334,6 +359,7 @@ First public release: Shizuku and root backends, presets for Pixel / AOSP, Xiaom
 Android 9–11, custom presets with JSON import/export, Quick Settings tile, home screen widget, daily schedule,
 usage statistics, English and Russian UI.
 
+[0.3.2]: https://github.com/Foxlape/GhostMode/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Foxlape/GhostMode/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Foxlape/GhostMode/compare/v0.2.6...v0.3.0
 [0.2.6]: https://github.com/Foxlape/GhostMode/compare/v0.2.5...v0.2.6

@@ -22,22 +22,31 @@ object StatusNotificationManager {
 
     /**
      * Shows the ongoing status notification while the mode is on (if enabled by the user), or an
-     * attention notification when a reboot reverted part of the applied state.
+     * attention notification when a reboot reverted part of the applied state, or when the phone
+     * has to restart before calls are blocked (Samsung with VoLTE forced by the carrier).
      */
-    fun update(context: Context, isOn: Boolean, showStatus: Boolean, sinceMs: Long, needsReapply: Boolean) {
+    fun update(
+        context: Context,
+        isOn: Boolean,
+        showStatus: Boolean,
+        sinceMs: Long,
+        needsReapply: Boolean,
+        needsRestart: Boolean = false
+    ) {
         val manager = NotificationManagerCompat.from(context)
-        if (!isOn || (!showStatus && !needsReapply)) {
+        val attention = needsReapply || needsRestart
+        if (!isOn || (!showStatus && !attention)) {
             manager.cancel(NOTIFICATION_ID)
             return
         }
         createChannels(context)
 
-        val builder = NotificationCompat.Builder(context, if (needsReapply) CHANNEL_ATTENTION else CHANNEL_STATUS)
+        val builder = NotificationCompat.Builder(context, if (attention) CHANNEL_ATTENTION else CHANNEL_STATUS)
             .setSmallIcon(R.drawable.ic_ghost)
             .setColor(ContextCompat.getColor(context, R.color.ghost_accent))
             .setContentIntent(contentIntent(context))
-            .setOngoing(!needsReapply)
-            .setSilent(!needsReapply)
+            .setOngoing(!attention)
+            .setSilent(!attention)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(R.drawable.ic_ghost, context.getString(R.string.notification_action_turn_off), actionIntent(context, NotificationActionReceiver.ACTION_TURN_OFF, REQUEST_TURN_OFF))
@@ -49,6 +58,13 @@ object StatusNotificationManager {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notification_reapply_text)))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .addAction(R.drawable.ic_ghost, context.getString(R.string.action_reapply), actionIntent(context, NotificationActionReceiver.ACTION_REAPPLY, REQUEST_REAPPLY))
+        } else if (needsRestart) {
+            // No restart action here: restarting needs a confirmation, which the home screen asks for.
+            builder
+                .setContentTitle(context.getString(R.string.notification_restart_title))
+                .setContentText(context.getString(R.string.notification_restart_text))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notification_restart_text)))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
         } else {
             builder
                 .setContentTitle(context.getString(R.string.notification_title_on))

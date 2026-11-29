@@ -1,0 +1,4 @@
+Samsung: a Restart button instead of guesswork.
+• When the carrier forces VoLTE and a restart is needed, the home screen shows a Restart button
+• After the restart the app no longer asks for another one
+• If the phone restarts while the IMS service is unbound, the app asks whether you restarted it instead of guessing

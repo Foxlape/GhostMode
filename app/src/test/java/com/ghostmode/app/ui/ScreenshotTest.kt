@@ -10,6 +10,8 @@ import com.ghostmode.app.data.AppliedSnapshot
 import com.ghostmode.app.data.BuiltInPresets
 import com.ghostmode.app.data.CommandLogEntry
 import com.ghostmode.app.data.GhostStateRepository
+import com.ghostmode.app.data.ImsUnbindPolicy
+import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.data.ScheduleEntry
 import com.ghostmode.app.scheduling.ScheduleWindow
 import com.ghostmode.app.data.PresetRepository
@@ -86,6 +88,8 @@ class ScreenshotTest {
     @Test fun schedule_dark_zh() = shot("schedule_dark", "zh-rCN", dark = true, on = false, pages = listOf(Page.SCHEDULE), schedules = DEMO_WINDOWS)
     @Test fun settings_dark_zh() = shot("settings_dark", "zh-rCN", dark = true, on = false, tab = Tab.SETTINGS)
     @Test fun about_dark_ru() = shot("about_dark", "ru", dark = true, on = false, pages = listOf(Page.ABOUT))
+    @Test fun homeSamsungRestart_dark_en() = shot("home_samsung_restart_dark", "en", dark = true, on = true, samsung = true)
+    @Test fun homeSamsungRestart_dark_ru() = shot("home_samsung_restart_dark", "ru", dark = true, on = true, samsung = true)
 
     /** 512×512 launcher icon for store listings (fastlane `images/icon.png`). */
     @Test
@@ -109,10 +113,11 @@ class ScreenshotTest {
         tab: Tab = Tab.HOME,
         pages: List<Page> = emptyList(),
         listing: Int? = null,
-        schedules: List<ScheduleEntry>? = null
+        schedules: List<ScheduleEntry>? = null,
+        samsung: Boolean = false
     ) {
         RuntimeEnvironment.setQualifiers("+$lang-${if (dark) "night" else "notnight"}")
-        seedPreferences(on, schedules)
+        seedPreferences(on, schedules, samsung)
         val graph = AppGraph(app)
         graph.root.pinAvailabilityForTest(root)
         if (on) seedLog(graph)
@@ -132,7 +137,8 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage(target.path)
     }
 
-    private fun seedPreferences(on: Boolean, schedules: List<ScheduleEntry>?) {
+    /** [samsung]: VoLTE forced by the carrier, restart needed, and the question about an earlier restart (#7). */
+    private fun seedPreferences(on: Boolean, schedules: List<ScheduleEntry>?, samsung: Boolean = false) {
         val state = app.getSharedPreferences(GhostStateRepository.PREFS_NAME, Context.MODE_PRIVATE)
         val sessions = JSONArray()
         // A week of nights plus a couple of daytime sessions.
@@ -164,6 +170,11 @@ class ScreenshotTest {
                 .putLong("is_on_timestamp", now - 2 * hour - 13 * 60_000L)
                 .putString("applied_snapshot", snapshot.toJson())
                 .putLong("timer_fire_at", now + 47 * 60_000L)
+        }
+        if (samsung) {
+            editor.putString("restart_hint", RestartHint.NEEDED.name)
+                .putInt("restart_hint_boot", AppliedSnapshot.BOOT_COUNT_UNKNOWN)
+                .putString("ims_unbind_policy", ImsUnbindPolicy.ASK.name)
         }
         editor.commit()
 

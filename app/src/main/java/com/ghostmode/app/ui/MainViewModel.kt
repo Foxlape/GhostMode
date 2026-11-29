@@ -10,7 +10,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ghostmode.app.R
 import com.ghostmode.app.appGraph
+import com.ghostmode.app.data.ImsUnbindPolicy
 import com.ghostmode.app.data.Preset
+import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.data.ScheduleEntry
 import com.ghostmode.app.data.SimSlotMode
 import com.ghostmode.app.data.ThemeMode
@@ -86,6 +88,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val needsReapply: StateFlow<Boolean> = combine(state.isOn, state.appliedSnapshot) { _, _ ->
         controller.needsReapply()
     }.stateIn(viewModelScope, SharingStarted.Eagerly, controller.needsReapply())
+
+    /** Samsung with VoLTE forced by the carrier: whether to offer a restart after turning on (#7). */
+    val restartHint: StateFlow<RestartHint> = combine(state.isOn, state.restartAdvice) { _, _ ->
+        controller.restartHint()
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, controller.restartHint())
+
+    /** [ImsUnbindPolicy.ASK] shows the "did you restart the phone?" question on the home screen. */
+    val imsUnbindPolicy: StateFlow<ImsUnbindPolicy> = state.imsUnbindPolicy
+
+    init {
+        // The boot receiver may not have run (app force-stopped, or restricted by the vendor).
+        controller.checkRebootWhileUnbound()
+    }
+
+    fun answerRebootQuestion(restartedByUser: Boolean) = controller.answerRebootQuestion(restartedByUser)
+
+    fun restartPhone() {
+        val restarted = graph.scope.async { controller.restartPhone() }
+        viewModelScope.launch {
+            if (!restarted.await()) messageChannel.send(UiMessage(R.string.message_restart_failed, showLogAction = true))
+        }
+    }
 
     private val diagnosticsFlow = MutableStateFlow(DiagnosticsUiState())
     val diagnostics: StateFlow<DiagnosticsUiState> = diagnosticsFlow.asStateFlow()

@@ -21,8 +21,10 @@ class ScheduleReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         graph.actions.launch {
             try {
-                if (action == Intent.ACTION_BOOT_COMPLETED && controller.needsReapply()) {
-                    reapply()
+                if (action == Intent.ACTION_BOOT_COMPLETED) {
+                    // Before the re-apply below, which may otherwise unbind again right away (#7).
+                    controller.checkRebootWhileUnbound()
+                    if (controller.needsReapply()) reapply()
                 }
                 applySchedule(boundaryMs, context = appContext)
             } catch (error: Exception) {
