@@ -18,8 +18,8 @@ Russian release notes for every version are published on the [Releases](https://
 - **Samsung: 0.3.2 could skip the IMS unbinding that worked in 0.2.6
   ([#21](https://github.com/Foxlape/GhostMode/issues/21)).** 0.3.2 checked with `pidof` whether the disabled IMS service
   was still running before unbinding it, and took an empty answer for "stopped". Right after disabling, that answer
-  can't be trusted, so calls came through with no warning. The unbinding now always comes first, and the running check
-  only counts when the mode is re-applied after a restart.
+  may be wrong, which is the likely reason calls came through with no warning. The unbinding now always comes first, and
+  the running check only counts when the mode is re-applied after a restart. Not tested on a Samsung yet.
 
 ## [0.3.2] — 2026-11-29
 
