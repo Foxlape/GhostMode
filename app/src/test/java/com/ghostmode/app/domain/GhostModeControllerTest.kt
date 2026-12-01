@@ -464,17 +464,68 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun volteForced_imsServiceNotRunning_needsNoRestart() = runTest {
-        // After the restart: the carrier still flips the switch, but the disabled service is gone.
+    fun turnOn_pidofFindsNothingRightAfterDisabling_stillUnbinds() = runTest {
+        // #21: 0.3.2 took an empty pidof for "stopped" and skipped the unbinding that worked in 0.2.6.
         carrierForcesVolteWithCarrierBoundIms()
         shell.on("pidof", exitCode = 1)
 
         val outcome = controller.turnOn()
 
+        assertTrue(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
         assertTrue(outcome is TurnOutcome.Success)
-        assertTrue(shell.executedMatching("set-ims-service").isEmpty())
+        assertEquals(RestartHint.CHECK_CALLS, controller.restartHint())
+        assertTrue(state.logEntries.value.none { it.stdout == GhostModeController.NOTE_IMS_NOT_RUNNING })
+    }
+
+    @Test
+    fun reapplyAfterTheRestart_imsServiceGone_asksForNothing() = runTest {
+        // IMS bound by the device: no unbinding possible, so the first turn-on needs a restart.
+        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+        shell.on("pm disable-user", stdout = "new state: disabled-user")
+        shell.on("settings get system voicecall_type", stdout = "0")
+        shell.on("get-ims-service -s 0 -d", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
+        shell.on("pidof", exitCode = 1)
+        controller.turnOn()
+        assertEquals(RestartHint.NEEDED, controller.restartHint())
+
+        bootCount++
+        val outcome = controller.reapply()
+
+        assertTrue(outcome is TurnOutcome.Success)
         assertEquals(RestartHint.NONE, controller.restartHint())
         assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_IMS_NOT_RUNNING })
+    }
+
+    @Test
+    fun reapplyAfterTheRestartButton_unbindsAgain_withoutTheCallCheck() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
+        shell.on("pidof", exitCode = 1)
+        controller.turnOn()
+        controller.restartPhone()
+        bootCount++
+        shell.executed.clear()
+
+        val outcome = controller.reapply()
+
+        assertTrue(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
+        assertTrue(outcome is TurnOutcome.Success)
+        assertEquals(RestartHint.NONE, controller.restartHint())
+    }
+
+    @Test
+    fun reapplyAfterTheRestart_imsServiceStillRunning_stillNeedsARestart() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+        shell.on("pm disable-user", stdout = "new state: disabled-user")
+        shell.on("settings get system voicecall_type", stdout = "0")
+        shell.on("get-ims-service -s 0 -d", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
+        shell.on("pidof", stdout = "4321")
+        controller.turnOn()
+
+        bootCount++
+        val outcome = controller.reapply()
+
+        assertTrue(outcome is TurnOutcome.Partial && outcome.volteForcedOn)
+        assertEquals(RestartHint.NEEDED, controller.restartHint())
     }
 
     @Test

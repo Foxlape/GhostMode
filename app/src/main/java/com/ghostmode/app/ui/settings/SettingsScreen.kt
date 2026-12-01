@@ -358,7 +358,7 @@ private fun themeLabel(mode: ThemeMode): Int = when (mode) {
     ThemeMode.LIGHT -> R.string.theme_light
 }
 
-private val LANGUAGES = listOf("", "en", "ru", "zh-CN")
+private val LANGUAGES = listOf("", "en", "ru", "zh-CN", "pt-BR")
 
 /** Maps the app locale back to an entry of [LANGUAGES]; `zh-CN` is stored as `zh-Hans-CN` on some versions. */
 private fun currentLanguageTag(): String {
@@ -370,6 +370,7 @@ private fun languageLabel(tag: String): Int = when (tag) {
     "en" -> R.string.language_english
     "ru" -> R.string.language_russian
     "zh-CN" -> R.string.language_chinese_simplified
+    "pt-BR" -> R.string.language_portuguese_brazil
     else -> R.string.language_system
 }
 

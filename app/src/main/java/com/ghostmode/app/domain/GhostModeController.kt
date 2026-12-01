@@ -241,20 +241,26 @@ class GhostModeController(
             )
         }
         var volteForcedOn = isVolteForcedOn(commands)
-        // After a restart the disabled IMS service is gone, and a VoLTE switch it can't serve is harmless.
-        if (volteForcedOn && allStopped(disabledPackages)) {
-            logNote(disabledPackages.sorted().joinToString(), NOTE_IMS_NOT_RUNNING)
-            volteForcedOn = false
-        }
+        // Unbinding comes first, every time: it is what made 0.2.6 work on an S22 Ultra (#21).
         var unbound = false
         if (volteForcedOn && unbindCarrierImsService(slots)) {
             volteForcedOn = false
             unbound = true
         }
+        // A restart with the package disabled stops the IMS service for good (#7), so after one there is
+        // nothing left to ask for. `pidof` only counts then: right after disabling it may catch the
+        // persistent service between being killed and restarted, and 0.3.2 trusting it skipped the
+        // unbinding (#21).
+        val stoppedByRestart = (volteForcedOn || unbound) &&
+            restartedSince(previous) && allStopped(disabledPackages)
+        if (stoppedByRestart) {
+            logNote(disabledPackages.sorted().joinToString(), NOTE_IMS_NOT_RUNNING)
+            volteForcedOn = false
+        }
         if (state.isOn.value) {
             val hint = when {
                 volteForcedOn -> RestartHint.NEEDED
-                unbound -> RestartHint.CHECK_CALLS
+                unbound && !stoppedByRestart -> RestartHint.CHECK_CALLS
                 else -> RestartHint.NONE
             }
             state.setRestartAdvice(RestartAdvice(hint, bootCount()))
@@ -308,6 +314,15 @@ class GhostModeController(
         val unbound = states.any { it == true } && states.none { it == false }
         logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, if (unbound) NOTE_IMS_UNBOUND else NOTE_IMS_UNBIND_FAILED)
         return unbound
+    }
+
+    /** `true` when the mode was already on in an earlier boot, i.e. this is a re-apply after a restart. */
+    private fun restartedSince(previous: AppliedSnapshot?): Boolean {
+        val appliedAt = previous?.bootCount ?: return false
+        val current = bootCount()
+        return appliedAt != AppliedSnapshot.BOOT_COUNT_UNKNOWN &&
+            current != AppliedSnapshot.BOOT_COUNT_UNKNOWN &&
+            appliedAt != current
     }
 
     /** `true` only if none of [packages] runs: `pidof` exits with 1 and prints nothing for each. */
