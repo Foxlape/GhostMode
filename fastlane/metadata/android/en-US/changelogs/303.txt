@@ -1,0 +1,3 @@
+Samsung fix and Brazilian Portuguese.
+• Samsung: the IMS unbinding that worked in 0.2.6 runs again; 0.3.2 could skip it and let calls through
+• The app is translated into Brazilian Portuguese

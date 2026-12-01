@@ -42,7 +42,7 @@ No airplane mode, no call-blocking rules.
 - **Automation**: Tasker, Automate, MacroDroid or `adb` can turn the mode on and off, see [Automation](#automation).
 - **Reboot-aware**: re-applies itself after a restart when root / Sui is available, otherwise shows a notification.
 - **Diagnostics** per SIM, a full **command log** and **statistics**.
-- Material You design, dark and light themes, English, Russian and Simplified Chinese.
+- Material You design, dark and light themes, English, Russian, Simplified Chinese and Brazilian Portuguese.
 - No ads, no trackers, no analytics. No network access unless you enable the optional update check.
 
 ## Requirements

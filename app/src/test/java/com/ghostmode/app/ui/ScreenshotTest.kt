@@ -90,6 +90,9 @@ class ScreenshotTest {
     @Test fun about_dark_ru() = shot("about_dark", "ru", dark = true, on = false, pages = listOf(Page.ABOUT))
     @Test fun homeSamsungRestart_dark_en() = shot("home_samsung_restart_dark", "en", dark = true, on = true, samsung = true)
     @Test fun homeSamsungRestart_dark_ru() = shot("home_samsung_restart_dark", "ru", dark = true, on = true, samsung = true)
+    @Test fun homeSamsungRestart_dark_pt() = shot("home_samsung_restart_dark", "pt-rBR", dark = true, on = true, samsung = true)
+    @Test fun homeOff_dark_pt() = shot("home_off_dark", "pt-rBR", dark = true, on = false)
+    @Test fun settings_dark_pt() = shot("settings_dark", "pt-rBR", dark = true, on = false, tab = Tab.SETTINGS)
 
     /** 512×512 launcher icon for store listings (fastlane `images/icon.png`). */
     @Test

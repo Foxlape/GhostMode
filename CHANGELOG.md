@@ -6,6 +6,21 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-12-02
+
+### Added
+
+- **Brazilian Portuguese ([#20](https://github.com/Foxlape/GhostMode/issues/20)).** The whole app is translated and the
+  language can be picked in Settings → Language.
+
+### Fixed
+
+- **Samsung: 0.3.2 could skip the IMS unbinding that worked in 0.2.6
+  ([#21](https://github.com/Foxlape/GhostMode/issues/21)).** 0.3.2 checked with `pidof` whether the disabled IMS service
+  was still running before unbinding it, and took an empty answer for "stopped". Right after disabling, that answer
+  can't be trusted, so calls came through with no warning. The unbinding now always comes first, and the running check
+  only counts when the mode is re-applied after a restart.
+
 ## [0.3.2] — 2026-11-29
 
 ### Added
@@ -359,6 +374,7 @@ First public release: Shizuku and root backends, presets for Pixel / AOSP, Xiaom
 Android 9–11, custom presets with JSON import/export, Quick Settings tile, home screen widget, daily schedule,
 usage statistics, English and Russian UI.
 
+[0.3.3]: https://github.com/Foxlape/GhostMode/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Foxlape/GhostMode/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Foxlape/GhostMode/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Foxlape/GhostMode/compare/v0.2.6...v0.3.0
