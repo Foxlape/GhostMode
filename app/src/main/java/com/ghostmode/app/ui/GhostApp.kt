@@ -143,7 +143,8 @@ fun GhostApp(vm: MainViewModel, host: AppHost, initialTab: Tab = Tab.HOME, initi
         Sheet.SIM -> {
             val mode by vm.simSlotMode.collectAsStateWithLifecycle()
             val isOn by vm.isOn.collectAsStateWithLifecycle()
-            SimSheet(current = mode, locked = isOn, onSelect = vm::setSimSlotMode, onDismiss = { sheet = null })
+            val carriers by vm.simCarriers.collectAsStateWithLifecycle()
+            SimSheet(current = mode, carriers = carriers, locked = isOn, onSelect = vm::setSimSlotMode, onDismiss = { sheet = null })
         }
         null -> Unit
     }

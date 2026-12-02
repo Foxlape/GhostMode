@@ -21,6 +21,7 @@ import com.ghostmode.app.domain.FailureReason
 import com.ghostmode.app.domain.TurnOutcome
 import com.ghostmode.app.scheduling.ScheduleManager
 import com.ghostmode.app.scheduling.TimerManager
+import com.ghostmode.app.system.SimCarriers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -117,6 +118,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val systemStatusFlow = MutableStateFlow(SystemStatus())
     val systemStatus: StateFlow<SystemStatus> = systemStatusFlow.asStateFlow()
 
+    private val simCarriersFlow = MutableStateFlow<List<String?>>(emptyList())
+
+    /** Carrier name per SIM slot (index = slot), `null` where it is unknown; refreshed when the app comes to the front. */
+    val simCarriers: StateFlow<List<String?>> = simCarriersFlow.asStateFlow()
+
     private val pendingImportFlow = MutableStateFlow<List<Preset>?>(null)
     val pendingImport: StateFlow<List<Preset>?> = pendingImportFlow.asStateFlow()
 
@@ -130,6 +136,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Not forced: a denied root request must not re-prompt (or toast) on every resume.
         viewModelScope.launch { graph.root.probeRoot() }
         refreshSystemStatus()
+        viewModelScope.launch { simCarriersFlow.value = withContext(Dispatchers.IO) { SimCarriers.read() } }
     }
 
     fun refreshSystemStatus() {

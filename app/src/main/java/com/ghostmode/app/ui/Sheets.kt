@@ -18,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
@@ -48,13 +49,16 @@ import com.ghostmode.app.R
 import com.ghostmode.app.data.ScheduleEntry
 import com.ghostmode.app.data.SimSlotMode
 import com.ghostmode.app.scheduling.ScheduleWindow
+import com.ghostmode.app.ui.home.simIcon
 import com.ghostmode.app.ui.home.simLabel
+import com.ghostmode.app.ui.home.slotLabel
 import java.text.DateFormatSymbols
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SimSheet(
     current: SimSlotMode,
+    carriers: List<String?>,
     locked: Boolean,
     onSelect: (SimSlotMode) -> Unit,
     onDismiss: () -> Unit
@@ -71,9 +75,9 @@ fun SimSheet(
             Spacer(Modifier.height(16.dp))
             SimSlotMode.entries.forEach { mode ->
                 val description = when (mode) {
-                    SimSlotMode.ALL -> R.string.sim_both_desc
-                    SimSlotMode.SIM_1 -> R.string.sim_1_desc
-                    SimSlotMode.SIM_2 -> R.string.sim_2_desc
+                    SimSlotMode.ALL -> stringResource(R.string.sim_both_desc)
+                    SimSlotMode.SIM_1 -> stringResource(R.string.sim_keeps_receiving_desc, slotLabel(1, carriers))
+                    SimSlotMode.SIM_2 -> stringResource(R.string.sim_keeps_receiving_desc, slotLabel(0, carriers))
                 }
                 Row(
                     modifier = Modifier
@@ -92,9 +96,11 @@ fun SimSheet(
                 ) {
                     RadioButton(selected = mode == current, onClick = null, enabled = !locked)
                     Spacer(Modifier.width(12.dp))
+                    Icon(simIcon(mode), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
                     Column {
-                        Text(stringResource(simLabel(mode)), style = MaterialTheme.typography.bodyLarge)
-                        Text(stringResource(description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(simLabel(mode, carriers), style = MaterialTheme.typography.bodyLarge)
+                        Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

@@ -6,6 +6,12 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Changed
+
+- **The SIM choice shows carrier names instead of "SIM 1" and "SIM 2".** The home screen, the SIM tile and the SIM
+  sheet name the carrier of each SIM, and a boxed 1 or 2 icon tells which slot it is in. An empty slot, or a phone that
+  doesn't report the name, still shows "SIM 1" or "SIM 2".
+
 ## [0.3.3] — 2026-12-02
 
 ### Added

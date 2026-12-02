@@ -29,6 +29,8 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.LooksOne
+import androidx.compose.material.icons.outlined.LooksTwo
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.RestartAlt
 import androidx.compose.material.icons.outlined.Schedule
@@ -105,6 +107,7 @@ fun HomeScreen(
     val activePresetId by vm.activePresetId.collectAsStateWithLifecycle()
     val snapshot by vm.appliedSnapshot.collectAsStateWithLifecycle()
     val simMode by vm.simSlotMode.collectAsStateWithLifecycle()
+    val simCarriers by vm.simCarriers.collectAsStateWithLifecycle()
     val timerFireAt by vm.timerFireAtMs.collectAsStateWithLifecycle()
     val sessions by vm.sessions.collectAsStateWithLifecycle()
     val scheduleEnabled by vm.scheduleEnabled.collectAsStateWithLifecycle()
@@ -297,7 +300,8 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 InfoChip(Icons.Outlined.Layers, preset?.let { presetTitle(it) } ?: "—")
-                InfoChip(Icons.Outlined.SimCard, stringResource(simLabel(snapshot?.slots?.let(::simModeOf) ?: simMode)))
+                val chipMode = snapshot?.slots?.let(::simModeOf) ?: simMode
+                InfoChip(simIcon(chipMode), simLabel(chipMode, simCarriers))
                 if (isOn && sinceMs > 0) {
                     InfoChip(Icons.Outlined.Timer, stringResource(R.string.chip_active_for, Format.duration(context, now - sinceMs)))
                 }
@@ -318,7 +322,7 @@ fun HomeScreen(
             QuickTile(
                 icon = Icons.Outlined.SimCard,
                 title = stringResource(R.string.tile_sim),
-                value = stringResource(simLabel(simMode)),
+                value = simLabel(simMode, simCarriers),
                 onClick = onEditSim,
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
@@ -479,10 +483,23 @@ private fun QuickTile(
     }
 }
 
-fun simLabel(mode: SimSlotMode): Int = when (mode) {
-    SimSlotMode.ALL -> R.string.sim_both
-    SimSlotMode.SIM_1 -> R.string.sim_1
-    SimSlotMode.SIM_2 -> R.string.sim_2
+/** The carrier of the SIM in [slot], or "SIM 1" / "SIM 2" while it is unknown (empty slot, or not read yet). */
+@Composable
+fun slotLabel(slot: Int, carriers: List<String?>): String =
+    carriers.getOrNull(slot) ?: stringResource(if (slot == 0) R.string.sim_1 else R.string.sim_2)
+
+@Composable
+fun simLabel(mode: SimSlotMode, carriers: List<String?>): String = when (mode) {
+    SimSlotMode.ALL -> stringResource(R.string.sim_both)
+    SimSlotMode.SIM_1 -> slotLabel(0, carriers)
+    SimSlotMode.SIM_2 -> slotLabel(1, carriers)
+}
+
+/** A carrier name doesn't say which slot it is in, so the icon does: a boxed 1 or 2, or a SIM card for both. */
+fun simIcon(mode: SimSlotMode): ImageVector = when (mode) {
+    SimSlotMode.ALL -> Icons.Outlined.SimCard
+    SimSlotMode.SIM_1 -> Icons.Outlined.LooksOne
+    SimSlotMode.SIM_2 -> Icons.Outlined.LooksTwo
 }
 
 private fun simModeOf(slots: List<Int>): SimSlotMode =
