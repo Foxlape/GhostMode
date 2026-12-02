@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -58,6 +59,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
 import com.ghostmode.app.data.ThemeMode
+import com.ghostmode.app.service.WorkProfileService
 import com.ghostmode.app.support.UpdateState
 import com.ghostmode.app.ui.Format
 import com.ghostmode.app.ui.MainViewModel
@@ -140,14 +142,32 @@ fun SettingsScreen(
                     }
                 )
             }
-            Divider()
-            SwitchRow(
-                icon = Icons.Outlined.Work,
-                title = stringResource(R.string.settings_work_profile),
-                summary = stringResource(R.string.settings_work_profile_summary),
-                checked = workProfileTrigger,
-                onCheckedChange = vm::setWorkProfileTriggerEnabled
-            )
+            // Stays visible while on, so it can still be turned off after the work profile is removed.
+            if (systemStatus.hasWorkProfile || workProfileTrigger) {
+                Divider()
+                SwitchRow(
+                    icon = Icons.Outlined.Work,
+                    title = stringResource(R.string.settings_work_profile),
+                    summary = stringResource(R.string.settings_work_profile_summary),
+                    checked = workProfileTrigger,
+                    onCheckedChange = vm::setWorkProfileTriggerEnabled
+                )
+                if (workProfileTrigger) {
+                    Divider()
+                    SettingsRow(
+                        icon = Icons.Outlined.NotificationsOff,
+                        title = stringResource(R.string.settings_work_profile_notification),
+                        summary = stringResource(R.string.settings_work_profile_notification_summary),
+                        onClick = {
+                            context.startActivitySafely(
+                                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    .putExtra(Settings.EXTRA_CHANNEL_ID, WorkProfileService.CHANNEL_ID)
+                            )
+                        }
+                    )
+                }
+            }
             Divider()
             SettingsRow(
                 icon = Icons.Outlined.BatterySaver,

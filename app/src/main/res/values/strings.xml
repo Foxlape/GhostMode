@@ -212,6 +212,8 @@
     <string name="settings_notification_summary">Ongoing notification with elapsed time and a “Turn off” button</string>
     <string name="settings_work_profile">Follow the work profile</string>
     <string name="settings_work_profile_summary">Turn Ghost Mode on while the work profile is paused and off when it resumes. Uses the SIMs chosen on the home screen. A mode you turned on yourself stays on.</string>
+    <string name="settings_work_profile_notification">Hide the background notification</string>
+    <string name="settings_work_profile_notification_summary">Android requires it while this runs. Turn its channel off; the switch above keeps working.</string>
     <string name="settings_exact_alarms">Alarms &amp; reminders</string>
     <string name="settings_exact_alarms_denied">Not allowed — schedule may be late</string>
     <string name="settings_battery">Background work</string>
@@ -316,6 +318,10 @@
     <string name="notification_reapply_title">Ghost Mode was interrupted by a reboot</string>
     <string name="notification_reapply_text">Calls may get through again. Re-apply the mode or turn it off to restore your normal settings.</string>
     <string name="notification_action_turn_off">Turn off</string>
+    <string name="notification_channel_work_profile">Work profile watch</string>
+    <string name="notification_channel_work_profile_desc">Lets Ghost Mode react when the work profile is paused or resumed</string>
+    <string name="notification_work_profile_title">Watching the work profile</string>
+    <string name="notification_work_profile_text">Ghost Mode follows your work profile</string>
 
     <!-- Tile, widget, shortcuts -->
     <string name="tile_subtitle_on">Unreachable</string>

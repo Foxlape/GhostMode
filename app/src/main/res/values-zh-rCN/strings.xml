@@ -208,6 +208,8 @@
     <string name="settings_notification_summary">显示已用时间和“关闭”按钮的常驻通知</string>
     <string name="settings_work_profile">跟随工作资料</string>
     <string name="settings_work_profile_summary">工作资料暂停时开启 Ghost Mode，恢复时关闭。使用主屏幕上选择的 SIM 卡。由你手动开启的模式会保持开启。</string>
+    <string name="settings_work_profile_notification">隐藏后台通知</string>
+    <string name="settings_work_profile_notification_summary">此功能运行时 Android 要求显示该通知。可关闭其通知渠道，上方的开关仍会正常工作。</string>
     <string name="settings_exact_alarms">闹钟和提醒</string>
     <string name="settings_exact_alarms_denied">未允许：定时计划可能延迟</string>
     <string name="settings_battery">后台运行</string>
@@ -308,6 +310,10 @@
     <string name="notification_reapply_title">Ghost Mode 因重启而中断</string>
     <string name="notification_reapply_text">来电可能再次接通。请重新应用该模式，或将其关闭以恢复正常设置。</string>
     <string name="notification_action_turn_off">关闭</string>
+    <string name="notification_channel_work_profile">工作资料监视</string>
+    <string name="notification_channel_work_profile_desc">让 Ghost Mode 在工作资料暂停或恢复时作出反应</string>
+    <string name="notification_work_profile_title">正在监视工作资料</string>
+    <string name="notification_work_profile_text">Ghost Mode 跟随你的工作资料</string>
 
     <!-- Tile, widget, shortcuts -->
     <string name="tile_subtitle_on">无法接通</string>

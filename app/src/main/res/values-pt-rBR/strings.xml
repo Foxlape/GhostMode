@@ -210,6 +210,8 @@
     <string name="settings_notification_summary">Notificação fixa com o tempo decorrido e um botão “Desativar”</string>
     <string name="settings_work_profile">Seguir o perfil de trabalho</string>
     <string name="settings_work_profile_summary">Ativa o Ghost Mode enquanto o perfil de trabalho está pausado e desativa quando ele volta. Usa os SIMs escolhidos na tela inicial. Um modo ativado por você continua ativado.</string>
+    <string name="settings_work_profile_notification">Ocultar a notificação em segundo plano</string>
+    <string name="settings_work_profile_notification_summary">O Android exige essa notificação enquanto o recurso roda. Desative o canal dela; a chave acima continua funcionando.</string>
     <string name="settings_exact_alarms">Alarmes e lembretes</string>
     <string name="settings_exact_alarms_denied">Não permitido: a agenda pode atrasar</string>
     <string name="settings_battery">Trabalho em segundo plano</string>
@@ -310,6 +312,10 @@
     <string name="notification_reapply_title">O Ghost Mode foi interrompido por uma reinicialização</string>
     <string name="notification_reapply_text">As chamadas podem voltar a chegar. Aplique o modo de novo ou desative-o para restaurar suas configurações normais.</string>
     <string name="notification_action_turn_off">Desativar</string>
+    <string name="notification_channel_work_profile">Monitoramento do perfil de trabalho</string>
+    <string name="notification_channel_work_profile_desc">Permite que o Ghost Mode reaja quando o perfil de trabalho é pausado ou retomado</string>
+    <string name="notification_work_profile_title">Monitorando o perfil de trabalho</string>
+    <string name="notification_work_profile_text">O Ghost Mode segue o seu perfil de trabalho</string>
 
     <!-- Tile, widget, shortcuts -->
     <string name="tile_subtitle_on">Inacessível</string>

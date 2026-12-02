@@ -21,6 +21,8 @@ import com.ghostmode.app.domain.FailureReason
 import com.ghostmode.app.domain.TurnOutcome
 import com.ghostmode.app.scheduling.ScheduleManager
 import com.ghostmode.app.scheduling.TimerManager
+import com.ghostmode.app.service.WorkProfileService
+import com.ghostmode.app.system.WorkProfile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -51,7 +53,8 @@ data class DiagnosticsUiState(
 
 data class SystemStatus(
     val isBatteryExempt: Boolean = true,
-    val canScheduleExact: Boolean = true
+    val canScheduleExact: Boolean = true,
+    val hasWorkProfile: Boolean = false
 )
 
 private const val TILE_ALREADY_ADDED = 1 // StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
@@ -138,7 +141,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val power = app.getSystemService(PowerManager::class.java)
         systemStatusFlow.value = SystemStatus(
             isBatteryExempt = power?.isIgnoringBatteryOptimizations(app.packageName) ?: true,
-            canScheduleExact = ScheduleManager.canScheduleExact(app)
+            canScheduleExact = ScheduleManager.canScheduleExact(app),
+            hasWorkProfile = WorkProfile.exists(app)
         )
     }
 
@@ -240,6 +244,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** Turning it on also catches up with a work profile that is already paused. */
     fun setWorkProfileTriggerEnabled(enabled: Boolean) {
         state.setWorkProfileTriggerEnabled(enabled)
+        WorkProfileService.update(getApplication())
         if (enabled) actions.launch { syncWithWorkProfile() }
     }
 
