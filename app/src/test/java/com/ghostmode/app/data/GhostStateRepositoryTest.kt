@@ -24,6 +24,15 @@ class GhostStateRepositoryTest {
     )
 
     @Test
+    fun callsConfirmedBlocked_isOffByDefaultAndSurvivesTurningOff() {
+        assertFalse(repository.callsConfirmedBlocked())
+        repository.setCallsConfirmedBlocked(true)
+        repository.markOn(snapshot())
+        repository.markOff()
+        assertTrue(GhostStateRepository(store) { now }.callsConfirmedBlocked())
+    }
+
+    @Test
     fun markOn_thenOff_recordsOneClosedSession() {
         repository.markOn(snapshot())
         now += 60_000L

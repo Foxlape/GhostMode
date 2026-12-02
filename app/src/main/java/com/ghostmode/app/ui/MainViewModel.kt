@@ -108,6 +108,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun answerRebootQuestion(restartedByUser: Boolean) = controller.answerRebootQuestion(restartedByUser)
 
+    fun confirmCallsBlocked() = controller.confirmCallsBlocked()
+
+    /** Takes back a "by itself" answer and applies the mode again right away, this time with the unbinding (#7). */
+    fun retryWithoutRestart() {
+        controller.allowUnbindingAgain()
+        reapply()
+    }
+
     fun restartPhone() {
         val restarted = graph.scope.async { controller.restartPhone() }
         viewModelScope.launch {

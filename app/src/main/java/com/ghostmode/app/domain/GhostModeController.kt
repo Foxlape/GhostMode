@@ -151,6 +151,23 @@ class GhostModeController(
         logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, if (restartedByUser) NOTE_USER_RESTARTED else NOTE_IMS_UNBIND_BLOCKED)
     }
 
+    /** The user called themselves and it didn't ring with the IMS service unbound (#21): stop asking for that check. */
+    fun confirmCallsBlocked() {
+        state.setCallsConfirmedBlocked(true)
+        val advice = state.restartAdvice.value
+        if (advice.hint == RestartHint.CHECK_CALLS) state.setRestartAdvice(advice.copy(hint = RestartHint.NONE))
+        logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_CALLS_CONFIRMED)
+    }
+
+    /**
+     * Takes back a "by itself" answer (#7): the next turn-on or re-apply unbinds the IMS service
+     * again. If the phone really does restart by itself, [checkRebootWhileUnbound] asks once more.
+     */
+    fun allowUnbindingAgain() {
+        state.setImsUnbindPolicy(ImsUnbindPolicy.ALLOWED)
+        logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_UNBIND_ALLOWED_AGAIN)
+    }
+
     /** Changing the preset while the mode is on would make the next OFF inconsistent. */
     fun selectPreset(presetId: String): Boolean {
         if (state.isOn.value || presets.getPreset(presetId) == null) return false
@@ -260,7 +277,7 @@ class GhostModeController(
         if (state.isOn.value) {
             val hint = when {
                 volteForcedOn -> RestartHint.NEEDED
-                unbound && !stoppedByRestart -> RestartHint.CHECK_CALLS
+                unbound && !stoppedByRestart && !state.callsConfirmedBlocked() -> RestartHint.CHECK_CALLS
                 else -> RestartHint.NONE
             }
             state.setRestartAdvice(RestartAdvice(hint, bootCount()))
@@ -582,6 +599,10 @@ class GhostModeController(
             "You said the phone restarted by itself while the IMS service was unbound, so Ghost Mode no longer unbinds it on this phone. A restart is needed instead."
         const val NOTE_USER_RESTARTED =
             "You said you restarted the phone yourself, so Ghost Mode keeps unbinding the IMS service when the carrier forces VoLTE."
+        const val NOTE_CALLS_CONFIRMED =
+            "You checked that calls don't come through with the IMS service unbound, so Ghost Mode won't ask you to check again."
+        const val NOTE_UNBIND_ALLOWED_AGAIN =
+            "You chose to try again without a restart, so Ghost Mode unbinds the IMS service again. If the phone then restarts by itself, it will ask you about it on the home screen."
         const val RESTART_COMMAND = "svc power reboot"
         const val NOTE_IMS_NOT_DISABLED =
             "None of these IMS packages could be disabled — calls over VoLTE / VoWiFi may still come through."
