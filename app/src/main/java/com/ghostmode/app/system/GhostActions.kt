@@ -5,6 +5,7 @@ import com.ghostmode.app.data.GhostStateRepository
 import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.domain.GhostModeController
 import com.ghostmode.app.domain.TurnOutcome
+import com.ghostmode.app.domain.WorkProfileTrigger
 import com.ghostmode.app.scheduling.TimerManager
 import com.ghostmode.app.service.StatusNotificationManager
 import com.ghostmode.app.tile.GhostTileService
@@ -40,6 +41,23 @@ class GhostActions(
         if (!state.isOn.value) TimerManager.cancel(context)
         refreshSurfaces()
         return outcome
+    }
+
+    /**
+     * Brings the mode in line with the work profile (#23) when the trigger is enabled in Settings.
+     * Only a mode the trigger turned on is turned off again, see [WorkProfileTrigger].
+     */
+    suspend fun syncWithWorkProfile() {
+        if (!state.workProfileTriggerEnabled.value) return
+        val paused = WorkProfile.isPaused(context)
+        when (WorkProfileTrigger.action(paused, state.isOn.value, state.workProfileOwnsMode.value)) {
+            WorkProfileTrigger.Action.TURN_ON -> {
+                turnOn()
+                if (state.isOn.value) state.setWorkProfileOwnsMode(true)
+            }
+            WorkProfileTrigger.Action.TURN_OFF -> turnOff()
+            WorkProfileTrigger.Action.NONE -> Unit
+        }
     }
 
     suspend fun toggle(): TurnOutcome = if (state.isOn.value) turnOff() else turnOn()

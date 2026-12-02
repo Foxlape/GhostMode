@@ -28,12 +28,14 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Troubleshoot
 import androidx.compose.material.icons.outlined.Update
+import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
@@ -57,6 +59,7 @@ import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
 import com.ghostmode.app.data.ThemeMode
+import com.ghostmode.app.service.WorkProfileService
 import com.ghostmode.app.support.UpdateState
 import com.ghostmode.app.ui.Format
 import com.ghostmode.app.ui.MainViewModel
@@ -87,6 +90,7 @@ fun SettingsScreen(
     val notificationEnabled by vm.notificationEnabled.collectAsStateWithLifecycle()
     val schedules by vm.schedules.collectAsStateWithLifecycle()
     val automationEnabled by vm.automationEnabled.collectAsStateWithLifecycle()
+    val workProfileTrigger by vm.workProfileTriggerEnabled.collectAsStateWithLifecycle()
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
     val dynamicColor by vm.dynamicColor.collectAsStateWithLifecycle()
     val updateCheck by vm.updateCheckEnabled.collectAsStateWithLifecycle()
@@ -137,6 +141,32 @@ fun SettingsScreen(
                         )
                     }
                 )
+            }
+            // Stays visible while on, so it can still be turned off after the work profile is removed.
+            if (systemStatus.hasWorkProfile || workProfileTrigger) {
+                Divider()
+                SwitchRow(
+                    icon = Icons.Outlined.Work,
+                    title = stringResource(R.string.settings_work_profile),
+                    summary = stringResource(R.string.settings_work_profile_summary),
+                    checked = workProfileTrigger,
+                    onCheckedChange = vm::setWorkProfileTriggerEnabled
+                )
+                if (workProfileTrigger) {
+                    Divider()
+                    SettingsRow(
+                        icon = Icons.Outlined.NotificationsOff,
+                        title = stringResource(R.string.settings_work_profile_notification),
+                        summary = stringResource(R.string.settings_work_profile_notification_summary),
+                        onClick = {
+                            context.startActivitySafely(
+                                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                                    .putExtra(Settings.EXTRA_CHANNEL_ID, WorkProfileService.CHANNEL_ID)
+                            )
+                        }
+                    )
+                }
             }
             Divider()
             SettingsRow(

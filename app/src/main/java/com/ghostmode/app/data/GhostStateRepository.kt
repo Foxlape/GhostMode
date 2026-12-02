@@ -51,6 +51,8 @@ class GhostStateRepository(
     private val schedulesFlow = MutableStateFlow(loadSchedules())
     private val scheduleEnabledFlow = MutableStateFlow(hasActiveWindow(schedulesFlow.value))
     private val automationEnabledFlow = MutableStateFlow(store.getBoolean(KEY_AUTOMATION_ENABLED, false))
+    private val workProfileTriggerEnabledFlow = MutableStateFlow(store.getBoolean(KEY_WORK_PROFILE_TRIGGER_ENABLED, false))
+    private val workProfileOwnsModeFlow = MutableStateFlow(store.getBoolean(KEY_WORK_PROFILE_OWNS_MODE, false))
     private val themeModeFlow = MutableStateFlow(ThemeMode.fromStorage(store.getString(KEY_THEME_MODE)))
     private val dynamicColorFlow = MutableStateFlow(store.getBoolean(KEY_DYNAMIC_COLOR, false))
     private val timerFireAtFlow = MutableStateFlow(store.getLong(KEY_TIMER_FIRE_AT, NONE))
@@ -81,6 +83,12 @@ class GhostStateRepository(
 
     /** Whether other apps (Tasker, Automate, MacroDroid, adb) may turn the mode on and off. */
     val automationEnabled: StateFlow<Boolean> = automationEnabledFlow.asStateFlow()
+
+    /** Whether the mode follows the work profile: on while it is paused, off again when it resumes (#23). */
+    val workProfileTriggerEnabled: StateFlow<Boolean> = workProfileTriggerEnabledFlow.asStateFlow()
+
+    /** `true` while the mode was turned on by the work profile trigger and may be turned off by it. */
+    val workProfileOwnsMode: StateFlow<Boolean> = workProfileOwnsModeFlow.asStateFlow()
     val themeMode: StateFlow<ThemeMode> = themeModeFlow.asStateFlow()
     val dynamicColor: StateFlow<Boolean> = dynamicColorFlow.asStateFlow()
     val timerFireAtMs: StateFlow<Long> = timerFireAtFlow.asStateFlow()
@@ -121,8 +129,10 @@ class GhostStateRepository(
         appliedSnapshotFlow.value = null
         timerFireAtFlow.value = NONE
         restartAdviceFlow.value = RestartAdvice.NONE
+        workProfileOwnsModeFlow.value = false
         store.edit {
             putBoolean(KEY_IS_ON, false)
+            remove(KEY_WORK_PROFILE_OWNS_MODE)
             putLong(KEY_IS_ON_TIMESTAMP, NONE)
             remove(KEY_APPLIED_SNAPSHOT)
             putLong(KEY_TIMER_FIRE_AT, NONE)
@@ -189,6 +199,16 @@ class GhostStateRepository(
     fun setAutomationEnabled(enabled: Boolean) {
         automationEnabledFlow.value = enabled
         store.edit { putBoolean(KEY_AUTOMATION_ENABLED, enabled) }
+    }
+
+    fun setWorkProfileTriggerEnabled(enabled: Boolean) {
+        workProfileTriggerEnabledFlow.value = enabled
+        store.edit { putBoolean(KEY_WORK_PROFILE_TRIGGER_ENABLED, enabled) }
+    }
+
+    fun setWorkProfileOwnsMode(owns: Boolean) {
+        workProfileOwnsModeFlow.value = owns
+        store.edit { putBoolean(KEY_WORK_PROFILE_OWNS_MODE, owns) }
     }
 
     private fun writeSchedules(entries: List<ScheduleEntry>) {
@@ -366,6 +386,8 @@ class GhostStateRepository(
         private const val KEY_SCHEDULE_DAYS = "schedule_days"
         private const val KEY_SCHEDULES = "schedules"
         private const val KEY_AUTOMATION_ENABLED = "automation_enabled"
+        private const val KEY_WORK_PROFILE_TRIGGER_ENABLED = "work_profile_trigger_enabled"
+        private const val KEY_WORK_PROFILE_OWNS_MODE = "work_profile_owns_mode"
         private const val LEGACY_NOT_SET = -1
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
