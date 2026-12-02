@@ -206,6 +206,8 @@
     <string name="settings_section_about">关于</string>
     <string name="settings_notification">状态通知</string>
     <string name="settings_notification_summary">显示已用时间和“关闭”按钮的常驻通知</string>
+    <string name="settings_work_profile">跟随工作资料</string>
+    <string name="settings_work_profile_summary">工作资料暂停时开启 Ghost Mode，恢复时关闭。使用主屏幕上选择的 SIM 卡。由你手动开启的模式会保持开启。</string>
     <string name="settings_exact_alarms">闹钟和提醒</string>
     <string name="settings_exact_alarms_denied">未允许：定时计划可能延迟</string>
     <string name="settings_battery">后台运行</string>

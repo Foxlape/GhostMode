@@ -78,6 +78,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val scheduleEnabled = state.scheduleEnabled
     val schedules = state.schedules
     val automationEnabled = state.automationEnabled
+    val workProfileTriggerEnabled = state.workProfileTriggerEnabled
     val notificationEnabled = state.notificationEnabled
     val themeMode = state.themeMode
     val dynamicColor = state.dynamicColor
@@ -235,6 +236,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setAutomationEnabled(enabled: Boolean) = state.setAutomationEnabled(enabled)
+
+    /** Turning it on also catches up with a work profile that is already paused. */
+    fun setWorkProfileTriggerEnabled(enabled: Boolean) {
+        state.setWorkProfileTriggerEnabled(enabled)
+        if (enabled) actions.launch { syncWithWorkProfile() }
+    }
 
     fun setNotificationEnabled(enabled: Boolean) = state.setNotificationEnabled(enabled)
 

@@ -208,6 +208,8 @@
     <string name="settings_section_about">Sobre</string>
     <string name="settings_notification">Notificação de status</string>
     <string name="settings_notification_summary">Notificação fixa com o tempo decorrido e um botão “Desativar”</string>
+    <string name="settings_work_profile">Seguir o perfil de trabalho</string>
+    <string name="settings_work_profile_summary">Ativa o Ghost Mode enquanto o perfil de trabalho está pausado e desativa quando ele volta. Usa os SIMs escolhidos na tela inicial. Um modo ativado por você continua ativado.</string>
     <string name="settings_exact_alarms">Alarmes e lembretes</string>
     <string name="settings_exact_alarms_denied">Não permitido: a agenda pode atrasar</string>
     <string name="settings_battery">Trabalho em segundo plano</string>

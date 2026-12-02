@@ -93,6 +93,17 @@
             </intent-filter>
         </receiver>
 
+        <!-- Work profile paused or resumed (#23). Ignored until enabled in Settings. -->
+        <receiver
+            android:name=".automation.WorkProfileReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MANAGED_PROFILE_AVAILABLE" />
+                <action android:name="android.intent.action.MANAGED_PROFILE_UNAVAILABLE" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name=".widget.GhostWidgetProvider"
             android:exported="false"

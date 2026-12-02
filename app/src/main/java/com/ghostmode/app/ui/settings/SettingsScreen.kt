@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Troubleshoot
 import androidx.compose.material.icons.outlined.Update
+import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
@@ -87,6 +88,7 @@ fun SettingsScreen(
     val notificationEnabled by vm.notificationEnabled.collectAsStateWithLifecycle()
     val schedules by vm.schedules.collectAsStateWithLifecycle()
     val automationEnabled by vm.automationEnabled.collectAsStateWithLifecycle()
+    val workProfileTrigger by vm.workProfileTriggerEnabled.collectAsStateWithLifecycle()
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
     val dynamicColor by vm.dynamicColor.collectAsStateWithLifecycle()
     val updateCheck by vm.updateCheckEnabled.collectAsStateWithLifecycle()
@@ -138,6 +140,14 @@ fun SettingsScreen(
                     }
                 )
             }
+            Divider()
+            SwitchRow(
+                icon = Icons.Outlined.Work,
+                title = stringResource(R.string.settings_work_profile),
+                summary = stringResource(R.string.settings_work_profile_summary),
+                checked = workProfileTrigger,
+                onCheckedChange = vm::setWorkProfileTriggerEnabled
+            )
             Divider()
             SettingsRow(
                 icon = Icons.Outlined.BatterySaver,

@@ -6,6 +6,12 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Added
+
+- **Follow the work profile ([#23](https://github.com/Foxlape/GhostMode/issues/23)).** A new switch in Settings → Mode
+  turns Ghost Mode on while the work profile is paused and off again when it resumes, on the SIMs chosen on the home
+  screen. A mode you turned on yourself is left alone. Off by default. Not tested on a device yet.
+
 ## [0.3.3] — 2026-12-02
 
 ### Added

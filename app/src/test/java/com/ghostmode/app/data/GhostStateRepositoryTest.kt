@@ -134,6 +134,23 @@ class GhostStateRepositoryTest {
     }
 
     @Test
+    fun workProfileTrigger_isOffByDefaultAndPersists() {
+        assertFalse(repository.workProfileTriggerEnabled.value)
+        repository.setWorkProfileTriggerEnabled(true)
+        assertTrue(GhostStateRepository(store) { now }.workProfileTriggerEnabled.value)
+    }
+
+    @Test
+    fun workProfileOwnsMode_isClearedWhenTheModeTurnsOff() {
+        repository.markOn(snapshot())
+        repository.setWorkProfileOwnsMode(true)
+        assertTrue(GhostStateRepository(store) { now }.workProfileOwnsMode.value)
+        repository.markOff()
+        assertFalse(repository.workProfileOwnsMode.value)
+        assertFalse(GhostStateRepository(store) { now }.workProfileOwnsMode.value)
+    }
+
+    @Test
     fun log_isCappedAndClearable() {
         repeat(GhostStateRepository.LOG_CAPACITY + 10) { index ->
             repository.appendLog(CommandLogEntry(index.toLong(), "cmd $index", "", "", 0))

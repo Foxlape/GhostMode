@@ -209,6 +209,8 @@
     <string name="settings_section_about">О приложении</string>
     <string name="settings_notification">Уведомление о статусе</string>
     <string name="settings_notification_summary">Постоянное уведомление с таймером и кнопкой «Выключить»</string>
+    <string name="settings_work_profile">Следовать за рабочим профилем</string>
+    <string name="settings_work_profile_summary">Включать Ghost Mode, пока рабочий профиль приостановлен, и выключать при его возобновлении. Используются SIM, выбранные на главном экране. Режим, включённый вами вручную, остаётся включённым.</string>
     <string name="settings_exact_alarms">Будильники и напоминания</string>
     <string name="settings_exact_alarms_denied">Запрещено — расписание может опаздывать</string>
     <string name="settings_battery">Работа в фоне</string>
