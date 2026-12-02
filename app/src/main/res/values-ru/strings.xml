@@ -87,12 +87,17 @@
     <!-- SIM -->
     <string name="sim_sheet_title">SIM-карты</string>
     <string name="sim_sheet_subtitle">Выберите, какая SIM станет недоступной.</string>
-    <string name="sim_both">Обе SIM</string>
+    <string name="sim_all">Все SIM</string>
     <string name="sim_1">SIM 1</string>
     <string name="sim_2">SIM 2</string>
-    <string name="sim_both_desc">Звонки не проходят на оба номера</string>
-    <string name="sim_1_desc">SIM 2 продолжает принимать звонки</string>
-    <string name="sim_2_desc">SIM 1 продолжает принимать звонки</string>
+    <string name="sim_all_desc">Звонки не проходят на все номера</string>
+    <string name="sim_slot_empty">SIM %1$d (пусто)</string>
+    <string name="sim_still_reachable_desc">Остаётся доступна: %1$s</string>
+    <string name="sim_this_blocked_desc">Звонки на эту SIM не проходят</string>
+    <string name="sim_nothing_to_block_desc">Блокировать нечего, SIM не вставлена</string>
+    <string name="sim_slot_shared_carrier">%1$s (SIM %2$d)</string>
+    <string name="sim_label_spoken">%1$s, слот SIM %2$d</string>
+    <string name="sim_all_one_desc">Вставлена одна SIM: звонки на неё не проходят</string>
 
     <!-- Расписание -->
     <string name="schedule_title">Расписание</string>
