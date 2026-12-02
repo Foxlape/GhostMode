@@ -176,16 +176,19 @@
     <string name="message_volte_forced">Ghost Mode включён, но оператор не даёт выключить VoLTE, поэтому до перезагрузки звонки могут проходить.</string>
     <string name="alert_restart_title">Нужна перезагрузка</string>
     <string name="alert_restart_text">Оператор не даёт выключить VoLTE, а IMS-сервис Samsung работает до перезагрузки, поэтому звонки ещё могут проходить. После перезагрузки Ghost Mode останется включённым, а сервис больше не запустится.</string>
+    <string name="alert_restart_blocked_text">Оператор не даёт выключить VoLTE, поэтому до перезагрузки звонки могут проходить. Способ без перезагрузки на этом телефоне выключен: вы ответили, что однажды телефон перезагрузился сам, пока этот способ работал. Если это не так, нажмите «Попробовать снова».</string>
     <string name="alert_check_calls_title">Проверьте, что звонки не проходят</string>
-    <string name="alert_check_calls_text">Оператор не даёт выключить VoLTE, поэтому Ghost Mode отвязал IMS-сервис Samsung, чтобы обойтись без перезагрузки. Способ новый: позвоните себе с другого телефона при выключенном Wi-Fi. Если звонок проходит, перезагрузите телефон.</string>
+    <string name="alert_check_calls_text">Оператор не даёт выключить VoLTE, поэтому Ghost Mode отвязал IMS-сервис Samsung, чтобы обойтись без перезагрузки. Позвоните себе с другого телефона при выключенном Wi-Fi. Если звонок проходит, перезагрузите телефон. Если нет, нажмите «Звонки не проходят», и эта карточка больше не появится.</string>
     <string name="action_restart">Перезагрузить</string>
+    <string name="action_calls_blocked">Звонки не проходят</string>
+    <string name="action_retry_without_restart">Попробовать снова</string>
     <string name="restart_dialog_title">Перезагрузить телефон?</string>
     <string name="restart_dialog_text">После перезагрузки Ghost Mode останется включённым.</string>
     <string name="restart_dialog_shizuku">Shizuku после перезагрузки остановится. Запустите его снова, иначе Ghost Mode не сможет выключиться.</string>
     <string name="alert_reboot_question_title">Вы перезагружали телефон?</string>
     <string name="alert_reboot_question_text">Телефон перезагрузился, пока Ghost Mode блокировал звонки без перезагрузки. Если он перезагрузился сам, причиной мог быть этот способ, и тогда на этом телефоне Ghost Mode будет просить перезагрузку.</string>
-    <string name="action_restarted_by_itself">Сам</string>
-    <string name="action_restarted_by_me">Я перезагружал</string>
+    <string name="action_restarted_by_itself">Нет, сам</string>
+    <string name="action_restarted_by_me">Да, я перезагружал</string>
     <string name="message_restart_failed">Не удалось перезагрузить телефон. Перезагрузите его сами: Ghost Mode останется включённым.</string>
     <string name="notification_restart_title">Перезагрузите телефон для Ghost Mode</string>
     <string name="notification_restart_text">Оператор не даёт выключить VoLTE, поэтому до перезагрузки звонки могут проходить.</string>
@@ -214,6 +217,10 @@
     <string name="settings_section_about">О приложении</string>
     <string name="settings_notification">Уведомление о статусе</string>
     <string name="settings_notification_summary">Постоянное уведомление с таймером и кнопкой «Выключить»</string>
+    <string name="settings_work_profile">Следовать за рабочим профилем</string>
+    <string name="settings_work_profile_summary">Включать Ghost Mode, пока рабочий профиль приостановлен, и выключать при его возобновлении. Используются SIM, выбранные на главном экране. Режим, включённый вами вручную, остаётся включённым.</string>
+    <string name="settings_work_profile_notification">Скрыть фоновое уведомление</string>
+    <string name="settings_work_profile_notification_summary">Android требует его, пока функция работает. Отключите его канал: переключатель выше продолжит работать.</string>
     <string name="settings_exact_alarms">Будильники и напоминания</string>
     <string name="settings_exact_alarms_denied">Запрещено — расписание может опаздывать</string>
     <string name="settings_battery">Работа в фоне</string>
@@ -314,6 +321,10 @@
     <string name="notification_reapply_title">Перезагрузка прервала Ghost Mode</string>
     <string name="notification_reapply_text">Звонки снова могут проходить. Примените режим заново или выключите его, чтобы вернуть обычные настройки.</string>
     <string name="notification_action_turn_off">Выключить</string>
+    <string name="notification_channel_work_profile">Слежение за рабочим профилем</string>
+    <string name="notification_channel_work_profile_desc">Позволяет Ghost Mode реагировать, когда рабочий профиль приостанавливают или возобновляют</string>
+    <string name="notification_work_profile_title">Слежение за рабочим профилем</string>
+    <string name="notification_work_profile_text">Ghost Mode следует за вашим рабочим профилем</string>
 
     <!-- Плитка, виджет, ярлыки -->
     <string name="tile_subtitle_on">Недоступен</string>

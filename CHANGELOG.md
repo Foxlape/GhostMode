@@ -14,6 +14,35 @@ Russian release notes for every version are published on the [Releases](https://
   counts as empty only when the phone says so, so a SIM with no carrier name stays selectable. Two SIMs of the same
   carrier get their slot added to the name, a screen reader also says the slot number, and "All SIMs" says so when only one SIM is inserted.
 
+## [0.3.4] — 2026-12-02
+
+### Added
+
+- **Follow the work profile ([#23](https://github.com/Foxlape/GhostMode/issues/23)).** A new switch in Settings → Mode
+  turns Ghost Mode on while the work profile is paused and off again when it resumes, on the SIMs chosen on the home
+  screen. A mode you turned on yourself is left alone. Off by default, and the switch only shows when a work profile
+  is set up. Android reports a paused or resumed work profile only to a running app, so while the switch is on a
+  silent, minimised notification keeps the app running in the background. Contributed by
+  [Exitium-DEV](https://github.com/Exitium-DEV) in [#24](https://github.com/Foxlape/GhostMode/pull/24).
+- **Samsung: "Calls are blocked" button ([#21](https://github.com/Foxlape/GhostMode/issues/21)).** The "Check that
+  calls are blocked" card couldn't be closed. Once you've called yourself and it didn't ring, tap "Calls are blocked":
+  the card goes away and isn't shown again on later turn-ons.
+- **Samsung: take back "By itself" ([#7](https://github.com/Foxlape/GhostMode/issues/7)).** Answering that the phone
+  restarted by itself switched the no-restart method off on that phone for good, and only clearing the app's data
+  brought it back. The restart card now says why it's asking for a restart and has a "Try again" button that unbinds
+  the IMS service again right away. If the phone really does restart by itself after that, the question comes back.
+
+### Changed
+
+- The answers to "Did you restart the phone?" now read "No, by itself" and "Yes, I did".
+
+### Fixed
+
+- **Quick Settings tile ([#21](https://github.com/Foxlape/GhostMode/issues/21)).** A tap could get lost when the shade
+  was closed while the app was still connecting to Shizuku or root, and a second tap during a long turn-on could undo
+  the first one. The tile now shows "busy" right away, ignores taps until it's done and finishes the toggle even if the
+  shade is closed. This may not be everything that was wrong with the tile on Samsung.
+
 ## [0.3.3] — 2026-12-02
 
 ### Added
@@ -382,6 +411,7 @@ First public release: Shizuku and root backends, presets for Pixel / AOSP, Xiaom
 Android 9–11, custom presets with JSON import/export, Quick Settings tile, home screen widget, daily schedule,
 usage statistics, English and Russian UI.
 
+[0.3.4]: https://github.com/Foxlape/GhostMode/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/Foxlape/GhostMode/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Foxlape/GhostMode/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Foxlape/GhostMode/compare/v0.3.0...v0.3.1

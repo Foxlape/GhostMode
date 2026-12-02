@@ -91,6 +91,12 @@ class ScreenshotTest {
     @Test fun homeSamsungRestart_dark_en() = shot("home_samsung_restart_dark", "en", dark = true, on = true, samsung = true)
     @Test fun homeSamsungRestart_dark_ru() = shot("home_samsung_restart_dark", "ru", dark = true, on = true, samsung = true)
     @Test fun homeSamsungRestart_dark_pt() = shot("home_samsung_restart_dark", "pt-rBR", dark = true, on = true, samsung = true)
+    @Test fun homeSamsungCheckCalls_dark_en() = shot("home_samsung_check_calls_dark", "en", dark = true, on = true, samsung = true, samsungHint = RestartHint.CHECK_CALLS, samsungPolicy = ImsUnbindPolicy.ALLOWED)
+    @Test fun homeSamsungCheckCalls_dark_ru() = shot("home_samsung_check_calls_dark", "ru", dark = true, on = true, samsung = true, samsungHint = RestartHint.CHECK_CALLS, samsungPolicy = ImsUnbindPolicy.ALLOWED)
+    @Test fun homeSamsungCheckCalls_dark_pt() = shot("home_samsung_check_calls_dark", "pt-rBR", dark = true, on = true, samsung = true, samsungHint = RestartHint.CHECK_CALLS, samsungPolicy = ImsUnbindPolicy.ALLOWED)
+    @Test fun homeSamsungBlocked_dark_en() = shot("home_samsung_blocked_dark", "en", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED)
+    @Test fun homeSamsungBlocked_dark_ru() = shot("home_samsung_blocked_dark", "ru", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED)
+    @Test fun homeSamsungBlocked_dark_pt() = shot("home_samsung_blocked_dark", "pt-rBR", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED)
     @Test fun homeOff_dark_pt() = shot("home_off_dark", "pt-rBR", dark = true, on = false)
     @Test fun settings_dark_pt() = shot("settings_dark", "pt-rBR", dark = true, on = false, tab = Tab.SETTINGS)
 
@@ -117,10 +123,12 @@ class ScreenshotTest {
         pages: List<Page> = emptyList(),
         listing: Int? = null,
         schedules: List<ScheduleEntry>? = null,
-        samsung: Boolean = false
+        samsung: Boolean = false,
+        samsungHint: RestartHint = RestartHint.NEEDED,
+        samsungPolicy: ImsUnbindPolicy = ImsUnbindPolicy.ASK
     ) {
         RuntimeEnvironment.setQualifiers("+$lang-${if (dark) "night" else "notnight"}")
-        seedPreferences(on, schedules, samsung)
+        seedPreferences(on, schedules, samsung, samsungHint, samsungPolicy)
         val graph = AppGraph(app)
         graph.root.pinAvailabilityForTest(root)
         if (on) seedLog(graph)
@@ -140,8 +148,17 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage(target.path)
     }
 
-    /** [samsung]: VoLTE forced by the carrier, restart needed, and the question about an earlier restart (#7). */
-    private fun seedPreferences(on: Boolean, schedules: List<ScheduleEntry>?, samsung: Boolean = false) {
+    /**
+     * [samsung]: VoLTE forced by the carrier (#7). By default a restart is needed and the question about an
+     * earlier restart shows; [samsungHint] and [samsungPolicy] pick the other cards.
+     */
+    private fun seedPreferences(
+        on: Boolean,
+        schedules: List<ScheduleEntry>?,
+        samsung: Boolean = false,
+        samsungHint: RestartHint = RestartHint.NEEDED,
+        samsungPolicy: ImsUnbindPolicy = ImsUnbindPolicy.ASK
+    ) {
         val state = app.getSharedPreferences(GhostStateRepository.PREFS_NAME, Context.MODE_PRIVATE)
         val sessions = JSONArray()
         // A week of nights plus a couple of daytime sessions.
@@ -175,9 +192,9 @@ class ScreenshotTest {
                 .putLong("timer_fire_at", now + 47 * 60_000L)
         }
         if (samsung) {
-            editor.putString("restart_hint", RestartHint.NEEDED.name)
+            editor.putString("restart_hint", samsungHint.name)
                 .putInt("restart_hint_boot", AppliedSnapshot.BOOT_COUNT_UNKNOWN)
-                .putString("ims_unbind_policy", ImsUnbindPolicy.ASK.name)
+                .putString("ims_unbind_policy", samsungPolicy.name)
         }
         editor.commit()
 

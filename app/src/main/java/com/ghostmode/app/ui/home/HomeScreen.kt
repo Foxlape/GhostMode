@@ -173,18 +173,34 @@ fun HomeScreen(
 
         if (restartHint != RestartHint.NONE && !needsReapply) {
             val needed = restartHint == RestartHint.NEEDED
+            // The user once answered "by itself" (#7): offer to take that back.
+            val unbindBlocked = needed && imsUnbindPolicy == ImsUnbindPolicy.BLOCKED
             AlertCard(
                 icon = if (needed) Icons.Outlined.RestartAlt else Icons.Outlined.Call,
                 title = stringResource(if (needed) R.string.alert_restart_title else R.string.alert_check_calls_title),
-                text = stringResource(if (needed) R.string.alert_restart_text else R.string.alert_check_calls_text),
+                text = stringResource(
+                    when {
+                        unbindBlocked -> R.string.alert_restart_blocked_text
+                        needed -> R.string.alert_restart_text
+                        else -> R.string.alert_check_calls_text
+                    }
+                ),
                 container = if (needed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
                 content = if (needed) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer
             ) {
                 if (needed) {
+                    if (unbindBlocked) {
+                        TextButton(onClick = vm::retryWithoutRestart, enabled = hasBackend && !isBusy) {
+                            Text(stringResource(R.string.action_retry_without_restart))
+                        }
+                    }
                     Button(onClick = { confirmRestart = true }, enabled = hasBackend && !isBusy) {
                         Text(stringResource(R.string.action_restart))
                     }
                 } else {
+                    TextButton(onClick = vm::confirmCallsBlocked) {
+                        Text(stringResource(R.string.action_calls_blocked))
+                    }
                     FilledTonalButton(onClick = { confirmRestart = true }, enabled = hasBackend && !isBusy) {
                         Text(stringResource(R.string.action_restart))
                     }

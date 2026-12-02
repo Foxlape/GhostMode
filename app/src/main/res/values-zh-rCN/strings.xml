@@ -173,16 +173,19 @@
     <string name="message_volte_forced">Ghost Mode 已开启，但运营商强制开启 VoLTE，重启前来电可能仍会接通。</string>
     <string name="alert_restart_title">需要重启</string>
     <string name="alert_restart_text">运营商强制开启 VoLTE，三星的 IMS 服务在重启前会一直运行，因此来电可能仍会接通。重启后 Ghost Mode 保持开启，该服务不会再启动。</string>
+    <string name="alert_restart_blocked_text">运营商强制开启 VoLTE，因此在重启前来电仍可能接通。此手机已停用免重启方法，因为你曾表示手机在使用该方法时自行重启过。如果并非如此，请点“重试”。</string>
     <string name="alert_check_calls_title">请确认来电已被拦截</string>
-    <string name="alert_check_calls_text">运营商强制开启 VoLTE，因此 Ghost Mode 解除了三星 IMS 服务的绑定，以免重启。此方法较新：请关闭 Wi-Fi，用另一部手机给自己打电话。如果仍然响铃，请重启手机。</string>
+    <string name="alert_check_calls_text">运营商强制开启 VoLTE，因此 Ghost Mode 解除了三星 IMS 服务的绑定，以免重启。请关闭 Wi-Fi，用另一部手机给自己打电话。如果仍然响铃，请重启手机；如果没有响铃，请点“来电已拦截”，此提示将不再显示。</string>
     <string name="action_restart">重启</string>
+    <string name="action_calls_blocked">来电已拦截</string>
+    <string name="action_retry_without_restart">重试</string>
     <string name="restart_dialog_title">重启手机？</string>
     <string name="restart_dialog_text">重启后 Ghost Mode 保持开启。</string>
     <string name="restart_dialog_shizuku">手机重启后 Shizuku 会停止。请重新启动它，否则 Ghost Mode 无法关闭。</string>
     <string name="alert_reboot_question_title">是您重启了手机吗？</string>
     <string name="alert_reboot_question_text">在 Ghost Mode 以免重启方式拦截来电期间，手机重启了。如果是手机自行重启，可能是该方式导致的，此后 Ghost Mode 在这部手机上会改为要求重启。</string>
-    <string name="action_restarted_by_itself">自行重启</string>
-    <string name="action_restarted_by_me">是我重启的</string>
+    <string name="action_restarted_by_itself">不是，自行重启</string>
+    <string name="action_restarted_by_me">是，我重启的</string>
     <string name="message_restart_failed">无法重启手机。请手动重启：Ghost Mode 会保持开启。</string>
     <string name="notification_restart_title">重启手机以完成 Ghost Mode</string>
     <string name="notification_restart_text">运营商强制开启 VoLTE，重启前来电可能仍会接通。</string>
@@ -211,6 +214,10 @@
     <string name="settings_section_about">关于</string>
     <string name="settings_notification">状态通知</string>
     <string name="settings_notification_summary">显示已用时间和“关闭”按钮的常驻通知</string>
+    <string name="settings_work_profile">跟随工作资料</string>
+    <string name="settings_work_profile_summary">工作资料暂停时开启 Ghost Mode，恢复时关闭。使用主屏幕上选择的 SIM 卡。由你手动开启的模式会保持开启。</string>
+    <string name="settings_work_profile_notification">隐藏后台通知</string>
+    <string name="settings_work_profile_notification_summary">此功能运行时 Android 要求显示该通知。可关闭其通知渠道，上方的开关仍会正常工作。</string>
     <string name="settings_exact_alarms">闹钟和提醒</string>
     <string name="settings_exact_alarms_denied">未允许：定时计划可能延迟</string>
     <string name="settings_battery">后台运行</string>
@@ -311,6 +318,10 @@
     <string name="notification_reapply_title">Ghost Mode 因重启而中断</string>
     <string name="notification_reapply_text">来电可能再次接通。请重新应用该模式，或将其关闭以恢复正常设置。</string>
     <string name="notification_action_turn_off">关闭</string>
+    <string name="notification_channel_work_profile">工作资料监视</string>
+    <string name="notification_channel_work_profile_desc">让 Ghost Mode 在工作资料暂停或恢复时作出反应</string>
+    <string name="notification_work_profile_title">正在监视工作资料</string>
+    <string name="notification_work_profile_text">Ghost Mode 跟随你的工作资料</string>
 
     <!-- Tile, widget, shortcuts -->
     <string name="tile_subtitle_on">无法接通</string>

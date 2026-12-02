@@ -438,6 +438,62 @@ class GhostModeControllerTest {
     }
 
     @Test
+    fun unbinding_userTakesBackByItself_unbindsOnTheRetry() = runTest {
+        // #7: a "by itself" answer used to switch the unbinding off for good.
+        carrierForcesVolteWithCarrierBoundIms()
+        controller.turnOn()
+        bootCount++
+        controller.checkRebootWhileUnbound()
+        controller.answerRebootQuestion(restartedByUser = false)
+        controller.turnOff()
+        controller.turnOn()
+        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        shell.executed.clear()
+
+        controller.allowUnbindingAgain()
+        val outcome = controller.reapply()
+
+        assertEquals(ImsUnbindPolicy.ALLOWED, state.imsUnbindPolicy.value)
+        assertTrue(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
+        assertTrue(outcome is TurnOutcome.Success)
+        assertEquals(RestartHint.CHECK_CALLS, controller.restartHint())
+    }
+
+    @Test
+    fun callCheck_confirmedBlocked_isHiddenNowAndNotAskedAgain() = runTest {
+        // #21: the call check card had no way to go away once calls were confirmed blocked.
+        carrierForcesVolteWithCarrierBoundIms()
+        controller.turnOn()
+        assertEquals(RestartHint.CHECK_CALLS, controller.restartHint())
+
+        controller.confirmCallsBlocked()
+        assertEquals(RestartHint.NONE, controller.restartHint())
+
+        controller.turnOff()
+        shell.executed.clear()
+        val outcome = controller.turnOn()
+
+        assertTrue(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
+        assertTrue(outcome is TurnOutcome.Success)
+        assertEquals(RestartHint.NONE, controller.restartHint())
+    }
+
+    @Test
+    fun callCheck_confirmed_stillAsksForARestartWhenUnbindingIsOff() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
+        controller.turnOn()
+        controller.confirmCallsBlocked()
+        bootCount++
+        controller.checkRebootWhileUnbound()
+        controller.turnOff()
+
+        controller.turnOn()
+
+        assertEquals(ImsUnbindPolicy.ASK, state.imsUnbindPolicy.value)
+        assertEquals(RestartHint.NEEDED, controller.restartHint())
+    }
+
+    @Test
     fun unbinding_restartFromTheApp_isNotAskedAbout() = runTest {
         carrierForcesVolteWithCarrierBoundIms()
         controller.turnOn()

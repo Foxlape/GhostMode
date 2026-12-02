@@ -175,16 +175,19 @@
     <string name="message_volte_forced">O Ghost Mode está ativo, mas sua operadora mantém o VoLTE ligado, então as chamadas ainda podem chegar até o telefone reiniciar.</string>
     <string name="alert_restart_title">Reinicie para concluir</string>
     <string name="alert_restart_text">Sua operadora mantém o VoLTE ligado, e o serviço IMS da Samsung continua rodando até o telefone reiniciar, então as chamadas ainda podem chegar. Depois de reiniciar, o Ghost Mode continua ativo e o serviço não volta a iniciar.</string>
+    <string name="alert_restart_blocked_text">Sua operadora mantém o VoLTE ligado, então as chamadas podem chegar até o telefone reiniciar. O método sem reinicialização está desativado neste telefone porque você disse que ele reiniciou sozinho enquanto esse método estava em uso. Se não foi isso, toque em “Tentar de novo”.</string>
     <string name="alert_check_calls_title">Confira se as chamadas estão bloqueadas</string>
-    <string name="alert_check_calls_text">Sua operadora mantém o VoLTE ligado, então o Ghost Mode desvinculou o serviço IMS da Samsung para evitar uma reinicialização. Isso é novo: ligue para você mesmo de outro telefone com o Wi-Fi desligado e, se ainda tocar, reinicie.</string>
+    <string name="alert_check_calls_text">Sua operadora mantém o VoLTE ligado, então o Ghost Mode desvinculou o serviço IMS da Samsung para evitar uma reinicialização. Ligue para você mesmo de outro telefone com o Wi-Fi desligado. Se ainda tocar, reinicie. Se não tocar, toque em “Chamadas bloqueadas” e este aviso não aparecerá de novo.</string>
     <string name="action_restart">Reiniciar</string>
+    <string name="action_calls_blocked">Chamadas bloqueadas</string>
+    <string name="action_retry_without_restart">Tentar de novo</string>
     <string name="restart_dialog_title">Reiniciar o telefone?</string>
     <string name="restart_dialog_text">O Ghost Mode continua ativo depois de reiniciar.</string>
     <string name="restart_dialog_shizuku">O Shizuku para quando o telefone reinicia. Inicie-o de novo depois, senão o Ghost Mode não consegue desativar.</string>
     <string name="alert_reboot_question_title">Você reiniciou o telefone?</string>
     <string name="alert_reboot_question_text">O telefone reiniciou enquanto o Ghost Mode bloqueava chamadas sem reinicialização. Se ele reiniciou sozinho, esse método pode ter sido a causa, e neste telefone o Ghost Mode vai pedir uma reinicialização no lugar dele.</string>
-    <string name="action_restarted_by_itself">Sozinho</string>
-    <string name="action_restarted_by_me">Fui eu</string>
+    <string name="action_restarted_by_itself">Não, sozinho</string>
+    <string name="action_restarted_by_me">Sim, fui eu</string>
     <string name="message_restart_failed">Não foi possível reiniciar o telefone. Reinicie você mesmo: o Ghost Mode continua ativo.</string>
     <string name="notification_restart_title">Reinicie para concluir o Ghost Mode</string>
     <string name="notification_restart_text">Sua operadora mantém o VoLTE ligado, então as chamadas podem chegar até o telefone reiniciar.</string>
@@ -213,6 +216,10 @@
     <string name="settings_section_about">Sobre</string>
     <string name="settings_notification">Notificação de status</string>
     <string name="settings_notification_summary">Notificação fixa com o tempo decorrido e um botão “Desativar”</string>
+    <string name="settings_work_profile">Seguir o perfil de trabalho</string>
+    <string name="settings_work_profile_summary">Ativa o Ghost Mode enquanto o perfil de trabalho está pausado e desativa quando ele volta. Usa os SIMs escolhidos na tela inicial. Um modo ativado por você continua ativado.</string>
+    <string name="settings_work_profile_notification">Ocultar a notificação em segundo plano</string>
+    <string name="settings_work_profile_notification_summary">O Android exige essa notificação enquanto o recurso roda. Desative o canal dela; a chave acima continua funcionando.</string>
     <string name="settings_exact_alarms">Alarmes e lembretes</string>
     <string name="settings_exact_alarms_denied">Não permitido: a agenda pode atrasar</string>
     <string name="settings_battery">Trabalho em segundo plano</string>
@@ -313,6 +320,10 @@
     <string name="notification_reapply_title">O Ghost Mode foi interrompido por uma reinicialização</string>
     <string name="notification_reapply_text">As chamadas podem voltar a chegar. Aplique o modo de novo ou desative-o para restaurar suas configurações normais.</string>
     <string name="notification_action_turn_off">Desativar</string>
+    <string name="notification_channel_work_profile">Monitoramento do perfil de trabalho</string>
+    <string name="notification_channel_work_profile_desc">Permite que o Ghost Mode reaja quando o perfil de trabalho é pausado ou retomado</string>
+    <string name="notification_work_profile_title">Monitorando o perfil de trabalho</string>
+    <string name="notification_work_profile_text">O Ghost Mode segue o seu perfil de trabalho</string>
 
     <!-- Tile, widget, shortcuts -->
     <string name="tile_subtitle_on">Inacessível</string>

@@ -177,16 +177,19 @@
     <string name="message_volte_forced">Ghost Mode is on, but your carrier keeps VoLTE on, so calls may still come through until the phone restarts.</string>
     <string name="alert_restart_title">Restart to finish</string>
     <string name="alert_restart_text">Your carrier keeps VoLTE on, and Samsung\'s IMS service keeps running until the phone restarts, so calls may still come through. After a restart Ghost Mode stays on and the service doesn\'t start again.</string>
+    <string name="alert_restart_blocked_text">Your carrier keeps VoLTE on, so calls may come through until the phone restarts. The no-restart method is off on this phone because you said it once restarted by itself while that method was in use. If that\'s not what happened, tap “Try again”.</string>
     <string name="alert_check_calls_title">Check that calls are blocked</string>
-    <string name="alert_check_calls_text">Your carrier keeps VoLTE on, so Ghost Mode unbound Samsung\'s IMS service to avoid a restart. This is new: call yourself from another phone with Wi-Fi off, and if it still rings, restart.</string>
+    <string name="alert_check_calls_text">Your carrier keeps VoLTE on, so Ghost Mode unbound Samsung\'s IMS service to avoid a restart. Call yourself from another phone with Wi-Fi off. If it still rings, restart. If it doesn\'t, tap “Calls are blocked” and this won\'t be shown again.</string>
     <string name="action_restart">Restart</string>
+    <string name="action_calls_blocked">Calls are blocked</string>
+    <string name="action_retry_without_restart">Try again</string>
     <string name="restart_dialog_title">Restart the phone?</string>
     <string name="restart_dialog_text">Ghost Mode stays on after the restart.</string>
     <string name="restart_dialog_shizuku">Shizuku stops when the phone restarts. Start it again afterwards, otherwise Ghost Mode can\'t turn off.</string>
     <string name="alert_reboot_question_title">Did you restart the phone?</string>
     <string name="alert_reboot_question_text">The phone restarted while Ghost Mode was blocking calls without a restart. If it restarted by itself, that method may have caused it, and on this phone Ghost Mode will ask for a restart instead.</string>
-    <string name="action_restarted_by_itself">By itself</string>
-    <string name="action_restarted_by_me">I did</string>
+    <string name="action_restarted_by_itself">No, by itself</string>
+    <string name="action_restarted_by_me">Yes, I did</string>
     <string name="message_restart_failed">Couldn\'t restart the phone. Restart it yourself: Ghost Mode stays on.</string>
     <string name="notification_restart_title">Restart to finish Ghost Mode</string>
     <string name="notification_restart_text">Your carrier keeps VoLTE on, so calls may come through until the phone restarts.</string>
@@ -215,6 +218,10 @@
     <string name="settings_section_about">About</string>
     <string name="settings_notification">Status notification</string>
     <string name="settings_notification_summary">Ongoing notification with elapsed time and a “Turn off” button</string>
+    <string name="settings_work_profile">Follow the work profile</string>
+    <string name="settings_work_profile_summary">Turn Ghost Mode on while the work profile is paused and off when it resumes. Uses the SIMs chosen on the home screen. A mode you turned on yourself stays on.</string>
+    <string name="settings_work_profile_notification">Hide the background notification</string>
+    <string name="settings_work_profile_notification_summary">Android requires it while this runs. Turn its channel off; the switch above keeps working.</string>
     <string name="settings_exact_alarms">Alarms &amp; reminders</string>
     <string name="settings_exact_alarms_denied">Not allowed — schedule may be late</string>
     <string name="settings_battery">Background work</string>
@@ -319,6 +326,10 @@
     <string name="notification_reapply_title">Ghost Mode was interrupted by a reboot</string>
     <string name="notification_reapply_text">Calls may get through again. Re-apply the mode or turn it off to restore your normal settings.</string>
     <string name="notification_action_turn_off">Turn off</string>
+    <string name="notification_channel_work_profile">Work profile watch</string>
+    <string name="notification_channel_work_profile_desc">Lets Ghost Mode react when the work profile is paused or resumed</string>
+    <string name="notification_work_profile_title">Watching the work profile</string>
+    <string name="notification_work_profile_text">Ghost Mode follows your work profile</string>
 
     <!-- Tile, widget, shortcuts -->
     <string name="tile_subtitle_on">Unreachable</string>

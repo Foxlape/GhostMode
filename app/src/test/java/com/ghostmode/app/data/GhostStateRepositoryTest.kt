@@ -24,6 +24,15 @@ class GhostStateRepositoryTest {
     )
 
     @Test
+    fun callsConfirmedBlocked_isOffByDefaultAndSurvivesTurningOff() {
+        assertFalse(repository.callsConfirmedBlocked())
+        repository.setCallsConfirmedBlocked(true)
+        repository.markOn(snapshot())
+        repository.markOff()
+        assertTrue(GhostStateRepository(store) { now }.callsConfirmedBlocked())
+    }
+
+    @Test
     fun markOn_thenOff_recordsOneClosedSession() {
         repository.markOn(snapshot())
         now += 60_000L
@@ -131,6 +140,23 @@ class GhostStateRepositoryTest {
         assertFalse(repository.automationEnabled.value)
         repository.setAutomationEnabled(true)
         assertTrue(GhostStateRepository(store) { now }.automationEnabled.value)
+    }
+
+    @Test
+    fun workProfileTrigger_isOffByDefaultAndPersists() {
+        assertFalse(repository.workProfileTriggerEnabled.value)
+        repository.setWorkProfileTriggerEnabled(true)
+        assertTrue(GhostStateRepository(store) { now }.workProfileTriggerEnabled.value)
+    }
+
+    @Test
+    fun workProfileOwnsMode_isClearedWhenTheModeTurnsOff() {
+        repository.markOn(snapshot())
+        repository.setWorkProfileOwnsMode(true)
+        assertTrue(GhostStateRepository(store) { now }.workProfileOwnsMode.value)
+        repository.markOff()
+        assertFalse(repository.workProfileOwnsMode.value)
+        assertFalse(GhostStateRepository(store) { now }.workProfileOwnsMode.value)
     }
 
     @Test
