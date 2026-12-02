@@ -25,6 +25,12 @@ object SimCarriers {
         }
     )
 
+    /**
+     * A slot is empty once the carriers were read and this one has no name. Until then, or if they can't be
+     * read, it is unknown, which is not the same.
+     */
+    fun isSlotEmpty(slot: Int, carriers: List<String?>): Boolean = carriers.isNotEmpty() && carriers.getOrNull(slot) == null
+
     /** One entry per slot, in slot order; `null` where the slot is empty or has no name. */
     fun parse(value: String?): List<String?> {
         if (value.isNullOrBlank()) return emptyList()

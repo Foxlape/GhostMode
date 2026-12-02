@@ -49,7 +49,7 @@ import com.ghostmode.app.R
 import com.ghostmode.app.data.ScheduleEntry
 import com.ghostmode.app.data.SimSlotMode
 import com.ghostmode.app.scheduling.ScheduleWindow
-import com.ghostmode.app.ui.home.isSlotEmpty
+import com.ghostmode.app.system.SimCarriers
 import com.ghostmode.app.ui.home.simIcon
 import com.ghostmode.app.ui.home.simLabel
 import com.ghostmode.app.ui.home.slotLabel
@@ -80,12 +80,15 @@ fun SimSheet(
                     SimSlotMode.SIM_1 -> singleSimDescription(blocked = 0, kept = 1, carriers = carriers)
                     SimSlotMode.SIM_2 -> singleSimDescription(blocked = 1, kept = 0, carriers = carriers)
                 }
+                // A slot without a SIM has nothing to block, so it can't be chosen.
+                val slotEmpty = mode != SimSlotMode.ALL && SimCarriers.isSlotEmpty(mode.slots.single(), carriers)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .alpha(if (slotEmpty) DISABLED_ALPHA else 1f)
                         .selectable(
                             selected = mode == current,
-                            enabled = !locked,
+                            enabled = !locked && !slotEmpty,
                             role = Role.RadioButton,
                             onClick = {
                                 onSelect(mode)
@@ -95,7 +98,7 @@ fun SimSheet(
                         .padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RadioButton(selected = mode == current, onClick = null, enabled = !locked)
+                    RadioButton(selected = mode == current, onClick = null, enabled = !locked && !slotEmpty)
                     Spacer(Modifier.width(12.dp))
                     Icon(simIcon(mode), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(12.dp))
@@ -251,10 +254,12 @@ private fun TimeBox(label: String, value: String, enabled: Boolean, modifier: Mo
     }
 }
 
+private const val DISABLED_ALPHA = 0.38f
+
 /** What choosing one SIM does: says nothing about a SIM that isn't there, since it can't keep receiving calls. */
 @Composable
 private fun singleSimDescription(blocked: Int, kept: Int, carriers: List<String?>): String = when {
-    isSlotEmpty(blocked, carriers) -> stringResource(R.string.sim_nothing_to_block_desc)
-    isSlotEmpty(kept, carriers) -> stringResource(R.string.sim_this_blocked_desc)
+    SimCarriers.isSlotEmpty(blocked, carriers) -> stringResource(R.string.sim_nothing_to_block_desc)
+    SimCarriers.isSlotEmpty(kept, carriers) -> stringResource(R.string.sim_this_blocked_desc)
     else -> stringResource(R.string.sim_still_reachable_desc, slotLabel(kept, carriers))
 }
