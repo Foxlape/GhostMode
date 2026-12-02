@@ -68,6 +68,7 @@ import com.ghostmode.app.data.ImsUnbindPolicy
 import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.data.SessionStats
 import com.ghostmode.app.data.SimSlotMode
+import com.ghostmode.app.system.SimCard
 import com.ghostmode.app.system.SimCarriers
 import com.ghostmode.app.shell.ShellBackend
 import com.ghostmode.app.shell.ShizukuStatus
@@ -80,6 +81,7 @@ import com.ghostmode.app.ui.components.IconBadge
 import com.ghostmode.app.ui.components.InfoChip
 import com.ghostmode.app.ui.components.ScreenPadding
 import com.ghostmode.app.ui.components.StatusPill
+import com.ghostmode.app.ui.components.spokenAs
 import com.ghostmode.app.ui.presetTitle
 import com.ghostmode.app.ui.theme.LocalGhostColors
 import kotlinx.coroutines.delay
@@ -108,7 +110,7 @@ fun HomeScreen(
     val activePresetId by vm.activePresetId.collectAsStateWithLifecycle()
     val snapshot by vm.appliedSnapshot.collectAsStateWithLifecycle()
     val simMode by vm.simSlotMode.collectAsStateWithLifecycle()
-    val simCarriers by vm.simCarriers.collectAsStateWithLifecycle()
+    val simCards by vm.simCards.collectAsStateWithLifecycle()
     val timerFireAt by vm.timerFireAtMs.collectAsStateWithLifecycle()
     val sessions by vm.sessions.collectAsStateWithLifecycle()
     val scheduleEnabled by vm.scheduleEnabled.collectAsStateWithLifecycle()
@@ -302,7 +304,7 @@ fun HomeScreen(
             ) {
                 InfoChip(Icons.Outlined.Layers, preset?.let { presetTitle(it) } ?: "—")
                 val chipMode = snapshot?.slots?.let(::simModeOf) ?: simMode
-                InfoChip(simIcon(chipMode), simLabel(chipMode, simCarriers))
+                InfoChip(simIcon(chipMode), simLabel(chipMode, simCards), spokenText = simSpokenLabel(chipMode, simCards))
                 if (isOn && sinceMs > 0) {
                     InfoChip(Icons.Outlined.Timer, stringResource(R.string.chip_active_for, Format.duration(context, now - sinceMs)))
                 }
@@ -323,7 +325,8 @@ fun HomeScreen(
             QuickTile(
                 icon = Icons.Outlined.SimCard,
                 title = stringResource(R.string.tile_sim),
-                value = simLabel(simMode, simCarriers),
+                value = simLabel(simMode, simCards),
+                valueSpokenText = simSpokenLabel(simMode, simCards),
                 onClick = onEditSim,
                 modifier = Modifier.weight(1f).fillMaxHeight()
             )
@@ -474,30 +477,58 @@ private fun QuickTile(
     title: String,
     value: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    valueSpokenText: String? = null
 ) {
     GhostCard(modifier = modifier, onClick = onClick, contentPadding = PaddingValues(16.dp)) {
         IconBadge(icon, size = 36)
         Spacer(Modifier.height(14.dp))
         Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(
+            value,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.spokenAs(valueSpokenText)
+        )
     }
 }
 
-/** The carrier of the SIM in [slot], "SIM 1 (empty)" for an empty slot, or "SIM 1" / "SIM 2" while it is unknown. */
+/**
+ * What a SIM is called: its carrier, "SIM 1 (empty)" for an empty slot, "SIM 1" / "SIM 2" while it has no name or
+ * isn't known yet. Two SIMs of the same carrier get their slot added, or they could not be told apart.
+ */
 @Composable
-fun slotLabel(slot: Int, carriers: List<String?>): String = when {
-    carriers.getOrNull(slot) != null -> carriers[slot]!!
-    SimCarriers.isSlotEmpty(slot, carriers) -> stringResource(R.string.sim_slot_empty, slot + 1)
-    else -> stringResource(if (slot == 0) R.string.sim_1 else R.string.sim_2)
+fun slotLabel(slot: Int, cards: List<SimCard>): String {
+    val carrier = cards.getOrNull(slot)?.carrier
+    return when {
+        SimCarriers.isSlotEmpty(slot, cards) -> stringResource(R.string.sim_slot_empty, slot + 1)
+        carrier == null -> stringResource(if (slot == 0) R.string.sim_1 else R.string.sim_2)
+        isCarrierShared(carrier, cards) -> stringResource(R.string.sim_slot_shared_carrier, carrier, slot + 1)
+        else -> carrier
+    }
 }
 
 @Composable
-fun simLabel(mode: SimSlotMode, carriers: List<String?>): String = when (mode) {
+fun simLabel(mode: SimSlotMode, cards: List<SimCard>): String = when (mode) {
     SimSlotMode.ALL -> stringResource(R.string.sim_both)
-    SimSlotMode.SIM_1 -> slotLabel(0, carriers)
-    SimSlotMode.SIM_2 -> slotLabel(1, carriers)
+    SimSlotMode.SIM_1 -> slotLabel(0, cards)
+    SimSlotMode.SIM_2 -> slotLabel(1, cards)
 }
+
+/**
+ * What a screen reader says: the label plus the slot number, which the icon shows but a carrier name doesn't. `null`
+ * when the label already says the slot, or the choice isn't a single SIM.
+ */
+@Composable
+fun simSpokenLabel(mode: SimSlotMode, cards: List<SimCard>): String? {
+    if (mode == SimSlotMode.ALL) return null
+    val slot = mode.slots.single()
+    val carrier = cards.getOrNull(slot)?.carrier?.takeUnless { isCarrierShared(it, cards) } ?: return null
+    return stringResource(R.string.sim_label_spoken, carrier, slot + 1)
+}
+
+private fun isCarrierShared(carrier: String, cards: List<SimCard>): Boolean = cards.count { it.carrier == carrier } > 1
 
 /** A carrier name doesn't say which slot it is in, so the icon does: a boxed 1 or 2, or a SIM card for both. */
 fun simIcon(mode: SimSlotMode): ImageVector = when (mode) {

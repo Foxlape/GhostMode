@@ -98,6 +98,9 @@
     <string name="sim_still_reachable_desc">Still reachable: %1$s</string>
     <string name="sim_this_blocked_desc">Calls to this SIM are blocked</string>
     <string name="sim_nothing_to_block_desc">Nothing to block, no SIM is inserted</string>
+    <string name="sim_slot_shared_carrier">%1$s (SIM %2$d)</string>
+    <string name="sim_label_spoken">%1$s, SIM slot %2$d</string>
+    <string name="sim_both_one_desc">Only one SIM is inserted: calls to it are blocked</string>
 
     <!-- Schedule -->
     <string name="schedule_title">Schedule</string>

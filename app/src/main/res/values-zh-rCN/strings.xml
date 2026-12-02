@@ -95,6 +95,9 @@
     <string name="sim_still_reachable_desc">仍可联系：%1$s</string>
     <string name="sim_this_blocked_desc">拦截这张 SIM 卡的来电</string>
     <string name="sim_nothing_to_block_desc">无需拦截，未插入 SIM 卡</string>
+    <string name="sim_slot_shared_carrier">%1$s（SIM %2$d）</string>
+    <string name="sim_label_spoken">%1$s，SIM 卡槽 %2$d</string>
+    <string name="sim_both_one_desc">只插入了一张 SIM 卡：拦截该卡的来电</string>
 
     <!-- Schedule -->
     <string name="schedule_title">定时计划</string>

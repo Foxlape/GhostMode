@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ghostmode.app.R
@@ -213,7 +215,7 @@ fun StatusPill(text: String, dotColor: Color, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun InfoChip(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
+fun InfoChip(icon: ImageVector, text: String, modifier: Modifier = Modifier, spokenText: String? = null) {
     Row(
         modifier = modifier
             .clip(CircleShape)
@@ -228,10 +230,14 @@ fun InfoChip(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.spokenAs(spokenText)
         )
     }
 }
+
+/** Makes a screen reader say [text] instead of what is shown, e.g. to add what an icon says. No change if `null`. */
+fun Modifier.spokenAs(text: String?): Modifier = if (text == null) this else semantics { contentDescription = text }
 
 /** Selectable monospace block for shell commands and outputs. */
 @Composable

@@ -95,6 +95,9 @@
     <string name="sim_still_reachable_desc">Continua acessível: %1$s</string>
     <string name="sim_this_blocked_desc">Chamadas para este SIM são bloqueadas</string>
     <string name="sim_nothing_to_block_desc">Nada a bloquear, nenhum SIM inserido</string>
+    <string name="sim_slot_shared_carrier">%1$s (SIM %2$d)</string>
+    <string name="sim_label_spoken">%1$s, slot de SIM %2$d</string>
+    <string name="sim_both_one_desc">Só há um SIM inserido: as chamadas para ele são bloqueadas</string>
 
     <!-- Schedule -->
     <string name="schedule_title">Agenda</string>
