@@ -136,12 +136,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         // Not forced: a denied root request must not re-prompt (or toast) on every resume.
         viewModelScope.launch { graph.root.probeRoot() }
         refreshSystemStatus()
-        viewModelScope.launch {
-            val carriers = withContext(Dispatchers.IO) { SimCarriers.read() }
-            simCarriersFlow.value = carriers
-            // A SIM may have been taken out since the choice was made. While the mode is on, the choice is locked.
-            if (!state.isOn.value) state.setSimSlotMode(state.simSlotMode.value.withoutEmptySlot(carriers))
-        }
+        viewModelScope.launch { simCarriersFlow.value = withContext(Dispatchers.IO) { SimCarriers.read() } }
     }
 
     fun refreshSystemStatus() {
