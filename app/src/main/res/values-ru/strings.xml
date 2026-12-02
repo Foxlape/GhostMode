@@ -91,7 +91,10 @@
     <string name="sim_1">SIM 1</string>
     <string name="sim_2">SIM 2</string>
     <string name="sim_both_desc">Звонки не проходят на оба номера</string>
-    <string name="sim_keeps_receiving_desc">%1$s продолжает принимать звонки</string>
+    <string name="sim_slot_empty">SIM %1$d (пусто)</string>
+    <string name="sim_still_reachable_desc">Остаётся доступна: %1$s</string>
+    <string name="sim_this_blocked_desc">Звонки на эту SIM не проходят</string>
+    <string name="sim_nothing_to_block_desc">Блокировать нечего, SIM не вставлена</string>
 
     <!-- Расписание -->
     <string name="schedule_title">Расписание</string>

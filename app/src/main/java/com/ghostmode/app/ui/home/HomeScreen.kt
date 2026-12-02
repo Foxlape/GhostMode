@@ -483,10 +483,19 @@ private fun QuickTile(
     }
 }
 
-/** The carrier of the SIM in [slot], or "SIM 1" / "SIM 2" while it is unknown (empty slot, or not read yet). */
+/**
+ * A slot is empty once the carriers were read and this one has no name. Until then, or if they can't be read,
+ * it is unknown, which is not the same.
+ */
+fun isSlotEmpty(slot: Int, carriers: List<String?>): Boolean = carriers.isNotEmpty() && carriers.getOrNull(slot) == null
+
+/** The carrier of the SIM in [slot], "SIM 1 (empty)" for an empty slot, or "SIM 1" / "SIM 2" while it is unknown. */
 @Composable
-fun slotLabel(slot: Int, carriers: List<String?>): String =
-    carriers.getOrNull(slot) ?: stringResource(if (slot == 0) R.string.sim_1 else R.string.sim_2)
+fun slotLabel(slot: Int, carriers: List<String?>): String = when {
+    carriers.getOrNull(slot) != null -> carriers[slot]!!
+    isSlotEmpty(slot, carriers) -> stringResource(R.string.sim_slot_empty, slot + 1)
+    else -> stringResource(if (slot == 0) R.string.sim_1 else R.string.sim_2)
+}
 
 @Composable
 fun simLabel(mode: SimSlotMode, carriers: List<String?>): String = when (mode) {

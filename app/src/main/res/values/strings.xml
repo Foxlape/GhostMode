@@ -94,7 +94,10 @@
     <string name="sim_1">SIM 1</string>
     <string name="sim_2">SIM 2</string>
     <string name="sim_both_desc">Calls to both numbers are blocked</string>
-    <string name="sim_keeps_receiving_desc">%1$s keeps receiving calls</string>
+    <string name="sim_slot_empty">SIM %1$d (empty)</string>
+    <string name="sim_still_reachable_desc">Still reachable: %1$s</string>
+    <string name="sim_this_blocked_desc">Calls to this SIM are blocked</string>
+    <string name="sim_nothing_to_block_desc">Nothing to block, no SIM is inserted</string>
 
     <!-- Schedule -->
     <string name="schedule_title">Schedule</string>
