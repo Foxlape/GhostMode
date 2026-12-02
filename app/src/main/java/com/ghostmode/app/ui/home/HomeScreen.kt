@@ -511,7 +511,7 @@ fun slotLabel(slot: Int, cards: List<SimCard>): String {
 
 @Composable
 fun simLabel(mode: SimSlotMode, cards: List<SimCard>): String = when (mode) {
-    SimSlotMode.ALL -> stringResource(R.string.sim_both)
+    SimSlotMode.ALL -> stringResource(R.string.sim_all)
     SimSlotMode.SIM_1 -> slotLabel(0, cards)
     SimSlotMode.SIM_2 -> slotLabel(1, cards)
 }

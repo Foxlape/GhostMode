@@ -80,7 +80,7 @@ fun SimSheet(
             SimSlotMode.entries.forEach { mode ->
                 val description = when (mode) {
                     SimSlotMode.ALL -> stringResource(
-                        if (SimCarriers.insertedCount(cards) == 1) R.string.sim_both_one_desc else R.string.sim_both_desc
+                        if (SimCarriers.insertedCount(cards) == 1) R.string.sim_all_one_desc else R.string.sim_all_desc
                     )
                     SimSlotMode.SIM_1 -> singleSimDescription(blocked = 0, kept = 1, cards = cards)
                     SimSlotMode.SIM_2 -> singleSimDescription(blocked = 1, kept = 0, cards = cards)

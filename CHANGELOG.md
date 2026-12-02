@@ -12,7 +12,7 @@ Russian release notes for every version are published on the [Releases](https://
   sheet name the carrier of each SIM, and a boxed 1 or 2 icon tells which slot it is in. An empty slot, or a phone that
   doesn't report the name, still shows "SIM 1" or "SIM 2". An empty slot is called "SIM 1 (empty)" and is greyed out and can't be chosen. A SIM
   counts as empty only when the phone says so, so a SIM with no carrier name stays selectable. Two SIMs of the same
-  carrier get their slot added to the name, a screen reader also says the slot number, and "Both SIMs" says so when only one SIM is inserted.
+  carrier get their slot added to the name, a screen reader also says the slot number, and "All SIMs" says so when only one SIM is inserted.
 
 ## [0.3.3] — 2026-12-02
 

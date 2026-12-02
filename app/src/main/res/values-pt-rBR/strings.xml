@@ -87,17 +87,17 @@
     <!-- SIM -->
     <string name="sim_sheet_title">Chips SIM</string>
     <string name="sim_sheet_subtitle">Escolha qual SIM deve ficar inacessível.</string>
-    <string name="sim_both">Os dois SIMs</string>
+    <string name="sim_all">Todos os SIMs</string>
     <string name="sim_1">SIM 1</string>
     <string name="sim_2">SIM 2</string>
-    <string name="sim_both_desc">Chamadas para os dois números são bloqueadas</string>
+    <string name="sim_all_desc">Chamadas para todos os números são bloqueadas</string>
     <string name="sim_slot_empty">SIM %1$d (vazio)</string>
     <string name="sim_still_reachable_desc">Continua acessível: %1$s</string>
     <string name="sim_this_blocked_desc">Chamadas para este SIM são bloqueadas</string>
     <string name="sim_nothing_to_block_desc">Nada a bloquear, nenhum SIM inserido</string>
     <string name="sim_slot_shared_carrier">%1$s (SIM %2$d)</string>
     <string name="sim_label_spoken">%1$s, slot de SIM %2$d</string>
-    <string name="sim_both_one_desc">Só há um SIM inserido: as chamadas para ele são bloqueadas</string>
+    <string name="sim_all_one_desc">Só há um SIM inserido: as chamadas para ele são bloqueadas</string>
 
     <!-- Schedule -->
     <string name="schedule_title">Agenda</string>
