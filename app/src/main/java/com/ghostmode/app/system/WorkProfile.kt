@@ -29,9 +29,13 @@ object WorkProfile {
         return userManager.userProfiles.filter { it != Process.myUserHandle() && isWorkProfile(launcherApps, it) }
     }
 
-    /** From Android 12 on, other profiles such as Private Space are told apart; before, every other profile is work. */
+    /**
+     * From Android 15 on, other profiles such as Private Space are told apart; before, every other profile is work.
+     * Both Private Space and [LauncherApps.getLauncherUserInfo] arrived in Android 15 (API 35), so calling it
+     * earlier would crash with NoSuchMethodError.
+     */
     private fun isWorkProfile(launcherApps: LauncherApps?, user: UserHandle): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return true
         return launcherApps?.getLauncherUserInfo(user)?.userType == UserManager.USER_TYPE_PROFILE_MANAGED
     }
 }

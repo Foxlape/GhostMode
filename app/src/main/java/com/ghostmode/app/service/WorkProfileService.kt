@@ -35,12 +35,20 @@ class WorkProfileService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         createChannel(this)
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            notification(this),
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-        )
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                notification(this),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        } catch (error: IllegalStateException) {
+            // Android 12+ may refuse it when the system restarts the sticky service from the background.
+            // Stop instead of crashing; the next app start or boot starts it again.
+            Log.w(TAG, "Could not move the work profile service to the foreground", error)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         return START_STICKY
     }
 
