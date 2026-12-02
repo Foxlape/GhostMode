@@ -1,0 +1,5 @@
+Work profile, Samsung and tile fixes.
+• Optional: Ghost Mode turns on while the work profile is paused (by Exitium-DEV)
+• Samsung: the call check card can be closed once calls are blocked
+• Samsung: a “by itself” answer can be taken back with “Try again”
+• Quick Settings tile: a tap should no longer get lost when the shade closes

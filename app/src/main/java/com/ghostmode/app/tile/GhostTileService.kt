@@ -17,9 +17,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class GhostTileService : TileService() {
 
@@ -30,8 +31,9 @@ class GhostTileService : TileService() {
         super.onStartListening()
         val graph = appGraph
         listeningJob?.cancel()
-        listeningJob = combine(graph.state.isOn, graph.shell.backend, graph.controller.isBusy) { _, _, _ -> updateTile() }
-            .launchIn(scope)
+        listeningJob = combine(graph.state.isOn, graph.shell.backend, graph.controller.isBusy, tapPending) { _, _, _, _ ->
+            updateTile()
+        }.launchIn(scope)
         graph.shizuku.refresh()
     }
 
@@ -53,13 +55,22 @@ class GhostTileService : TileService() {
 
     private fun toggle() {
         val graph = appGraph
-        scope.launch {
-            if (!graph.shell.awaitReady(QUICK_READY_TIMEOUT_MS)) {
-                openApp()
-                return@launch
+        // A second tap while the first is still running would undo it right after.
+        if (tapPending.value || graph.controller.isBusy.value) return
+        // Shows "busy" right away: waiting for the shell can take a moment after a cold start.
+        tapPending.value = true
+        // Everything runs in the app scope, which outlives this service. Closing the shade can
+        // destroy the service while the shell is still starting, and that used to drop the tap (#21).
+        graph.actions.launch {
+            try {
+                if (graph.shell.awaitReady(QUICK_READY_TIMEOUT_MS)) {
+                    this.toggle()
+                } else {
+                    withContext(Dispatchers.Main) { this@GhostTileService.openApp() }
+                }
+            } finally {
+                tapPending.value = false
             }
-            // The app scope outlives this service, so the command sequence is never cut short.
-            graph.actions.launch { this.toggle() }
         }
     }
 
@@ -84,7 +95,7 @@ class GhostTileService : TileService() {
         val tile = qsTile ?: return
         val graph = appGraph
         val isOn = graph.state.isOn.value
-        val isBusy = graph.controller.isBusy.value
+        val isBusy = graph.controller.isBusy.value || tapPending.value
         val hasBackend = graph.shell.backend.value != null
         tile.label = getString(R.string.tile_label)
         tile.icon = Icon.createWithResource(this, R.drawable.ic_ghost)
@@ -104,7 +115,10 @@ class GhostTileService : TileService() {
 
     companion object {
         private const val REQUEST_OPEN_APP = 0
-        private const val QUICK_READY_TIMEOUT_MS = 2_000L
+        private const val QUICK_READY_TIMEOUT_MS = 3_000L
+
+        /** A tap is waiting for the shell; process-wide, as the service may be recreated meanwhile. */
+        private val tapPending = MutableStateFlow(false)
 
         fun requestTileUpdate(context: Context) {
             try {

@@ -290,6 +290,13 @@ class GhostStateRepository(
         }
     }
 
+    /** The user checked that calls don't come through with the IMS service unbound (#21), so that check isn't asked for again. */
+    fun callsConfirmedBlocked(): Boolean = store.getBoolean(KEY_CALLS_CONFIRMED_BLOCKED, false)
+
+    fun setCallsConfirmedBlocked(confirmed: Boolean) {
+        store.edit { putBoolean(KEY_CALLS_CONFIRMED_BLOCKED, confirmed) }
+    }
+
     fun setUpdateCheckEnabled(enabled: Boolean) {
         updateCheckEnabledFlow.value = enabled
         store.edit { putBoolean(KEY_UPDATE_CHECK_ENABLED, enabled) }
@@ -397,6 +404,7 @@ class GhostStateRepository(
         private const val KEY_RESTART_REQUESTED_AT_BOOT = "restart_requested_at_boot"
         private const val KEY_RESTART_HINT = "restart_hint"
         private const val KEY_RESTART_HINT_BOOT = "restart_hint_boot"
+        private const val KEY_CALLS_CONFIRMED_BLOCKED = "calls_confirmed_blocked"
         private const val KEY_TIMER_FIRE_AT = "timer_fire_at"
         private const val KEY_UPDATE_CHECK_ENABLED = "update_check_enabled"
         private const val KEY_APPLIED_SNAPSHOT = "applied_snapshot"
