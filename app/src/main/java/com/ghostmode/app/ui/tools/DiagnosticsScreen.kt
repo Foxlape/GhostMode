@@ -65,7 +65,10 @@ fun DiagnosticsScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Un
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     var confirmRepair by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) { if (state.report == null && !state.isRunning) vm.runDiagnostics() }
+    val isOn by vm.isOn.collectAsStateWithLifecycle()
+
+    // Reads again on every visit and after every turn-on or turn-off, so the result is never stale (#21).
+    LaunchedEffect(isOn) { vm.runDiagnostics() }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),

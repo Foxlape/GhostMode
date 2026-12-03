@@ -8,8 +8,11 @@ enum class ImsUnbindPolicy {
     /** The phone restarted while it was unbound: nothing is unbound until the user says who restarted it. */
     ASK,
 
-    /** The user said the phone restarted by itself: never unbind on this phone again. */
-    BLOCKED;
+    /** The user said the phone restarted by itself while unbound; "Try again" on the home screen takes it back. */
+    BLOCKED,
+
+    /** It restarted by itself again after "Try again" (#7): never unbind on this phone and stop offering to retry. */
+    BLOCKED_FOR_GOOD;
 
     companion object {
         fun fromStorage(value: String?): ImsUnbindPolicy? = entries.firstOrNull { it.name == value }

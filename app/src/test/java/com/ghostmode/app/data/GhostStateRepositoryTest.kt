@@ -33,6 +33,13 @@ class GhostStateRepositoryTest {
     }
 
     @Test
+    fun unbindRetried_isOffByDefaultAndPersists() {
+        assertFalse(repository.unbindRetried())
+        repository.setUnbindRetried(true)
+        assertTrue(GhostStateRepository(store) { now }.unbindRetried())
+    }
+
+    @Test
     fun markOn_thenOff_recordsOneClosedSession() {
         repository.markOn(snapshot())
         now += 60_000L

@@ -460,6 +460,46 @@ class GhostModeControllerTest {
     }
 
     @Test
+    fun unbinding_byItselfAgainAfterTheRetry_isBlockedForGood() = runTest {
+        // #7: on a Galaxy Z Fold the phone did restart by itself again about 10 s after "Try again".
+        carrierForcesVolteWithCarrierBoundIms()
+        controller.turnOn()
+        bootCount++
+        controller.checkRebootWhileUnbound()
+        controller.answerRebootQuestion(restartedByUser = false)
+        controller.allowUnbindingAgain()
+        controller.reapply()
+        bootCount++
+        controller.checkRebootWhileUnbound()
+        assertEquals(ImsUnbindPolicy.ASK, state.imsUnbindPolicy.value)
+
+        controller.answerRebootQuestion(restartedByUser = false)
+        assertEquals(ImsUnbindPolicy.BLOCKED_FOR_GOOD, state.imsUnbindPolicy.value)
+
+        controller.allowUnbindingAgain()
+        controller.turnOff()
+        shell.executed.clear()
+        controller.turnOn()
+
+        assertEquals(ImsUnbindPolicy.BLOCKED_FOR_GOOD, state.imsUnbindPolicy.value)
+        assertFalse(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
+        assertEquals(RestartHint.NEEDED, controller.restartHint())
+    }
+
+    @Test
+    fun unbinding_firstByItself_canStillBeTakenBack() = runTest {
+        carrierForcesVolteWithCarrierBoundIms()
+        controller.turnOn()
+        bootCount++
+        controller.checkRebootWhileUnbound()
+
+        controller.answerRebootQuestion(restartedByUser = false)
+
+        assertEquals(ImsUnbindPolicy.BLOCKED, state.imsUnbindPolicy.value)
+        assertFalse(state.unbindRetried())
+    }
+
+    @Test
     fun callCheck_confirmedBlocked_isHiddenNowAndNotAskedAgain() = runTest {
         // #21: the call check card had no way to go away once calls were confirmed blocked.
         carrierForcesVolteWithCarrierBoundIms()
@@ -789,6 +829,22 @@ class GhostModeControllerTest {
 
         assertTrue(report.callsLikelyBlocked)
         assertEquals(listOf("org.codeaurora.ims"), report.disabledImsPackages)
+    }
+
+    @Test
+    fun diagnostics_duringTurnOn_waitsForItInsteadOfFailing() = runTest {
+        // #21: the diagnostics screen now reads again right after a turn-on or turn-off.
+        shell.gate = CompletableDeferred()
+        val turnOn = async { controller.turnOn() }
+        yield()
+        val report = async { controller.runDiagnostics() }
+        yield()
+        assertFalse(report.isCompleted)
+
+        shell.gate!!.complete(Unit)
+
+        assertTrue(turnOn.await() is TurnOutcome.Success)
+        assertNotNull(report.await())
     }
 
     @Test

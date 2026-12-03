@@ -174,6 +174,7 @@
     <string name="alert_restart_title">需要重启</string>
     <string name="alert_restart_text">运营商强制开启 VoLTE，三星的 IMS 服务在重启前会一直运行，因此来电可能仍会接通。重启后 Ghost Mode 保持开启，该服务不会再启动。</string>
     <string name="alert_restart_blocked_text">运营商强制开启 VoLTE，因此在重启前来电仍可能接通。此手机已停用免重启方法，因为你曾表示手机在使用该方法时自行重启过。如果并非如此，请点“重试”。</string>
+    <string name="alert_restart_blocked_for_good_text">运营商强制开启 VoLTE，因此在重启前来电仍可能接通。Ghost Mode 以免重启方式拦截来电时，这部手机两次自行重启，因此在这部手机上需要改为重启。</string>
     <string name="alert_check_calls_title">请确认来电已被拦截</string>
     <string name="alert_check_calls_text">运营商强制开启 VoLTE，因此 Ghost Mode 解除了三星 IMS 服务的绑定，以免重启。请关闭 Wi-Fi，用另一部手机给自己打电话。如果仍然响铃，请重启手机；如果没有响铃，请点“来电已拦截”，此提示将不再显示。</string>
     <string name="action_restart">重启</string>

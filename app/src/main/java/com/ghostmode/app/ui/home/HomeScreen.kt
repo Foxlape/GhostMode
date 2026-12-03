@@ -175,11 +175,14 @@ fun HomeScreen(
             val needed = restartHint == RestartHint.NEEDED
             // The user once answered "by itself" (#7): offer to take that back.
             val unbindBlocked = needed && imsUnbindPolicy == ImsUnbindPolicy.BLOCKED
+            // It restarted by itself again after "Try again": say so, and don't offer it any more.
+            val unbindBlockedForGood = needed && imsUnbindPolicy == ImsUnbindPolicy.BLOCKED_FOR_GOOD
             AlertCard(
                 icon = if (needed) Icons.Outlined.RestartAlt else Icons.Outlined.Call,
                 title = stringResource(if (needed) R.string.alert_restart_title else R.string.alert_check_calls_title),
                 text = stringResource(
                     when {
+                        unbindBlockedForGood -> R.string.alert_restart_blocked_for_good_text
                         unbindBlocked -> R.string.alert_restart_blocked_text
                         needed -> R.string.alert_restart_text
                         else -> R.string.alert_check_calls_text
