@@ -6,13 +6,30 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+## [0.3.5] — 2026-12-03
+
 ### Changed
 
 - **The SIM choice shows carrier names instead of "SIM 1" and "SIM 2".** The home screen, the SIM tile and the SIM
-  sheet name the carrier of each SIM, and a boxed 1 or 2 icon tells which slot it is in. An empty slot, or a phone that
-  doesn't report the name, still shows "SIM 1" or "SIM 2". An empty slot is called "SIM 1 (empty)" and is greyed out and can't be chosen. A SIM
-  counts as empty only when the phone says so, so a SIM with no carrier name stays selectable. Two SIMs of the same
-  carrier get their slot added to the name, a screen reader also says the slot number, and "All SIMs" says so when only one SIM is inserted.
+  sheet name the carrier of each SIM, and a boxed 1 or 2 icon tells which slot it is in. A phone that doesn't report
+  the name still shows "SIM 1" or "SIM 2". An empty slot is called "SIM 1 (empty)", is greyed out and can't be chosen.
+  A SIM counts as empty only when the phone says so, so a SIM with no carrier name stays selectable. Two SIMs of the
+  same carrier get their slot added to the name, and a screen reader also says the slot number. "Both SIMs" is now
+  "All SIMs", and it says so when only one SIM is inserted. Contributed by [Exitium-DEV](https://github.com/Exitium-DEV)
+  in [#25](https://github.com/Foxlape/GhostMode/pull/25).
+
+### Fixed
+
+- **Diagnostics showed an old reading ([#21](https://github.com/Foxlape/GhostMode/issues/21)).** The Diagnostics screen
+  read the modem state only the first time it was opened and kept showing that result until "Check again" was tapped.
+  It now reads again every time it's opened and after every turn-on or turn-off. If a turn-on is still running, it
+  waits for it instead of saying it has no access.
+- **Samsung: "Try again" could restart the phone again ([#7](https://github.com/Foxlape/GhostMode/issues/7)).** On a
+  Galaxy Z Fold the phone restarted by itself about 10 seconds after "Try again" unbound the IMS service. If the phone
+  restarts by itself again after "Try again", that answer is now final: the restart card says so, "Try again" is gone,
+  and Ghost Mode asks for a restart on that phone from then on.
+- When a SIM's network types were reset to all types, the note in the command log always named SIM 1, even when it was
+  about SIM 2.
 
 ## [0.3.4] — 2026-12-02
 
@@ -411,6 +428,7 @@ First public release: Shizuku and root backends, presets for Pixel / AOSP, Xiaom
 Android 9–11, custom presets with JSON import/export, Quick Settings tile, home screen widget, daily schedule,
 usage statistics, English and Russian UI.
 
+[0.3.5]: https://github.com/Foxlape/GhostMode/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/Foxlape/GhostMode/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/Foxlape/GhostMode/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Foxlape/GhostMode/compare/v0.3.1...v0.3.2

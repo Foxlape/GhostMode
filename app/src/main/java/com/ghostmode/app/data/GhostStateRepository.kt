@@ -297,6 +297,13 @@ class GhostStateRepository(
         store.edit { putBoolean(KEY_CALLS_CONFIRMED_BLOCKED, confirmed) }
     }
 
+    /** The user took back a "by itself" answer with "Try again" (#7), so the next "by itself" is final. */
+    fun unbindRetried(): Boolean = store.getBoolean(KEY_UNBIND_RETRIED, false)
+
+    fun setUnbindRetried(retried: Boolean) {
+        store.edit { putBoolean(KEY_UNBIND_RETRIED, retried) }
+    }
+
     fun setUpdateCheckEnabled(enabled: Boolean) {
         updateCheckEnabledFlow.value = enabled
         store.edit { putBoolean(KEY_UPDATE_CHECK_ENABLED, enabled) }
@@ -405,6 +412,7 @@ class GhostStateRepository(
         private const val KEY_RESTART_HINT = "restart_hint"
         private const val KEY_RESTART_HINT_BOOT = "restart_hint_boot"
         private const val KEY_CALLS_CONFIRMED_BLOCKED = "calls_confirmed_blocked"
+        private const val KEY_UNBIND_RETRIED = "ims_unbind_retried"
         private const val KEY_TIMER_FIRE_AT = "timer_fire_at"
         private const val KEY_UPDATE_CHECK_ENABLED = "update_check_enabled"
         private const val KEY_APPLIED_SNAPSHOT = "applied_snapshot"

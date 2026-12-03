@@ -147,8 +147,18 @@ class GhostModeController(
 
     /** The user's answer to the home screen question asked by [checkRebootWhileUnbound]. */
     fun answerRebootQuestion(restartedByUser: Boolean) {
-        state.setImsUnbindPolicy(if (restartedByUser) ImsUnbindPolicy.ALLOWED else ImsUnbindPolicy.BLOCKED)
-        logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, if (restartedByUser) NOTE_USER_RESTARTED else NOTE_IMS_UNBIND_BLOCKED)
+        val policy = when {
+            restartedByUser -> ImsUnbindPolicy.ALLOWED
+            state.unbindRetried() -> ImsUnbindPolicy.BLOCKED_FOR_GOOD
+            else -> ImsUnbindPolicy.BLOCKED
+        }
+        state.setImsUnbindPolicy(policy)
+        val note = when (policy) {
+            ImsUnbindPolicy.ALLOWED -> NOTE_USER_RESTARTED
+            ImsUnbindPolicy.BLOCKED_FOR_GOOD -> NOTE_IMS_UNBIND_BLOCKED_FOR_GOOD
+            else -> NOTE_IMS_UNBIND_BLOCKED
+        }
+        logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, note)
     }
 
     /** The user called themselves and it didn't ring with the IMS service unbound (#21): stop asking for that check. */
@@ -161,9 +171,12 @@ class GhostModeController(
 
     /**
      * Takes back a "by itself" answer (#7): the next turn-on or re-apply unbinds the IMS service
-     * again. If the phone really does restart by itself, [checkRebootWhileUnbound] asks once more.
+     * again. If the phone really does restart by itself, [checkRebootWhileUnbound] asks once more,
+     * and a second "by itself" is final: on a Galaxy Z Fold it did restart again.
      */
     fun allowUnbindingAgain() {
+        if (state.imsUnbindPolicy.value != ImsUnbindPolicy.BLOCKED) return
+        state.setUnbindRetried(true)
         state.setImsUnbindPolicy(ImsUnbindPolicy.ALLOWED)
         logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_UNBIND_ALLOWED_AGAIN)
     }
@@ -175,8 +188,9 @@ class GhostModeController(
         return true
     }
 
+    /** Waits for a running turn-on or turn-off instead of failing, so it reads the state that one left (#21). */
     suspend fun runDiagnostics(): DiagnosticsReport? {
-        if (!mutex.tryLock()) return null
+        mutex.lock()
         busyFlow.value = true
         try {
             if (!shell.awaitReady(readyTimeoutMs)) return null
@@ -311,6 +325,10 @@ class GhostModeController(
                 logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_IMS_UNBIND_BLOCKED)
                 return false
             }
+            ImsUnbindPolicy.BLOCKED_FOR_GOOD -> {
+                logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_IMS_UNBIND_BLOCKED_FOR_GOOD)
+                return false
+            }
         }
         val states = slots.map { slot ->
             val carrier = firstLine(forSlot(BuiltInPresets.GET_IMS_SERVICE_CARRIER_COMMAND, slot))
@@ -381,8 +399,8 @@ class GhostModeController(
             val result = execute(forSlot(captureCommand, slot))
             val captured = if (result.isSuccess) NetworkMask.parse(result.stdout) else null
             val mask = when {
-                captured == null -> saved ?: NetworkMask.FALLBACK_ALL.also { logNote(captureCommand, NOTE_MASK_FALLBACK) }
-                captured == NetworkMask.LTE_ONLY -> saved ?: NetworkMask.FALLBACK_ALL.also { logNote(captureCommand, NOTE_MASK_FALLBACK) }
+                captured == null -> saved ?: NetworkMask.FALLBACK_ALL.also { logNote(forSlot(captureCommand, slot), NOTE_MASK_FALLBACK) }
+                captured == NetworkMask.LTE_ONLY -> saved ?: NetworkMask.FALLBACK_ALL.also { logNote(forSlot(captureCommand, slot), NOTE_MASK_FALLBACK) }
                 else -> captured
             }
             state.setSavedNetworkMask(slot, mask)
@@ -597,6 +615,8 @@ class GhostModeController(
             "Waiting for your answer on the home screen about the last restart, so the IMS service stays bound. A restart is needed instead."
         const val NOTE_IMS_UNBIND_BLOCKED =
             "You said the phone restarted by itself while the IMS service was unbound, so Ghost Mode no longer unbinds it on this phone. A restart is needed instead."
+        const val NOTE_IMS_UNBIND_BLOCKED_FOR_GOOD =
+            "The phone restarted by itself again after you tried again, so Ghost Mode no longer unbinds the IMS service on this phone. A restart is needed instead."
         const val NOTE_USER_RESTARTED =
             "You said you restarted the phone yourself, so Ghost Mode keeps unbinding the IMS service when the carrier forces VoLTE."
         const val NOTE_CALLS_CONFIRMED =

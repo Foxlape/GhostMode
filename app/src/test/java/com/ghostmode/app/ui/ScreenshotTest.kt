@@ -97,6 +97,8 @@ class ScreenshotTest {
     @Test fun homeSamsungBlocked_dark_en() = shot("home_samsung_blocked_dark", "en", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED)
     @Test fun homeSamsungBlocked_dark_ru() = shot("home_samsung_blocked_dark", "ru", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED)
     @Test fun homeSamsungBlocked_dark_pt() = shot("home_samsung_blocked_dark", "pt-rBR", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED)
+    @Test fun homeSamsungBlockedForGood_dark_en() = shot("home_samsung_blocked_for_good_dark", "en", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED_FOR_GOOD)
+    @Test fun homeSamsungBlockedForGood_dark_ru() = shot("home_samsung_blocked_for_good_dark", "ru", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED_FOR_GOOD)
     @Test fun homeOff_dark_pt() = shot("home_off_dark", "pt-rBR", dark = true, on = false)
     @Test fun settings_dark_pt() = shot("settings_dark", "pt-rBR", dark = true, on = false, tab = Tab.SETTINGS)
 

@@ -35,8 +35,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // versionCode = major * 10000 + minor * 100 + patch
-        versionCode = 304
-        versionName = "0.3.4"
+        versionCode = 305
+        versionName = "0.3.5"
     }
 
     // Release key from keystore.properties or KEYSTORE_* environment variables. Without it

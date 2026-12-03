@@ -176,6 +176,7 @@
     <string name="alert_restart_title">Reinicie para concluir</string>
     <string name="alert_restart_text">Sua operadora mantém o VoLTE ligado, e o serviço IMS da Samsung continua rodando até o telefone reiniciar, então as chamadas ainda podem chegar. Depois de reiniciar, o Ghost Mode continua ativo e o serviço não volta a iniciar.</string>
     <string name="alert_restart_blocked_text">Sua operadora mantém o VoLTE ligado, então as chamadas podem chegar até o telefone reiniciar. O método sem reinicialização está desativado neste telefone porque você disse que ele reiniciou sozinho enquanto esse método estava em uso. Se não foi isso, toque em “Tentar de novo”.</string>
+    <string name="alert_restart_blocked_for_good_text">Sua operadora mantém o VoLTE ligado, então as chamadas podem chegar até o telefone reiniciar. Este telefone reiniciou sozinho duas vezes enquanto o Ghost Mode bloqueava chamadas sem reinicialização, então nele é preciso reiniciar.</string>
     <string name="alert_check_calls_title">Confira se as chamadas estão bloqueadas</string>
     <string name="alert_check_calls_text">Sua operadora mantém o VoLTE ligado, então o Ghost Mode desvinculou o serviço IMS da Samsung para evitar uma reinicialização. Ligue para você mesmo de outro telefone com o Wi-Fi desligado. Se ainda tocar, reinicie. Se não tocar, toque em “Chamadas bloqueadas” e este aviso não aparecerá de novo.</string>
     <string name="action_restart">Reiniciar</string>

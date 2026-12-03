@@ -1,0 +1,4 @@
+Carrier names, Diagnostics and Samsung fixes.
+• The SIM choice shows carrier names and a slot icon (by Exitium-DEV)
+• Diagnostics read the modem state again on every visit and after every turn-on or turn-off
+• Samsung: if the phone restarts by itself again after “Try again”, the button is gone and Ghost Mode asks for a restart
