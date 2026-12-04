@@ -60,6 +60,14 @@ class BuiltInPresetDetectorTest {
     }
 
     @Test
+    fun otherOemsUseSafeUniversalPresetUntilTheirRomHasDedicatedSupport() {
+        listOf("ASUS", "Sony", "Huawei", "HONOR", "Lenovo", "TECNO", "Infinix", "ZTE", "Nubia", "Meizu")
+            .forEach { oem ->
+                assertEquals(oem, BuiltInPresets.ID_UNIVERSAL, detect(manufacturer = oem, sdkInt = 35))
+            }
+    }
+
+    @Test
     fun vivoAndIqooUseOriginOsPreset() {
         assertEquals(
             BuiltInPresets.ID_ORIGINOS,
