@@ -27,7 +27,8 @@ object BuiltInPresetDetector {
     private data class Signal(
         val presetId: String,
         val value: String,
-        val weight: Int
+        val weight: Int,
+        val pattern: Regex = Regex("(^|[^a-z0-9])${Regex.escape(value)}([^a-z0-9]|$)")
     )
 
     fun detectCurrentDevice(): String = detect(
@@ -50,40 +51,12 @@ object BuiltInPresetDetector {
         val display = profile.display.normalized()
         val fingerprint = profile.fingerprint.normalized()
 
-        val signals = listOf(
-            Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "samsung", 100),
-            Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "xiaomi", 100),
-            Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "redmi", 100),
-            Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "poco", 100),
-            Signal(BuiltInPresets.ID_ONEPLUS, "oneplus", 100),
-            Signal(BuiltInPresets.ID_ORIGINOS, "vivo", 100),
-            Signal(BuiltInPresets.ID_ORIGINOS, "iqoo", 100),
-            Signal(BuiltInPresets.ID_STOCK_PIXEL, "google", 100),
-            Signal(BuiltInPresets.ID_STOCK_PIXEL, "motorola", 100),
-            Signal(BuiltInPresets.ID_STOCK_PIXEL, "nothing", 100),
-            // OPPO and realme share ColorOS-derived software with OnePlus, but only
-            // select that preset when the ROM itself confirms the family.
-            Signal(BuiltInPresets.ID_ONEPLUS, "coloros", 85),
-            Signal(BuiltInPresets.ID_ONEPLUS, "realme ui", 85),
-            Signal(BuiltInPresets.ID_ONEPLUS, "oxygenos", 85),
-            Signal(BuiltInPresets.ID_ONEPLUS, "oxygen os", 85),
-            Signal(BuiltInPresets.ID_ORIGINOS, "originos", 85),
-            Signal(BuiltInPresets.ID_ORIGINOS, "funtouch", 85),
-            Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "hyperos", 85),
-            Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "miui", 85),
-            Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "one ui", 85),
-            Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "oneui", 85),
-            Signal(BuiltInPresets.ID_STOCK_PIXEL, "pixel", 75),
-            Signal(BuiltInPresets.ID_STOCK_PIXEL, "aosp", 60),
-            Signal(BuiltInPresets.ID_STOCK_PIXEL, "stock android", 60)
-        )
-
         val scores = mutableMapOf<String, Int>()
-        signals.forEach { signal ->
+        SIGNALS.forEach { signal ->
             val weight = when {
                 manufacturer == signal.value || brand == signal.value -> signal.weight
-                display.containsSignal(signal.value) -> signal.weight - 10
-                fingerprint.containsSignal(signal.value) -> signal.weight - 15
+                signal.pattern.containsMatchIn(display) -> signal.weight - 10
+                signal.pattern.containsMatchIn(fingerprint) -> signal.weight - 15
                 else -> 0
             }
             if (weight > 0) {
@@ -108,11 +81,33 @@ object BuiltInPresetDetector {
 
     private fun String.normalized(): String = lowercase(Locale.ROOT).trim()
 
-    /** Matches a complete identifier/phrase, not an arbitrary substring (e.g. PixelExperience). */
-    private fun String.containsSignal(value: String): Boolean {
-        val pattern = Regex("(^|[^a-z0-9])${Regex.escape(value)}([^a-z0-9]|$)")
-        return pattern.containsMatchIn(this)
-    }
+    private val SIGNALS = listOf(
+        Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "samsung", 100),
+        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "xiaomi", 100),
+        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "redmi", 100),
+        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "poco", 100),
+        Signal(BuiltInPresets.ID_ONEPLUS, "oneplus", 100),
+        Signal(BuiltInPresets.ID_ORIGINOS, "vivo", 100),
+        Signal(BuiltInPresets.ID_ORIGINOS, "iqoo", 100),
+        Signal(BuiltInPresets.ID_STOCK_PIXEL, "google", 100),
+        Signal(BuiltInPresets.ID_STOCK_PIXEL, "motorola", 100),
+        Signal(BuiltInPresets.ID_STOCK_PIXEL, "nothing", 100),
+        // OPPO and realme share ColorOS-derived software with OnePlus, but only
+        // select that preset when the ROM itself confirms the family.
+        Signal(BuiltInPresets.ID_ONEPLUS, "coloros", 85),
+        Signal(BuiltInPresets.ID_ONEPLUS, "realme ui", 85),
+        Signal(BuiltInPresets.ID_ONEPLUS, "oxygenos", 85),
+        Signal(BuiltInPresets.ID_ONEPLUS, "oxygen os", 85),
+        Signal(BuiltInPresets.ID_ORIGINOS, "originos", 85),
+        Signal(BuiltInPresets.ID_ORIGINOS, "funtouch", 85),
+        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "hyperos", 85),
+        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "miui", 85),
+        Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "one ui", 85),
+        Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "oneui", 85),
+        Signal(BuiltInPresets.ID_STOCK_PIXEL, "pixel", 75),
+        Signal(BuiltInPresets.ID_STOCK_PIXEL, "aosp", 60),
+        Signal(BuiltInPresets.ID_STOCK_PIXEL, "stock android", 60)
+    )
 
     private val SDK_RELEASES = mapOf(
         26 to "Android 8.0",

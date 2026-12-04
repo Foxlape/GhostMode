@@ -104,7 +104,7 @@ class BuiltInPresetDetectorTest {
     fun substringMatchesDoNotIdentifyUnrelatedOemsAsPixel() {
         assertEquals(
             BuiltInPresets.ID_UNIVERSAL,
-            detect(manufacturer = "Xiaomi", display = "PixelExperience")
+            detect(manufacturer = "Acme", display = "PixelExperience")
         )
         assertEquals(
             BuiltInPresets.ID_UNIVERSAL,
@@ -130,6 +130,13 @@ class BuiltInPresetDetectorTest {
             BuiltInPresets.ID_UNIVERSAL,
             detect(manufacturer = "Acme", display = "One UI OxygenOS")
         )
+    }
+
+    @Test
+    fun androidVersionNameUsesSdkMappingAndReportedFallback() {
+        assertEquals("Android 15", BuiltInPresetDetector.androidVersionName(35))
+        assertEquals("Android 17", BuiltInPresetDetector.androidVersionName(37, " Android 17 "))
+        assertEquals("Unknown", BuiltInPresetDetector.androidVersionName(37))
     }
 
     @Test
