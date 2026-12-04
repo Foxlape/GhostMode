@@ -47,14 +47,8 @@ object BuiltInPresetDetector {
     fun detect(profile: DeviceProfile): String {
         val manufacturer = profile.manufacturer.normalized()
         val brand = profile.brand.normalized()
-        val model = profile.model.normalized()
-        val device = profile.device.normalized()
-        val product = profile.product.normalized()
         val display = profile.display.normalized()
         val fingerprint = profile.fingerprint.normalized()
-        val identity = listOf(manufacturer, brand, model, device, product, display, fingerprint)
-            .filter(String::isNotBlank)
-            .joinToString(" ")
 
         val signals = listOf(
             Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "samsung", 100),
@@ -87,11 +81,9 @@ object BuiltInPresetDetector {
         val scores = mutableMapOf<String, Int>()
         signals.forEach { signal ->
             val weight = when {
-                signal.value in manufacturer || signal.value in brand -> signal.weight
-                signal.value in display -> signal.weight - 10
-                signal.value in fingerprint -> signal.weight - 15
-                signal.value in model || signal.value in device || signal.value in product -> signal.weight - 30
-                signal.value in identity -> signal.weight - 40
+                manufacturer == signal.value || brand == signal.value -> signal.weight
+                display.containsSignal(signal.value) -> signal.weight - 10
+                fingerprint.containsSignal(signal.value) -> signal.weight - 15
                 else -> 0
             }
             if (weight > 0) {
@@ -115,6 +107,12 @@ object BuiltInPresetDetector {
         SDK_RELEASES[sdkInt] ?: reportedRelease.trim().takeIf(String::isNotEmpty) ?: "Unknown"
 
     private fun String.normalized(): String = lowercase(Locale.ROOT).trim()
+
+    /** Matches a complete identifier/phrase, not an arbitrary substring (e.g. PixelExperience). */
+    private fun String.containsSignal(value: String): Boolean {
+        val pattern = Regex("(^|[^a-z0-9])${Regex.escape(value)}([^a-z0-9]|$)")
+        return pattern.containsMatchIn(this)
+    }
 
     private val SDK_RELEASES = mapOf(
         26 to "Android 8.0",

@@ -101,6 +101,38 @@ class BuiltInPresetDetectorTest {
     }
 
     @Test
+    fun substringMatchesDoNotIdentifyUnrelatedOemsAsPixel() {
+        assertEquals(
+            BuiltInPresets.ID_UNIVERSAL,
+            detect(manufacturer = "Xiaomi", display = "PixelExperience")
+        )
+        assertEquals(
+            BuiltInPresets.ID_UNIVERSAL,
+            detect(manufacturer = "Acme", display = "Nothing special")
+        )
+        assertEquals(
+            BuiltInPresets.ID_UNIVERSAL,
+            detect(manufacturer = "Acme", fingerprint = "acme/device/pixelexperience:user/release")
+        )
+    }
+
+    @Test
+    fun manufacturerSignalOutranksConflictingRomName() {
+        assertEquals(
+            BuiltInPresets.ID_SAMSUNG_ONE_UI,
+            detect(manufacturer = "Samsung", display = "ColorOS 15")
+        )
+    }
+
+    @Test
+    fun equallyStrongRomSignalsFallBackToUniversal() {
+        assertEquals(
+            BuiltInPresets.ID_UNIVERSAL,
+            detect(manufacturer = "Acme", display = "One UI OxygenOS")
+        )
+    }
+
+    @Test
     fun unknownAndroidNineToElevenUsesLegacyPreset() {
         assertEquals(BuiltInPresets.ID_LEGACY, detect(manufacturer = "Acme", sdkInt = 30))
         assertEquals(BuiltInPresets.ID_LEGACY, detect(manufacturer = "Acme", sdkInt = 28))
