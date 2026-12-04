@@ -6,6 +6,14 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Added
+
+- **Automatic built-in preset selection.** On a fresh install, Ghost Mode detects the device family from public Android build
+  identifiers and selects a matching built-in preset for Samsung, Xiaomi / Redmi / POCO, OnePlus, vivo / iQOO or
+  stock / Pixel-family devices. Android 9–11 devices without a more specific match use the legacy preset; other
+  unrecognised devices use the universal preset. A previously saved preset is always respected, and detection does
+  not change the selection while Ghost Mode is active.
+
 ## [0.3.5] — 2026-12-03
 
 ### Changed
@@ -120,7 +128,7 @@ Russian release notes for every version are published on the [Releases](https://
 
 - **Several schedule windows, like alarms ([#14](https://github.com/Foxlape/GhostMode/issues/14)).** The schedule is
   now a list of time windows, each with its own days and its own switch: weekdays 8:00 – 12:00 and 13:00 – 20:00 with a
-  lunch break, weekend mornings 5:00 – 12:00, and so on. Ghost Mode is on while any window is active, so windows may
+  lunch break, weekend mornings 5:00 – 12:00, and so on. The Ghost Mode is on while any window is active, so windows may
   overlap. A window that ends while another one is running leaves the mode on, and the end of one window doesn't undo
   a change you made by hand inside another. The single window from 0.2.x becomes the first entry and keeps its on/off
   state.
@@ -128,9 +136,6 @@ Russian release notes for every version are published on the [Releases](https://
   turn Ghost Mode on, off or toggle it with a broadcast (`com.ghostmode.app.action.TURN_ON`, `TURN_OFF`, `TOGGLE`, with
   an optional `minutes` extra for the auto turn-off timer). That also covers conditions such as "only while Wi-Fi is
   off". Off by default: Settings → Automation. Requests that arrive while it is off are noted in the command log.
-
-### Fixed
-
 - **Diagnostics listed unrelated apps as disabled IMS packages ([#7](https://github.com/Foxlape/GhostMode/issues/7)).**
   Any package with "ims" in its name counted, so `acidburn.stims` showed up and "Enable packages" failed on it with a
   `SecurityException`. Only packages with a name part starting with "ims" count now, such as `com.sec.imsservice` or
@@ -142,14 +147,14 @@ Russian release notes for every version are published on the [Releases](https://
 
 ### Changed
 
-- **Samsung: no reboot when the carrier forces VoLTE back on ([#7](https://github.com/Foxlape/GhostMode/issues/7)),
-  experimental.** Samsung binds its IMS app as the carrier's IMS service, and that process keeps running after the
+- **Samsung: no reboot when the carrier forces VoLTE back on ([#7](https://github.com/Foxlape/GhostMode/issues/7)),**
+  experimental. Samsung binds its IMS app as the carrier's IMS service, and that process keeps running after the
   package is disabled. Ghost Mode now unbinds it from telephony with `cmd phone ims set-ims-service`, an override that
   Shizuku is allowed to set and that Android keeps until Ghost Mode is turned off or the phone reboots. Turning Ghost Mode
-  off clears the override, so VoLTE should come back without a reboot too. If the IMS service is not bound as the
-  carrier's, the app still asks for a reboot. Nobody has tested this on a Samsung yet, so there is a safety net: if the
-  phone reboots while the IMS service is unbound and the user didn't restart it (checked with `sys.boot.reason`), Ghost
-  Mode stops unbinding on that phone and asks for a reboot instead, as in 0.2.4.
+  off clears the override, so VoLTE should come back without a reboot too. If the IMS service is not bound as the carrier's,
+  the app still asks for a reboot. Nobody has tested this on a Samsung yet, so there is a safety net: if the phone reboots
+  while the IMS service is unbound and the user didn't restart it (checked with `sys.boot.reason`), Ghost Mode stops
+  unbinding on that phone and asks for a reboot instead, as in 0.2.4.
 
 ### Removed
 
@@ -243,8 +248,8 @@ returns the phone to exactly the state it was in before — whatever happens in 
   activation; an LTE-only reading is never taken as the original. Android builds that print network type names
   instead of a bitmask are parsed correctly instead of falling back to "all networks".
 - **Reboot handling.** After a reboot the app reset its state to "off", although most changes (mask, settings,
-  disabled packages) survive a reboot — the phone could stay LTE-only or unreachable without the app knowing. Now the
-  mode is re-applied automatically when root or Sui is available; otherwise a notification offers *Re-apply* or
+  disabled packages) survive a reboot — the phone could stay LTE-only or unreachable without the app knowing. Now
+  the mode is re-applied automatically when root or Sui is available; otherwise a notification offers *Re-apply* or
   *Turn off*.
 - **Schedule, timer, widget, notification action and shortcuts** failed silently on Shizuku when the app process was
   not running, because the Shizuku binder arrives asynchronously. They now wait for it.
@@ -328,7 +333,7 @@ returns the phone to exactly the state it was in before — whatever happens in 
 
 ## [0.1.12] — 2026-08-25
 
-### Fixed
+### Added
 - Diagnostics read the real modem state instead of assuming "blocked" while the mode was on.
 
 ### Changed

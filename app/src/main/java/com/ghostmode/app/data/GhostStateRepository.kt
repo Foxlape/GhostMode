@@ -165,6 +165,9 @@ class GhostStateRepository(
         store.edit { putString(KEY_SIM_SLOT_MODE, mode.name) }
     }
 
+    /** True when a user or an earlier app version has already persisted a preset choice. */
+    fun hasStoredActivePreset(): Boolean = store.getString(KEY_ACTIVE_PRESET_ID) != null
+
     fun setActivePresetId(presetId: String) {
         activePresetIdFlow.value = presetId
         store.edit { putString(KEY_ACTIVE_PRESET_ID, presetId) }
