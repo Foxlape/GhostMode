@@ -4,30 +4,31 @@ import android.os.Build
 import java.util.Locale
 
 /**
- * Selects the safest built-in preset using public Android build identifiers only.
+ * Picks the built-in preset that fits this phone from public build identifiers only (#29).
  *
- * Detection is read-only: it does not inspect SIM data, request privileges, or execute commands.
- * Conflicting device identifiers are scored by source reliability; an ambiguous result falls back
- * to Universal rather than guessing an OEM-specific preset.
+ * Read-only: it doesn't look at the SIM, ask for privileges or run commands. When the identifiers
+ * point at two presets equally, it falls back to Universal instead of guessing.
  */
 object BuiltInPresetDetector {
 
     data class DeviceProfile(
         val manufacturer: String = "",
         val brand: String = "",
-        val model: String = "",
-        val device: String = "",
-        val product: String = "",
         val display: String = "",
         val fingerprint: String = "",
-        val sdkInt: Int,
-        val androidRelease: String = ""
+        val sdkInt: Int
     )
 
     private data class Signal(
         val presetId: String,
         val value: String,
         val weight: Int,
+        /**
+         * A ROM name, also looked for as a whole word in Build.DISPLAY and Build.FINGERPRINT.
+         * Company names count only as the manufacturer or the brand: a build called
+         * "Nothing special" is not a Nothing phone.
+         */
+        val romName: Boolean,
         val pattern: Regex = Regex("(^|[^a-z0-9])${Regex.escape(value)}([^a-z0-9]|$)")
     )
 
@@ -35,17 +36,18 @@ object BuiltInPresetDetector {
         DeviceProfile(
             manufacturer = Build.MANUFACTURER.orEmpty(),
             brand = Build.BRAND.orEmpty(),
-            model = Build.MODEL.orEmpty(),
-            device = Build.DEVICE.orEmpty(),
-            product = Build.PRODUCT.orEmpty(),
             display = Build.DISPLAY.orEmpty(),
             fingerprint = Build.FINGERPRINT.orEmpty(),
-            sdkInt = Build.VERSION.SDK_INT,
-            androidRelease = Build.VERSION.RELEASE.orEmpty()
+            sdkInt = Build.VERSION.SDK_INT
         )
     )
 
     fun detect(profile: DeviceProfile): String {
+        // Every preset except the Android 9–11 one relies on the telephony commands of Android 12.
+        if (profile.sdkInt < FIRST_SDK_WITH_TELEPHONY_COMMANDS) {
+            return if (profile.sdkInt >= FIRST_LEGACY_SDK) BuiltInPresets.ID_LEGACY else BuiltInPresets.DEFAULT_ID
+        }
+
         val manufacturer = profile.manufacturer.normalized()
         val brand = profile.brand.normalized()
         val display = profile.display.normalized()
@@ -55,71 +57,55 @@ object BuiltInPresetDetector {
         SIGNALS.forEach { signal ->
             val weight = when {
                 manufacturer == signal.value || brand == signal.value -> signal.weight
+                !signal.romName -> 0
                 signal.pattern.containsMatchIn(display) -> signal.weight - 10
                 signal.pattern.containsMatchIn(fingerprint) -> signal.weight - 15
                 else -> 0
             }
-            if (weight > 0) {
-                scores[signal.presetId] = maxOf(scores[signal.presetId] ?: 0, weight)
-            }
+            if (weight > 0) scores[signal.presetId] = maxOf(scores[signal.presetId] ?: 0, weight)
         }
 
-        // A manufacturer/ROM conflict is resolved by the strongest independent signal.
-        // Equal scores are deliberately treated as ambiguous.
+        // The strongest signal wins; a tie between two presets counts as unknown.
         val ranked = scores.entries.sortedByDescending { it.value }
         val best = ranked.firstOrNull()
         val second = ranked.getOrNull(1)
-        if (best != null && (second == null || best.value > second.value)) return best.key
-
-        // Preserve the Android 9–11 compatibility preset only when no OEM family was identified.
-        return if (profile.sdkInt in 28..30) BuiltInPresets.ID_LEGACY else BuiltInPresets.DEFAULT_ID
+        return if (best != null && (second == null || best.value > second.value)) best.key else BuiltInPresets.DEFAULT_ID
     }
-
-    /** Human-readable Android release derived from SDK_INT, with the reported release as fallback. */
-    fun androidVersionName(sdkInt: Int, reportedRelease: String = ""): String =
-        SDK_RELEASES[sdkInt] ?: reportedRelease.trim().takeIf(String::isNotEmpty) ?: "Unknown"
 
     private fun String.normalized(): String = lowercase(Locale.ROOT).trim()
 
+    private fun company(presetId: String, name: String) = Signal(presetId, name, weight = 100, romName = false)
+
+    private fun rom(presetId: String, name: String, weight: Int) = Signal(presetId, name, weight, romName = true)
+
+    private const val FIRST_SDK_WITH_TELEPHONY_COMMANDS = 31
+    private const val FIRST_LEGACY_SDK = 28
+
     private val SIGNALS = listOf(
-        Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "samsung", 100),
-        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "xiaomi", 100),
-        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "redmi", 100),
-        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "poco", 100),
-        Signal(BuiltInPresets.ID_ONEPLUS, "oneplus", 100),
-        Signal(BuiltInPresets.ID_ORIGINOS, "vivo", 100),
-        Signal(BuiltInPresets.ID_ORIGINOS, "iqoo", 100),
-        Signal(BuiltInPresets.ID_STOCK_PIXEL, "google", 100),
-        Signal(BuiltInPresets.ID_STOCK_PIXEL, "motorola", 100),
-        Signal(BuiltInPresets.ID_STOCK_PIXEL, "nothing", 100),
+        company(BuiltInPresets.ID_SAMSUNG_ONE_UI, "samsung"),
+        company(BuiltInPresets.ID_XIAOMI_HYPEROS, "xiaomi"),
+        company(BuiltInPresets.ID_XIAOMI_HYPEROS, "redmi"),
+        company(BuiltInPresets.ID_XIAOMI_HYPEROS, "poco"),
+        company(BuiltInPresets.ID_ONEPLUS, "oneplus"),
+        company(BuiltInPresets.ID_ORIGINOS, "vivo"),
+        company(BuiltInPresets.ID_ORIGINOS, "iqoo"),
+        company(BuiltInPresets.ID_STOCK_PIXEL, "google"),
+        company(BuiltInPresets.ID_STOCK_PIXEL, "motorola"),
+        company(BuiltInPresets.ID_STOCK_PIXEL, "nothing"),
         // OPPO and realme share ColorOS-derived software with OnePlus, but only
         // select that preset when the ROM itself confirms the family.
-        Signal(BuiltInPresets.ID_ONEPLUS, "coloros", 85),
-        Signal(BuiltInPresets.ID_ONEPLUS, "realme ui", 85),
-        Signal(BuiltInPresets.ID_ONEPLUS, "oxygenos", 85),
-        Signal(BuiltInPresets.ID_ONEPLUS, "oxygen os", 85),
-        Signal(BuiltInPresets.ID_ORIGINOS, "originos", 85),
-        Signal(BuiltInPresets.ID_ORIGINOS, "funtouch", 85),
-        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "hyperos", 85),
-        Signal(BuiltInPresets.ID_XIAOMI_HYPEROS, "miui", 85),
-        Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "one ui", 85),
-        Signal(BuiltInPresets.ID_SAMSUNG_ONE_UI, "oneui", 85),
-        Signal(BuiltInPresets.ID_STOCK_PIXEL, "pixel", 75),
-        Signal(BuiltInPresets.ID_STOCK_PIXEL, "aosp", 60),
-        Signal(BuiltInPresets.ID_STOCK_PIXEL, "stock android", 60)
-    )
-
-    private val SDK_RELEASES = mapOf(
-        26 to "Android 8.0",
-        27 to "Android 8.1",
-        28 to "Android 9",
-        29 to "Android 10",
-        30 to "Android 11",
-        31 to "Android 12",
-        32 to "Android 12L",
-        33 to "Android 13",
-        34 to "Android 14",
-        35 to "Android 15",
-        36 to "Android 16"
+        rom(BuiltInPresets.ID_ONEPLUS, "coloros", 85),
+        rom(BuiltInPresets.ID_ONEPLUS, "realme ui", 85),
+        rom(BuiltInPresets.ID_ONEPLUS, "oxygenos", 85),
+        rom(BuiltInPresets.ID_ONEPLUS, "oxygen os", 85),
+        rom(BuiltInPresets.ID_ORIGINOS, "originos", 85),
+        rom(BuiltInPresets.ID_ORIGINOS, "funtouch", 85),
+        rom(BuiltInPresets.ID_XIAOMI_HYPEROS, "hyperos", 85),
+        rom(BuiltInPresets.ID_XIAOMI_HYPEROS, "miui", 85),
+        rom(BuiltInPresets.ID_SAMSUNG_ONE_UI, "one ui", 85),
+        rom(BuiltInPresets.ID_SAMSUNG_ONE_UI, "oneui", 85),
+        rom(BuiltInPresets.ID_STOCK_PIXEL, "pixel", 75),
+        rom(BuiltInPresets.ID_STOCK_PIXEL, "aosp", 60),
+        rom(BuiltInPresets.ID_STOCK_PIXEL, "stock android", 60)
     )
 }

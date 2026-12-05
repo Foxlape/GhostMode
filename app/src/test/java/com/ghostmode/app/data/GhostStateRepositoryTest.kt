@@ -206,4 +206,26 @@ class GhostStateRepositoryTest {
         repo.markOff()
         assertEquals(RestartAdvice.NONE, GhostStateRepository(store).restartAdvice.value)
     }
+
+    @Test
+    fun detectedPreset_isPickedOnlyOnAFreshInstall() {
+        repository.selectDetectedPresetOnFreshInstall(isFreshInstall = false) { BuiltInPresets.ID_SAMSUNG_ONE_UI }
+        assertEquals(BuiltInPresets.DEFAULT_ID, repository.activePresetId.value)
+
+        repository.selectDetectedPresetOnFreshInstall(isFreshInstall = true) { BuiltInPresets.ID_SAMSUNG_ONE_UI }
+        assertEquals(BuiltInPresets.ID_SAMSUNG_ONE_UI, repository.activePresetId.value)
+        assertEquals(BuiltInPresets.ID_SAMSUNG_ONE_UI, GhostStateRepository(store) { now }.activePresetId.value)
+    }
+
+    @Test
+    fun detectedPreset_neverReplacesAChosenPresetOrARunningMode() {
+        repository.setActivePresetId(BuiltInPresets.ID_UNIVERSAL)
+        repository.selectDetectedPresetOnFreshInstall(isFreshInstall = true) { BuiltInPresets.ID_SAMSUNG_ONE_UI }
+        assertEquals(BuiltInPresets.ID_UNIVERSAL, repository.activePresetId.value)
+
+        val running = GhostStateRepository(InMemoryStore()) { now }
+        running.markOn(snapshot())
+        running.selectDetectedPresetOnFreshInstall(isFreshInstall = true) { BuiltInPresets.ID_SAMSUNG_ONE_UI }
+        assertEquals(BuiltInPresets.DEFAULT_ID, running.activePresetId.value)
+    }
 }

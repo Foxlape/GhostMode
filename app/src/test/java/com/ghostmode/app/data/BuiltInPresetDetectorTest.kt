@@ -8,9 +8,6 @@ class BuiltInPresetDetectorTest {
     private fun detect(
         manufacturer: String = "",
         brand: String = "",
-        model: String = "",
-        device: String = "",
-        product: String = "",
         display: String = "",
         fingerprint: String = "",
         sdkInt: Int = 35
@@ -18,9 +15,6 @@ class BuiltInPresetDetectorTest {
         BuiltInPresetDetector.DeviceProfile(
             manufacturer = manufacturer,
             brand = brand,
-            model = model,
-            device = device,
-            product = product,
             display = display,
             fingerprint = fingerprint,
             sdkInt = sdkInt
@@ -31,7 +25,7 @@ class BuiltInPresetDetectorTest {
     fun samsungUsesOneUiPreset() {
         assertEquals(
             BuiltInPresets.ID_SAMSUNG_ONE_UI,
-            detect(manufacturer = "samsung", model = "SM-S928B", display = "One UI 7.0")
+            detect(manufacturer = "samsung", display = "One UI 7.0")
         )
     }
 
@@ -39,15 +33,15 @@ class BuiltInPresetDetectorTest {
     fun xiaomiHyperOsAndRedmiUseXiaomiPreset() {
         assertEquals(
             BuiltInPresets.ID_XIAOMI_HYPEROS,
-            detect(manufacturer = "Xiaomi", model = "2312DRA50G", display = "OS2.0 HyperOS")
+            detect(manufacturer = "Xiaomi", display = "OS2.0 HyperOS")
         )
         assertEquals(
             BuiltInPresets.ID_XIAOMI_HYPEROS,
-            detect(brand = "Redmi", model = "Note 13 Pro")
+            detect(brand = "Redmi")
         )
         assertEquals(
             BuiltInPresets.ID_XIAOMI_HYPEROS,
-            detect(brand = "POCO", model = "F6")
+            detect(brand = "POCO")
         )
     }
 
@@ -55,7 +49,7 @@ class BuiltInPresetDetectorTest {
     fun onePlusOxygenOsUsesOnePlusPreset() {
         assertEquals(
             BuiltInPresets.ID_ONEPLUS,
-            detect(manufacturer = "OnePlus", model = "CPH2647", display = "OxygenOS 15")
+            detect(manufacturer = "OnePlus", display = "OxygenOS 15")
         )
     }
 
@@ -71,21 +65,21 @@ class BuiltInPresetDetectorTest {
     fun vivoAndIqooUseOriginOsPreset() {
         assertEquals(
             BuiltInPresets.ID_ORIGINOS,
-            detect(manufacturer = "vivo", model = "V2405", display = "Funtouch OS")
+            detect(manufacturer = "vivo", display = "Funtouch OS")
         )
         assertEquals(
             BuiltInPresets.ID_ORIGINOS,
-            detect(brand = "iQOO", model = "12")
+            detect(brand = "iQOO")
         )
     }
 
     @Test
     fun stockAndroidBrandsUseStockPreset() {
-        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(brand = "Google", model = "Pixel 9"))
-        // Some Pixels expose only a model code, not the word "Pixel", in Build.MODEL.
-        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(manufacturer = "Google", model = "GB7N6"))
-        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(manufacturer = "motorola", model = "edge 50"))
-        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(brand = "Nothing", model = "Phone (2)"))
+        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(brand = "Google"))
+        // The maker alone is enough: Build.MODEL can be just a code such as GB7N6.
+        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(manufacturer = "Google"))
+        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(manufacturer = "motorola"))
+        assertEquals(BuiltInPresets.ID_STOCK_PIXEL, detect(brand = "Nothing"))
     }
 
     @Test
@@ -133,16 +127,12 @@ class BuiltInPresetDetectorTest {
     }
 
     @Test
-    fun androidVersionNameUsesSdkMappingAndReportedFallback() {
-        assertEquals("Android 15", BuiltInPresetDetector.androidVersionName(35))
-        assertEquals("Android 17", BuiltInPresetDetector.androidVersionName(37, " Android 17 "))
-        assertEquals("Unknown", BuiltInPresetDetector.androidVersionName(37))
-    }
-
-    @Test
-    fun unknownAndroidNineToElevenUsesLegacyPreset() {
+    fun androidNineToElevenUsesLegacyPreset() {
         assertEquals(BuiltInPresets.ID_LEGACY, detect(manufacturer = "Acme", sdkInt = 30))
         assertEquals(BuiltInPresets.ID_LEGACY, detect(manufacturer = "Acme", sdkInt = 28))
+        // The other presets need the telephony commands of Android 12, whatever the brand.
+        assertEquals(BuiltInPresets.ID_LEGACY, detect(manufacturer = "samsung", display = "One UI 3.1", sdkInt = 30))
+        assertEquals(BuiltInPresets.ID_LEGACY, detect(brand = "Redmi", sdkInt = 29))
     }
 
     @Test

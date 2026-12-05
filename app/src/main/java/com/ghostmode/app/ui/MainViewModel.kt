@@ -11,7 +11,6 @@ import androidx.lifecycle.viewModelScope
 import com.ghostmode.app.R
 import com.ghostmode.app.appGraph
 import com.ghostmode.app.data.ImsUnbindPolicy
-import com.ghostmode.app.data.BuiltInPresetDetector
 import com.ghostmode.app.data.Preset
 import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.data.ScheduleEntry
@@ -105,12 +104,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val imsUnbindPolicy: StateFlow<ImsUnbindPolicy> = state.imsUnbindPolicy
 
     init {
-        // Automatically choose a built-in preset only for fresh installs. A saved choice is
-        // respected, and detection never changes a preset while Ghost Mode is active.
-        if (!state.isOn.value && !state.hasStoredActivePreset()) {
-            state.setActivePresetId(BuiltInPresetDetector.detectCurrentDevice())
-        }
-
         // The boot receiver may not have run (app force-stopped, or restricted by the vendor).
         controller.checkRebootWhileUnbound()
     }
