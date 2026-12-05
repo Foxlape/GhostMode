@@ -165,6 +165,16 @@ class GhostStateRepository(
         store.edit { putString(KEY_SIM_SLOT_MODE, mode.name) }
     }
 
+    /**
+     * On a fresh install, makes [detect]'s pick the active preset (#29). Anyone updating from an
+     * earlier version keeps the preset they had, even if they never chose one, and a mode that is
+     * on keeps its preset too.
+     */
+    fun selectDetectedPresetOnFreshInstall(isFreshInstall: Boolean, detect: () -> String) {
+        if (!isFreshInstall || isOnFlow.value || store.getString(KEY_ACTIVE_PRESET_ID) != null) return
+        setActivePresetId(detect())
+    }
+
     fun setActivePresetId(presetId: String) {
         activePresetIdFlow.value = presetId
         store.edit { putString(KEY_ACTIVE_PRESET_ID, presetId) }

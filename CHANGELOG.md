@@ -6,6 +6,15 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Added
+
+- **A preset that fits the phone is picked on a fresh install.** On first start Ghost Mode looks at the phone's maker
+  and system name and picks the matching built-in preset: Samsung One UI, Xiaomi / Redmi / POCO, OnePlus, vivo / iQOO,
+  or Stock for Pixel, Motorola and Nothing. Phones on Android 9–11 get the Android 9–11 preset, and a phone it doesn't
+  recognise stays on Universal. Updating from an earlier version keeps the preset you had, and you can still pick
+  another one by hand. Contributed by [maartix1](https://github.com/maartix1) in
+  [#29](https://github.com/Foxlape/GhostMode/pull/29).
+
 ## [0.3.5] — 2026-12-03
 
 ### Changed

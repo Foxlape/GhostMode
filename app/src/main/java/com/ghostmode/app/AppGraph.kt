@@ -1,10 +1,12 @@
 package com.ghostmode.app
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import android.telephony.TelephonyManager
 import android.provider.Settings
 import com.ghostmode.app.data.AppliedSnapshot
+import com.ghostmode.app.data.BuiltInPresetDetector
 import com.ghostmode.app.data.GhostStateRepository
 import com.ghostmode.app.data.PresetRepository
 import com.ghostmode.app.data.SharedPreferencesStore
@@ -31,6 +33,11 @@ class AppGraph(context: Context) {
     val state = GhostStateRepository(
         SharedPreferencesStore(appContext.getSharedPreferences(GhostStateRepository.PREFS_NAME, Context.MODE_PRIVATE))
     )
+
+    init {
+        // Picks the preset that fits this phone on a fresh install (#29).
+        state.selectDetectedPresetOnFreshInstall(isFreshInstall(), BuiltInPresetDetector::detectCurrentDevice)
+    }
 
     val presets = PresetRepository(
         SharedPreferencesStore(appContext.getSharedPreferences(PresetRepository.PREFS_NAME, Context.MODE_PRIVATE))
@@ -68,6 +75,19 @@ class AppGraph(context: Context) {
         } catch (_: RuntimeException) {
             null
         }
+    }
+
+    /** Install and update times are equal until the app is first installed over an older version. */
+    private fun isFreshInstall(): Boolean = try {
+        val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            appContext.packageManager.getPackageInfo(appContext.packageName, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            appContext.packageManager.getPackageInfo(appContext.packageName, 0)
+        }
+        info.firstInstallTime == info.lastUpdateTime
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
     }
 
     private fun readBootCount(): Int =
