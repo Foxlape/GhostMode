@@ -58,6 +58,7 @@ class GhostStateRepository(
     private val timerFireAtFlow = MutableStateFlow(store.getLong(KEY_TIMER_FIRE_AT, NONE))
     private val updateCheckEnabledFlow = MutableStateFlow(store.getBoolean(KEY_UPDATE_CHECK_ENABLED, false))
     private val appliedSnapshotFlow = MutableStateFlow(AppliedSnapshot.fromJson(store.getString(KEY_APPLIED_SNAPSHOT)))
+    private val pendingRestoreCommandsFlow = MutableStateFlow(loadPendingRestoreCommands())
     private val sessionsFlow = MutableStateFlow(loadSessions())
     private val logEntriesFlow = MutableStateFlow<List<CommandLogEntry>>(emptyList())
     private val imsUnbindPolicyFlow = MutableStateFlow(loadImsUnbindPolicy())
@@ -100,6 +101,7 @@ class GhostStateRepository(
     /** What the last turn-on suggested about restarting, and in which boot. */
     val restartAdvice: StateFlow<RestartAdvice> = restartAdviceFlow.asStateFlow()
     val appliedSnapshot: StateFlow<AppliedSnapshot?> = appliedSnapshotFlow.asStateFlow()
+    val pendingRestoreCommands: StateFlow<List<String>> = pendingRestoreCommandsFlow.asStateFlow()
     val sessions: StateFlow<List<GhostSession>> = sessionsFlow.asStateFlow()
     val logEntries: StateFlow<List<CommandLogEntry>> = logEntriesFlow.asStateFlow()
 
@@ -123,10 +125,11 @@ class GhostStateRepository(
         if (!wasOn) openSession(timestampMs)
     }
 
-    fun markOff() {
+    fun markOff(pendingRestoreCommands: List<String> = emptyList()) {
         isOnFlow.value = false
         isOnTimestampFlow.value = NONE
         appliedSnapshotFlow.value = null
+        setPendingRestoreCommands(pendingRestoreCommands)
         timerFireAtFlow.value = NONE
         restartAdviceFlow.value = RestartAdvice.NONE
         workProfileOwnsModeFlow.value = false
@@ -135,11 +138,23 @@ class GhostStateRepository(
             remove(KEY_WORK_PROFILE_OWNS_MODE)
             putLong(KEY_IS_ON_TIMESTAMP, NONE)
             remove(KEY_APPLIED_SNAPSHOT)
+            if (pendingRestoreCommands.isEmpty()) remove(KEY_PENDING_RESTORE_COMMANDS)
+            else putString(KEY_PENDING_RESTORE_COMMANDS, JSONArray(pendingRestoreCommands).toString())
             putLong(KEY_TIMER_FIRE_AT, NONE)
             remove(KEY_RESTART_HINT)
             remove(KEY_RESTART_HINT_BOOT)
         }
         closeOpenSessions()
+    }
+
+    fun setPendingRestoreCommands(commands: List<String>) {
+        pendingRestoreCommandsFlow.value = commands
+        store.edit { if (commands.isEmpty()) remove(KEY_PENDING_RESTORE_COMMANDS) else putString(KEY_PENDING_RESTORE_COMMANDS, JSONArray(commands).toString()) }
+    }
+
+    private fun loadPendingRestoreCommands(): List<String> {
+        val json = store.getString(KEY_PENDING_RESTORE_COMMANDS) ?: return emptyList()
+        return try { val a = JSONArray(json); List(a.length()) { a.getString(it) } } catch (_: JSONException) { emptyList() }
     }
 
     fun getSavedNetworkMask(slot: Int): String? =
@@ -426,6 +441,7 @@ class GhostStateRepository(
         private const val KEY_TIMER_FIRE_AT = "timer_fire_at"
         private const val KEY_UPDATE_CHECK_ENABLED = "update_check_enabled"
         private const val KEY_APPLIED_SNAPSHOT = "applied_snapshot"
+        private const val KEY_PENDING_RESTORE_COMMANDS = "pending_restore_commands"
 
         private const val SESSION_CAPACITY = 500
     }

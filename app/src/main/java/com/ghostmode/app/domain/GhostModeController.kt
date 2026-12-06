@@ -43,7 +43,7 @@ sealed interface TurnOutcome {
     ) : TurnOutcome
 }
 
-enum class FailureReason { BUSY, NOT_READY, NO_PRESET, ALL_COMMANDS_FAILED }
+enum class FailureReason { BUSY, NOT_READY, NO_PRESET, ALL_COMMANDS_FAILED, PENDING_RESTORE }
 
 data class SlotDiagnostics(
     val slot: Int,
@@ -93,6 +93,15 @@ class GhostModeController(
     suspend fun reapply(): TurnOutcome = exclusive { applyOn() }
 
     suspend fun turnOff(): TurnOutcome = exclusive { applyOff() }
+
+    suspend fun retryRestore(): TurnOutcome = exclusive {
+        val pending = state.pendingRestoreCommands.value
+        if (pending.isEmpty()) return@exclusive TurnOutcome.Success(emptyList())
+        val results = pending.map { execute(it) }
+        val failed = pending.zip(results).filterNot { it.second.isSuccess }.map { it.first }
+        state.setPendingRestoreCommands(failed)
+        if (failed.isEmpty()) TurnOutcome.Success(results) else TurnOutcome.Partial(results)
+    }
 
     suspend fun toggle(): TurnOutcome = if (state.isOn.value) turnOff() else turnOn()
 
@@ -221,6 +230,7 @@ class GhostModeController(
     // --- ON ---------------------------------------------------------------------------------
 
     private suspend fun applyOn(): TurnOutcome {
+        if (state.pendingRestoreCommands.value.isNotEmpty()) return TurnOutcome.Failure(FailureReason.PENDING_RESTORE)
         val wasOn = state.isOn.value
         // Legacy state (ON without a snapshot, saved by 0.1.x) is migrated on the first re-apply.
         val previous = state.appliedSnapshot.value ?: if (wasOn) legacySnapshot() else null
@@ -477,19 +487,12 @@ class GhostModeController(
             .filter { pkg -> restoreCommands.none { PM_ENABLE.matchEntire(it)?.groupValues?.get(1) == pkg } }
             .map { pkg -> "pm enable $pkg" }
 
-        val results = (reEnables + restoreCommands).map { command ->
-            execute(resolveRestoreCommand(command, snapshot))
-        }
-        val changed = results.any { it.isSuccess }
-        // Keep the snapshot and ON state until every restore command succeeds. Otherwise a
-        // later retry would lose the original values needed to finish restoring the device.
-        // An empty restore plan is a successful no-op (custom presets may have no OFF commands).
-        val fullyRestored = results.all { it.isSuccess }
-        if (fullyRestored) {
-            state.markOff()
-            state.setImsUnboundAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
-        }
-        return if (results.isEmpty()) TurnOutcome.Success(results) else outcomeOf(results, changed)
+        val resolved = (reEnables + restoreCommands).map { resolveRestoreCommand(it, snapshot) }
+        val results = resolved.map { execute(it) }
+        val failed = resolved.zip(results).filterNot { it.second.isSuccess }.map { it.first }
+        state.markOff(failed)
+        state.setImsUnboundAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
+        return if (failed.isEmpty()) TurnOutcome.Success(results) else TurnOutcome.Partial(results)
     }
 
     /**

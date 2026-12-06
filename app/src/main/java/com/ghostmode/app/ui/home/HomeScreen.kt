@@ -109,6 +109,7 @@ fun HomeScreen(
     val presets by vm.presets.collectAsStateWithLifecycle()
     val activePresetId by vm.activePresetId.collectAsStateWithLifecycle()
     val snapshot by vm.appliedSnapshot.collectAsStateWithLifecycle()
+    val pendingRestoreCommands by vm.pendingRestoreCommands.collectAsStateWithLifecycle()
     val simMode by vm.simSlotMode.collectAsStateWithLifecycle()
     val simCards by vm.simCards.collectAsStateWithLifecycle()
     val timerFireAt by vm.timerFireAtMs.collectAsStateWithLifecycle()
@@ -140,6 +141,12 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Header(backend = backend, shizukuStatus = shizukuStatus)
+
+        if (pendingRestoreCommands.isNotEmpty()) {
+            AlertCard(icon = Icons.Outlined.RestartAlt, title = stringResource(R.string.restore_pending_title), text = stringResource(R.string.restore_pending_text, pendingRestoreCommands.size), container = MaterialTheme.colorScheme.errorContainer, content = MaterialTheme.colorScheme.onErrorContainer) {
+                Button(onClick = vm::retryRestore, enabled = hasBackend && !isBusy) { Text(stringResource(R.string.action_retry_restore)) }
+            }
+        }
 
         if (needsReapply) {
             AlertCard(

@@ -194,6 +194,11 @@
     <string name="notification_restart_text">Sua operadora mantém o VoLTE ligado, então as chamadas podem chegar até o telefone reiniciar.</string>
     <string name="message_ims_still_active">O Ghost Mode está ativo, mas não foi possível desativar o serviço IMS: chamadas por VoLTE / Wi-Fi ainda podem chegar. Confira o registro de comandos ou tente com root.</string>
     <string name="message_partial_off">O Ghost Mode está desativado, mas alguns comandos de restauração falharam.</string>
+    <string name="restore_pending_title">Algumas configurações ainda precisam ser restauradas</string>
+    <string name="restore_pending_text">%1$d comando(s) de restauração falharam. O Ghost Mode está desativado; tente novamente para concluir a restauração.</string>
+    <string name="action_retry_restore">Tentar restaurar novamente</string>
+    <string name="message_restore_retry_failed">Alguns comandos de restauração ainda falharam. Tente novamente na tela inicial.</string>
+    <string name="message_restore_pending">Conclua a restauração pendente antes de ativar o Ghost Mode novamente.</string>
     <string name="message_preset_locked">Desative o Ghost Mode para trocar a predefinição.</string>
     <string name="message_sim_locked">Desative o Ghost Mode para trocar a seleção de SIM.</string>
     <string name="message_export_done">Predefinições personalizadas exportadas.</string>

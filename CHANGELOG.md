@@ -8,9 +8,9 @@ Russian release notes for every version are published on the [Releases](https://
 
 ### Fixed
 
-- If a turn-off restore command fails, Ghost Mode now keeps the mode on and retains the original-state snapshot so a later attempt can retry restoring the original values.
-- Custom presets with no turn-off commands are now treated as a successful no-op; the saved snapshot is cleared.
-- Added controller tests for failed settings-restore retry and empty restore plans.
+- Ghost Mode now turns off even when restore commands fail, while keeping the resolved failed commands in a persistent retry queue.
+- Added a home-screen action to retry only failed restore commands; it disappears when all commands succeed.
+- Added tests for partial restore failures, persistent retry state, and empty restore plans.
 
 
 ### Added

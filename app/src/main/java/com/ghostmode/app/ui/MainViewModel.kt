@@ -77,6 +77,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val presets = graph.presets.presets
     val activePresetId = state.activePresetId
     val appliedSnapshot = state.appliedSnapshot
+    val pendingRestoreCommands = state.pendingRestoreCommands
     val simSlotMode = state.simSlotMode
     val timerFireAtMs = state.timerFireAtMs
     val sessions = state.sessions
@@ -188,6 +189,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun turnOff() = launchAction { actions.turnOff() }
 
+    fun retryRestore() {
+        val result = graph.scope.async { actions.retryRestore() }
+        viewModelScope.launch {
+            when (val outcome = result.await()) {
+                is TurnOutcome.Success -> Unit
+                is TurnOutcome.Partial -> messageChannel.send(UiMessage(R.string.message_restore_retry_failed, showLogAction = true))
+                is TurnOutcome.Failure -> messageChannel.send(UiMessage(when (outcome.reason) {
+                    FailureReason.BUSY -> R.string.message_busy
+                    FailureReason.NOT_READY -> R.string.message_not_ready
+                    FailureReason.NO_PRESET -> R.string.message_no_preset
+                    FailureReason.ALL_COMMANDS_FAILED -> R.string.message_restore_retry_failed
+                    FailureReason.PENDING_RESTORE -> R.string.message_restore_pending
+                }, showLogAction = true))
+            }
+        }
+    }
+
     fun reapply() = launchAction { actions.reapply() }
 
     /**
@@ -218,6 +236,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             FailureReason.NOT_READY -> UiMessage(R.string.message_not_ready)
             FailureReason.NO_PRESET -> UiMessage(R.string.message_no_preset)
             FailureReason.ALL_COMMANDS_FAILED -> UiMessage(R.string.message_all_failed, showLogAction = true)
+            FailureReason.PENDING_RESTORE -> UiMessage(R.string.message_restore_pending, showLogAction = true)
         }
     }
 

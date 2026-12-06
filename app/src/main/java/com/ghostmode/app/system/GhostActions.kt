@@ -62,6 +62,8 @@ class GhostActions(
 
     suspend fun toggle(): TurnOutcome = if (state.isOn.value) turnOff() else turnOn()
 
+    suspend fun retryRestore(): TurnOutcome { val outcome = controller.retryRestore(); refreshSurfaces(); return outcome }
+
     suspend fun reapply(): TurnOutcome {
         val outcome = controller.reapply()
         refreshSurfaces()
