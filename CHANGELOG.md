@@ -6,6 +6,13 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Fixed
+
+- If a turn-off restore command fails, Ghost Mode now keeps the mode on and retains the original-state snapshot so a later attempt can retry restoring the original values.
+- Custom presets with no turn-off commands are now treated as a successful no-op; the saved snapshot is cleared.
+- Added controller tests for failed settings-restore retry and empty restore plans.
+
+
 ### Added
 
 - **A preset that fits the phone is picked on a fresh install.** On first start Ghost Mode looks at the phone's maker

@@ -481,11 +481,15 @@ class GhostModeController(
             execute(resolveRestoreCommand(command, snapshot))
         }
         val changed = results.any { it.isSuccess }
-        if (changed) {
+        // Keep the snapshot and ON state until every restore command succeeds. Otherwise a
+        // later retry would lose the original values needed to finish restoring the device.
+        // An empty restore plan is a successful no-op (custom presets may have no OFF commands).
+        val fullyRestored = results.all { it.isSuccess }
+        if (fullyRestored) {
             state.markOff()
             state.setImsUnboundAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
         }
-        return outcomeOf(results, changed)
+        return if (results.isEmpty()) TurnOutcome.Success(results) else outcomeOf(results, changed)
     }
 
     /**
