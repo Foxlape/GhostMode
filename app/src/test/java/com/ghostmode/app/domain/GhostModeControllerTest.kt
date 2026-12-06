@@ -174,18 +174,22 @@ class GhostModeControllerTest {
         val outcome = controller.turnOff()
 
         assertTrue(outcome is TurnOutcome.Partial)
-        assertTrue(state.isOn.value)
-        assertEquals(snapshot, state.appliedSnapshot.value)
+        assertFalse(state.isOn.value)
+        assertNull(state.appliedSnapshot.value)
+        assertEquals(1, state.pendingRestoreCommands.value.size)
+        assertTrue(state.pendingRestoreCommands.value.single().contains("set-allowed-network-types-for-users -s 1"))
         assertTrue(shell.executed.any { it.contains("set-allowed-network-types-for-users -s 0") })
         assertTrue(shell.executed.any { it.contains("set-allowed-network-types-for-users -s 1") })
 
-        // The failed restore is retried; once all commands succeed, the snapshot is cleared.
+        // Only the failed, already-resolved command is retried.
         shell.executed.clear()
-        val retry = controller.turnOff()
+        val retry = controller.retryRestore()
 
         assertTrue(retry is TurnOutcome.Success)
         assertFalse(state.isOn.value)
         assertNull(state.appliedSnapshot.value)
+        assertTrue(state.pendingRestoreCommands.value.isEmpty())
+        assertEquals(1, shell.executed.size)
     }
 
     @Test
@@ -201,15 +205,38 @@ class GhostModeControllerTest {
         val firstAttempt = controller.turnOff()
 
         assertTrue(firstAttempt is TurnOutcome.Partial)
-        assertTrue(state.isOn.value)
-        assertEquals(snapshot, state.appliedSnapshot.value)
+        assertFalse(state.isOn.value)
+        assertNull(state.appliedSnapshot.value)
+        assertEquals(listOf("settings put system voicecall_type 0"), state.pendingRestoreCommands.value)
         assertTrue(shell.executed.any { it == "settings put system voicecall_type 0" })
 
-        val retry = controller.turnOff()
+        val retry = controller.retryRestore()
 
         assertTrue(retry is TurnOutcome.Success)
         assertFalse(state.isOn.value)
         assertNull(state.appliedSnapshot.value)
+        assertTrue(state.pendingRestoreCommands.value.isEmpty())
+    }
+
+
+    @Test
+    fun turnOff_permanentRestoreFailure_doesNotKeepModeOn_andCanBeRetriedLater() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_STOCK_PIXEL)
+        controller.turnOn()
+        shell.executed.clear()
+        shell.on("set-allowed-network-types-for-users -s 1", exitCode = 255)
+
+        val outcome = controller.turnOff()
+
+        assertTrue(outcome is TurnOutcome.Partial)
+        assertFalse(state.isOn.value)
+        assertNull(state.appliedSnapshot.value)
+        assertEquals(1, state.pendingRestoreCommands.value.size)
+
+        val retry = controller.retryRestore()
+        assertTrue(retry is TurnOutcome.Partial)
+        assertFalse(state.isOn.value)
+        assertEquals(1, state.pendingRestoreCommands.value.size)
     }
 
     @Test
