@@ -39,8 +39,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
@@ -131,9 +135,13 @@ private fun LogEntry(entry: CommandLogEntry) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(statusColor))
                 Spacer(Modifier.width(10.dp))
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                 Text(
                     entry.command,
-                    style = MonoStyle,
+                    style = MonoStyle.copy(
+                        textDirection = TextDirection.Ltr,
+                        textAlign = if (isRtl) TextAlign.Right else TextAlign.Start
+                    ),
                     maxLines = if (expanded) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)

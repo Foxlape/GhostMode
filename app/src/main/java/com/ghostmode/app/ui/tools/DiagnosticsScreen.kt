@@ -42,7 +42,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
@@ -250,7 +254,13 @@ private fun DiagRow(label: String, value: String, good: Boolean?, detail: String
                 }
             )
             if (detail != null) {
-                Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
+                    textAlign = if (isRtl) TextAlign.Left else TextAlign.Unspecified,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
