@@ -10,7 +10,7 @@ Russian release notes for every version are published on the [Releases](https://
 
 - Ghost Mode now turns off even when restore commands fail, while keeping the resolved failed commands in a persistent retry queue.
 - Added a home-screen action to retry only failed restore commands; it disappears when all commands succeed.
-- Added tests for partial restore failures, persistent retry state, and empty restore plans.
+- Added regression coverage for partial restore failures and retries.
 
 
 ### Added
