@@ -163,7 +163,7 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun turnOff_partialRestore_keepsSnapshotAndOnStateForRetry() = runTest {
+    fun turnOff_partialRestore_turnsOffAndQueuesFailedCommand() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_STOCK_PIXEL)
         controller.turnOn()
         val snapshot = state.appliedSnapshot.value
@@ -193,7 +193,7 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun turnOff_settingsRestoreFailure_keepsSnapshotAndRetriesOriginalValue() = runTest {
+    fun turnOff_settingsRestoreFailure_turnsOffAndRetriesOriginalValue() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
         shell.on("settings get system voicecall_type", stdout = "0")
         controller.turnOn()
