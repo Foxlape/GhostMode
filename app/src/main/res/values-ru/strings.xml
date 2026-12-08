@@ -195,6 +195,12 @@
     <string name="notification_restart_text">Оператор не даёт выключить VoLTE, поэтому до перезагрузки звонки могут проходить.</string>
     <string name="message_ims_still_active">Ghost Mode включён, но службу IMS отключить не удалось: звонки по VoLTE / Wi-Fi Calling могут доходить. Загляните в журнал команд или попробуйте root.</string>
     <string name="message_partial_off">Ghost Mode выключен, но часть команд восстановления завершилась с ошибкой.</string>
+    <string name="restore_pending_title">Часть настроек не восстановлена</string>
+    <string name="restore_pending_text">Ghost Mode выключен, но часть команд, которые возвращают настройки, не выполнилась. Повторите их или скройте, чтобы оставить настройки как есть.</string>
+    <string name="action_retry_restore">Повторить</string>
+    <string name="action_dismiss_restore">Скрыть</string>
+    <string name="message_restore_retry_failed">Часть настроек снова не удалось вернуть. Какие именно, видно в журнале команд.</string>
+    <string name="message_restore_pending">Сначала повторите или скройте невосстановленные настройки на главном экране.</string>
     <string name="message_preset_locked">Выключите Ghost Mode, чтобы сменить пресет.</string>
     <string name="message_sim_locked">Выключите Ghost Mode, чтобы изменить выбор SIM.</string>
     <string name="message_export_done">Свои пресеты экспортированы.</string>

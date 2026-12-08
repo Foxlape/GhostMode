@@ -228,4 +228,14 @@ class GhostStateRepositoryTest {
         running.selectDetectedPresetOnFreshInstall(isFreshInstall = true) { BuiltInPresets.ID_SAMSUNG_ONE_UI }
         assertEquals(BuiltInPresets.DEFAULT_ID, running.activePresetId.value)
     }
+
+    @Test
+    fun pendingRestoreCommands_surviveARestartUntilCleared() {
+        repository.markOn(snapshot())
+        repository.markOff(listOf("pm enable com.example.ims"))
+        assertEquals(listOf("pm enable com.example.ims"), GhostStateRepository(store) { now }.pendingRestoreCommands.value)
+
+        repository.setPendingRestoreCommands(emptyList())
+        assertTrue(GhostStateRepository(store) { now }.pendingRestoreCommands.value.isEmpty())
+    }
 }

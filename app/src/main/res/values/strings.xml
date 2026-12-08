@@ -196,6 +196,12 @@
     <string name="notification_restart_text">Your carrier keeps VoLTE on, so calls may come through until the phone restarts.</string>
     <string name="message_ims_still_active">Ghost Mode is on, but the IMS service could not be disabled: calls over VoLTE / Wi-Fi Calling may still come through. Check the command log or try root.</string>
     <string name="message_partial_off">Ghost Mode is off, but some restore commands failed.</string>
+    <string name="restore_pending_title">Some settings weren\'t restored</string>
+    <string name="restore_pending_text">Ghost Mode is off, but some of the commands that put your settings back failed. Retry them, or dismiss them to keep the settings as they are now.</string>
+    <string name="action_retry_restore">Retry</string>
+    <string name="action_dismiss_restore">Dismiss</string>
+    <string name="message_restore_retry_failed">Some settings still couldn\'t be restored. The command log shows which.</string>
+    <string name="message_restore_pending">First retry or dismiss the settings that weren\'t restored, on the home screen.</string>
     <string name="message_preset_locked">Turn Ghost Mode off to change the preset.</string>
     <string name="message_sim_locked">Turn Ghost Mode off to change the SIM selection.</string>
     <string name="message_export_done">Custom presets exported.</string>

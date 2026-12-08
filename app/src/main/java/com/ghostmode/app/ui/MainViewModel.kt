@@ -77,6 +77,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val presets = graph.presets.presets
     val activePresetId = state.activePresetId
     val appliedSnapshot = state.appliedSnapshot
+    val pendingRestoreCommands = state.pendingRestoreCommands
     val simSlotMode = state.simSlotMode
     val timerFireAtMs = state.timerFireAtMs
     val sessions = state.sessions
@@ -188,6 +189,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun turnOff() = launchAction { actions.turnOff() }
 
+    fun retryRestore() {
+        val result = graph.scope.async { actions.retryRestore() }
+        viewModelScope.launch {
+            val outcome = result.await()
+            val message = if (outcome is TurnOutcome.Partial) {
+                UiMessage(R.string.message_restore_retry_failed, showLogAction = true)
+            } else {
+                messageFor(outcome, wasOn = false)
+            }
+            message?.let { messageChannel.send(it) }
+        }
+    }
+
+    fun dismissPendingRestore() = actions.dismissPendingRestore()
+
     fun reapply() = launchAction { actions.reapply() }
 
     /**
@@ -218,6 +234,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             FailureReason.NOT_READY -> UiMessage(R.string.message_not_ready)
             FailureReason.NO_PRESET -> UiMessage(R.string.message_no_preset)
             FailureReason.ALL_COMMANDS_FAILED -> UiMessage(R.string.message_all_failed, showLogAction = true)
+            FailureReason.PENDING_RESTORE -> UiMessage(R.string.message_restore_pending, showLogAction = true)
         }
     }
 
