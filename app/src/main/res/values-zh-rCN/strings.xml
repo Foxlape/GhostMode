@@ -192,11 +192,12 @@
     <string name="notification_restart_text">运营商强制开启 VoLTE，重启前来电可能仍会接通。</string>
     <string name="message_ims_still_active">Ghost Mode 已开启，但无法停用 IMS 服务：通过 VoLTE / WLAN 通话的来电仍可能接通。请查看命令日志或尝试使用 root。</string>
     <string name="message_partial_off">Ghost Mode 已关闭，但部分恢复命令执行失败。</string>
-    <string name="restore_pending_title">仍有部分设置尚未恢复</string>
-    <string name="restore_pending_text">有 %1$d 条恢复命令执行失败。Ghost Mode 已关闭；请重试以完成恢复。</string>
-    <string name="action_retry_restore">重试恢复</string>
-    <string name="message_restore_retry_failed">仍有部分恢复命令执行失败。你可以在主屏幕再次重试。</string>
-    <string name="message_restore_pending">请先重试待完成的恢复操作，然后再开启 Ghost Mode。</string>
+    <string name="restore_pending_title">部分设置未能恢复</string>
+    <string name="restore_pending_text">Ghost Mode 已关闭，但部分用于恢复设置的命令执行失败。你可以重试，或忽略它们以保留当前设置。</string>
+    <string name="action_retry_restore">重试</string>
+    <string name="action_dismiss_restore">忽略</string>
+    <string name="message_restore_retry_failed">仍有部分设置无法恢复，具体请查看命令日志。</string>
+    <string name="message_restore_pending">请先在主屏幕重试或忽略未恢复的设置。</string>
     <string name="message_preset_locked">请先关闭 Ghost Mode 再更改预设。</string>
     <string name="message_sim_locked">请先关闭 Ghost Mode 再更改 SIM 卡选择。</string>
     <string name="message_export_done">已导出自定义预设。</string>

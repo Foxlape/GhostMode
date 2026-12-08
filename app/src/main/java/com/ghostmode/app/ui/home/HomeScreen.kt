@@ -142,9 +142,21 @@ fun HomeScreen(
     ) {
         Header(backend = backend, shizukuStatus = shizukuStatus)
 
+        // Restore commands that failed at the last turn-off (#32).
         if (pendingRestoreCommands.isNotEmpty()) {
-            AlertCard(icon = Icons.Outlined.RestartAlt, title = stringResource(R.string.restore_pending_title), text = stringResource(R.string.restore_pending_text, pendingRestoreCommands.size), container = MaterialTheme.colorScheme.errorContainer, content = MaterialTheme.colorScheme.onErrorContainer) {
-                Button(onClick = vm::retryRestore, enabled = hasBackend && !isBusy) { Text(stringResource(R.string.action_retry_restore)) }
+            AlertCard(
+                icon = Icons.Outlined.RestartAlt,
+                title = stringResource(R.string.restore_pending_title),
+                text = stringResource(R.string.restore_pending_text),
+                container = MaterialTheme.colorScheme.errorContainer,
+                content = MaterialTheme.colorScheme.onErrorContainer
+            ) {
+                TextButton(onClick = vm::dismissPendingRestore, enabled = !isBusy) {
+                    Text(stringResource(R.string.action_dismiss_restore))
+                }
+                Button(onClick = vm::retryRestore, enabled = hasBackend && !isBusy) {
+                    Text(stringResource(R.string.action_retry_restore))
+                }
             }
         }
 

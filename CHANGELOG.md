@@ -6,22 +6,27 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
-### Fixed
-
-- Ghost Mode now turns off even when restore commands fail, while keeping the resolved failed commands in a persistent retry queue.
-- Added a home-screen action to retry only failed restore commands; it disappears when all commands succeed.
-- Added regression coverage for partial restore failures and retries.
-
-
 ### Added
 
-- **Arabic (`ar`) localization and RTL support.** Added `values-ar` strings, Settings language selection, and RTL fixes across UI screens, charts, code blocks, command inputs, day pickers, and the widget.
+- **Arabic, with a right-to-left layout.** Ghost Mode can now be switched to Arabic in Settings → Language. Screens,
+  the week chart, the day picker and the widget follow the right-to-left direction, while commands, the log and the
+  preset editor stay left to right so they read correctly. Contributed by
+  [GaintCatPerson](https://github.com/GaintCatPerson) in [#33](https://github.com/Foxlape/GhostMode/pull/33).
 - **A preset that fits the phone is picked on a fresh install.** On first start Ghost Mode looks at the phone's maker
   and system name and picks the matching built-in preset: Samsung One UI, Xiaomi / Redmi / POCO, OnePlus, vivo / iQOO,
   or Stock for Pixel, Motorola and Nothing. Phones on Android 9–11 get the Android 9–11 preset, and a phone it doesn't
   recognise stays on Universal. Updating from an earlier version keeps the preset you had, and you can still pick
   another one by hand. Contributed by [maartix1](https://github.com/maartix1) in
   [#29](https://github.com/Foxlape/GhostMode/pull/29).
+
+### Fixed
+
+- **A restore command that fails is no longer forgotten.** When a command that puts a setting back failed at turn-off,
+  Ghost Mode forgot what it still had to restore, and if every command failed the mode stayed on. Now it always turns
+  off, remembers the commands that failed and offers on the home screen to retry them, or to dismiss them and keep the
+  settings as they are. Until then it doesn't turn on again, so the settings it saves aren't mixed up with
+  half-restored ones. Contributed by [maartix1](https://github.com/maartix1) in
+  [#32](https://github.com/Foxlape/GhostMode/pull/32).
 
 ## [0.3.5] — 2026-12-03
 

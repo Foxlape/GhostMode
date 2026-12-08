@@ -129,7 +129,7 @@ class GhostStateRepository(
         isOnFlow.value = false
         isOnTimestampFlow.value = NONE
         appliedSnapshotFlow.value = null
-        setPendingRestoreCommands(pendingRestoreCommands)
+        pendingRestoreCommandsFlow.value = pendingRestoreCommands
         timerFireAtFlow.value = NONE
         restartAdviceFlow.value = RestartAdvice.NONE
         workProfileOwnsModeFlow.value = false
@@ -138,8 +138,7 @@ class GhostStateRepository(
             remove(KEY_WORK_PROFILE_OWNS_MODE)
             putLong(KEY_IS_ON_TIMESTAMP, NONE)
             remove(KEY_APPLIED_SNAPSHOT)
-            if (pendingRestoreCommands.isEmpty()) remove(KEY_PENDING_RESTORE_COMMANDS)
-            else putString(KEY_PENDING_RESTORE_COMMANDS, JSONArray(pendingRestoreCommands).toString())
+            putPendingRestoreCommands(pendingRestoreCommands)
             putLong(KEY_TIMER_FIRE_AT, NONE)
             remove(KEY_RESTART_HINT)
             remove(KEY_RESTART_HINT_BOOT)
@@ -147,14 +146,28 @@ class GhostStateRepository(
         closeOpenSessions()
     }
 
+    /** Restore commands that failed when Ghost Mode was last turned off (#32), already resolved. */
     fun setPendingRestoreCommands(commands: List<String>) {
         pendingRestoreCommandsFlow.value = commands
-        store.edit { if (commands.isEmpty()) remove(KEY_PENDING_RESTORE_COMMANDS) else putString(KEY_PENDING_RESTORE_COMMANDS, JSONArray(commands).toString()) }
+        store.edit { putPendingRestoreCommands(commands) }
+    }
+
+    private fun KeyValueStore.Editor.putPendingRestoreCommands(commands: List<String>) {
+        if (commands.isEmpty()) {
+            remove(KEY_PENDING_RESTORE_COMMANDS)
+        } else {
+            putString(KEY_PENDING_RESTORE_COMMANDS, JSONArray(commands).toString())
+        }
     }
 
     private fun loadPendingRestoreCommands(): List<String> {
         val json = store.getString(KEY_PENDING_RESTORE_COMMANDS) ?: return emptyList()
-        return try { val a = JSONArray(json); List(a.length()) { a.getString(it) } } catch (_: JSONException) { emptyList() }
+        return try {
+            val array = JSONArray(json)
+            List(array.length()) { array.getString(it) }
+        } catch (_: JSONException) {
+            emptyList()
+        }
     }
 
     fun getSavedNetworkMask(slot: Int): String? =

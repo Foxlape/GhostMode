@@ -240,6 +240,28 @@ class GhostModeControllerTest {
     }
 
     @Test
+    fun pendingRestore_blocksTurningOnUntilDismissed() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_STOCK_PIXEL)
+        controller.turnOn()
+        shell.on("set-allowed-network-types-for-users -s 1", exitCode = 255)
+        controller.turnOff()
+        assertEquals(1, state.pendingRestoreCommands.value.size)
+
+        val blocked = controller.turnOn()
+
+        assertEquals(FailureReason.PENDING_RESTORE, (blocked as TurnOutcome.Failure).reason)
+        assertFalse(state.isOn.value)
+        assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_RESTORE_PENDING })
+
+        controller.dismissPendingRestore()
+
+        assertTrue(state.pendingRestoreCommands.value.isEmpty())
+        assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_RESTORE_DISMISSED })
+        assertFalse(controller.turnOn() is TurnOutcome.Failure)
+        assertTrue(state.isOn.value)
+    }
+
+    @Test
     fun turnOff_emptyRestorePlan_isSuccessfulNoOp() = runTest {
         val preset = presets.saveCustomPreset(
             com.ghostmode.app.data.Preset(

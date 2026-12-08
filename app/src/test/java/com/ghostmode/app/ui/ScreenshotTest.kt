@@ -99,6 +99,9 @@ class ScreenshotTest {
     @Test fun homeSamsungBlocked_dark_pt() = shot("home_samsung_blocked_dark", "pt-rBR", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED)
     @Test fun homeSamsungBlockedForGood_dark_en() = shot("home_samsung_blocked_for_good_dark", "en", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED_FOR_GOOD)
     @Test fun homeSamsungBlockedForGood_dark_ru() = shot("home_samsung_blocked_for_good_dark", "ru", dark = true, on = true, samsung = true, samsungPolicy = ImsUnbindPolicy.BLOCKED_FOR_GOOD)
+    @Test fun homeRestorePending_dark_en() = shot("home_restore_pending_dark", "en", dark = true, on = false, pendingRestore = true)
+    @Test fun homeRestorePending_dark_ru() = shot("home_restore_pending_dark", "ru", dark = true, on = false, pendingRestore = true)
+    @Test fun homeRestorePending_dark_ar() = shot("home_restore_pending_dark", "ar-ldrtl", dark = true, on = false, pendingRestore = true)
     @Test fun homeOff_dark_pt() = shot("home_off_dark", "pt-rBR", dark = true, on = false)
     @Test fun settings_dark_pt() = shot("settings_dark", "pt-rBR", dark = true, on = false, tab = Tab.SETTINGS)
 
@@ -127,10 +130,11 @@ class ScreenshotTest {
         schedules: List<ScheduleEntry>? = null,
         samsung: Boolean = false,
         samsungHint: RestartHint = RestartHint.NEEDED,
-        samsungPolicy: ImsUnbindPolicy = ImsUnbindPolicy.ASK
+        samsungPolicy: ImsUnbindPolicy = ImsUnbindPolicy.ASK,
+        pendingRestore: Boolean = false
     ) {
         RuntimeEnvironment.setQualifiers("+$lang-${if (dark) "night" else "notnight"}")
-        seedPreferences(on, schedules, samsung, samsungHint, samsungPolicy)
+        seedPreferences(on, schedules, samsung, samsungHint, samsungPolicy, pendingRestore)
         val graph = AppGraph(app)
         graph.root.pinAvailabilityForTest(root)
         if (on) seedLog(graph)
@@ -159,7 +163,8 @@ class ScreenshotTest {
         schedules: List<ScheduleEntry>?,
         samsung: Boolean = false,
         samsungHint: RestartHint = RestartHint.NEEDED,
-        samsungPolicy: ImsUnbindPolicy = ImsUnbindPolicy.ASK
+        samsungPolicy: ImsUnbindPolicy = ImsUnbindPolicy.ASK,
+        pendingRestore: Boolean = false
     ) {
         val state = app.getSharedPreferences(GhostStateRepository.PREFS_NAME, Context.MODE_PRIVATE)
         val sessions = JSONArray()
@@ -197,6 +202,10 @@ class ScreenshotTest {
             editor.putString("restart_hint", samsungHint.name)
                 .putInt("restart_hint_boot", AppliedSnapshot.BOOT_COUNT_UNKNOWN)
                 .putString("ims_unbind_policy", samsungPolicy.name)
+        }
+        if (pendingRestore) {
+            val pending = listOf("pm enable com.sec.imsservice", "settings put global volte_vt_enabled 1")
+            editor.putString("pending_restore_commands", JSONArray(pending).toString())
         }
         editor.commit()
 

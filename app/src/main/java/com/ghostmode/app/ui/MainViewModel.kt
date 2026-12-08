@@ -192,19 +192,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun retryRestore() {
         val result = graph.scope.async { actions.retryRestore() }
         viewModelScope.launch {
-            when (val outcome = result.await()) {
-                is TurnOutcome.Success -> Unit
-                is TurnOutcome.Partial -> messageChannel.send(UiMessage(R.string.message_restore_retry_failed, showLogAction = true))
-                is TurnOutcome.Failure -> messageChannel.send(UiMessage(when (outcome.reason) {
-                    FailureReason.BUSY -> R.string.message_busy
-                    FailureReason.NOT_READY -> R.string.message_not_ready
-                    FailureReason.NO_PRESET -> R.string.message_no_preset
-                    FailureReason.ALL_COMMANDS_FAILED -> R.string.message_restore_retry_failed
-                    FailureReason.PENDING_RESTORE -> R.string.message_restore_pending
-                }, showLogAction = true))
+            val outcome = result.await()
+            val message = if (outcome is TurnOutcome.Partial) {
+                UiMessage(R.string.message_restore_retry_failed, showLogAction = true)
+            } else {
+                messageFor(outcome, wasOn = false)
             }
+            message?.let { messageChannel.send(it) }
         }
     }
+
+    fun dismissPendingRestore() = actions.dismissPendingRestore()
 
     fun reapply() = launchAction { actions.reapply() }
 

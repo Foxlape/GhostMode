@@ -94,6 +94,7 @@ class GhostModeController(
 
     suspend fun turnOff(): TurnOutcome = exclusive { applyOff() }
 
+    /** Runs the restore commands that failed at the last turn-off again and keeps the ones that still fail (#32). */
     suspend fun retryRestore(): TurnOutcome = exclusive {
         val pending = state.pendingRestoreCommands.value
         if (pending.isEmpty()) return@exclusive TurnOutcome.Success(emptyList())
@@ -101,6 +102,17 @@ class GhostModeController(
         val failed = pending.zip(results).filterNot { it.second.isSuccess }.map { it.first }
         state.setPendingRestoreCommands(failed)
         if (failed.isEmpty()) TurnOutcome.Success(results) else TurnOutcome.Partial(results)
+    }
+
+    /**
+     * Forgets the restore commands that keep failing, so they can't block turning on for good (#32).
+     * The settings they were meant to put back stay as they are now.
+     */
+    fun dismissPendingRestore() {
+        val pending = state.pendingRestoreCommands.value
+        if (pending.isEmpty()) return
+        state.setPendingRestoreCommands(emptyList())
+        logNote(pending.joinToString("\n"), NOTE_RESTORE_DISMISSED)
     }
 
     suspend fun toggle(): TurnOutcome = if (state.isOn.value) turnOff() else turnOn()
@@ -230,7 +242,12 @@ class GhostModeController(
     // --- ON ---------------------------------------------------------------------------------
 
     private suspend fun applyOn(): TurnOutcome {
-        if (state.pendingRestoreCommands.value.isNotEmpty()) return TurnOutcome.Failure(FailureReason.PENDING_RESTORE)
+        // A snapshot taken now would record half-restored settings as the originals (#32).
+        val pendingRestore = state.pendingRestoreCommands.value
+        if (pendingRestore.isNotEmpty()) {
+            logNote(pendingRestore.joinToString("\n"), NOTE_RESTORE_PENDING)
+            return TurnOutcome.Failure(FailureReason.PENDING_RESTORE)
+        }
         val wasOn = state.isOn.value
         // Legacy state (ON without a snapshot, saved by 0.1.x) is migrated on the first re-apply.
         val previous = state.appliedSnapshot.value ?: if (wasOn) legacySnapshot() else null
@@ -490,6 +507,8 @@ class GhostModeController(
         val resolved = (reEnables + restoreCommands).map { resolveRestoreCommand(it, snapshot) }
         val results = resolved.map { execute(it) }
         val failed = resolved.zip(results).filterNot { it.second.isSuccess }.map { it.first }
+        // Turns off even if some fail: one command that always fails must not keep the mode on for good (#32).
+        // The failed ones are kept, already resolved against the snapshot, so they can be retried later.
         state.markOff(failed)
         state.setImsUnboundAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
         return if (failed.isEmpty()) TurnOutcome.Success(results) else TurnOutcome.Partial(results)
@@ -620,6 +639,10 @@ class GhostModeController(
             "The phone restarted while the IMS service was unbound. Ghost Mode won't unbind it again until you answer on the home screen whether you restarted the phone yourself."
         const val NOTE_IMS_UNBIND_ASK =
             "Waiting for your answer on the home screen about the last restart, so the IMS service stays bound. A restart is needed instead."
+        const val NOTE_RESTORE_PENDING =
+            "Not turned on: some settings from the last turn-off still need restoring. Retry or dismiss them on the home screen."
+        const val NOTE_RESTORE_DISMISSED =
+            "Dismissed the restore commands that failed. The settings they were meant to put back stay as they are."
         const val NOTE_IMS_UNBIND_BLOCKED =
             "You said the phone restarted by itself while the IMS service was unbound, so Ghost Mode no longer unbinds it on this phone. A restart is needed instead."
         const val NOTE_IMS_UNBIND_BLOCKED_FOR_GOOD =

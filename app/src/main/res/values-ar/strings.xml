@@ -197,6 +197,12 @@
     <string name="notification_restart_text">تُبقي شركة الاتصالات VoLTE قيد التشغيل، لذا قد تصلك المكالمات حتى يُعاد تشغيل الهاتف.</string>
     <string name="message_ims_still_active">Ghost Mode مفعّل، لكن تعذّر تعطيل خدمة IMS: قد تصلك المكالمات عبر VoLTE / مكالمات Wi-Fi. راجع سجلّ الأوامر أو جرّب root.</string>
     <string name="message_partial_off">Ghost Mode متوقّف، لكنّ بعض أوامر الاستعادة فشلت.</string>
+    <string name="restore_pending_title">لم تتم استعادة بعض الإعدادات</string>
+    <string name="restore_pending_text">تم إيقاف Ghost Mode، لكن فشلت بعض الأوامر التي تعيد إعداداتك. أعد المحاولة، أو تجاهلها لإبقاء الإعدادات كما هي الآن.</string>
+    <string name="action_retry_restore">إعادة المحاولة</string>
+    <string name="action_dismiss_restore">تجاهل</string>
+    <string name="message_restore_retry_failed">تعذّرت استعادة بعض الإعدادات مرة أخرى. يوضّح سجل الأوامر أيّها.</string>
+    <string name="message_restore_pending">أعد المحاولة أو تجاهل الإعدادات غير المستعادة في الشاشة الرئيسية أولاً.</string>
     <string name="message_preset_locked">أوقِف Ghost Mode لتغيير الإعداد المسبق.</string>
     <string name="message_sim_locked">أوقِف Ghost Mode لتغيير اختيار SIM.</string>
     <string name="message_export_done">تمّ تصدير الإعدادات المسبقة المخصّصة.</string>
