@@ -223,7 +223,8 @@ fun ScheduleSheet(
 @Composable
 private fun DayPicker(days: Int, enabled: Boolean, onChange: (Int) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    val symbols = remember(locale) { DateFormatSymbols.getInstance(locale) }
+    val fullShort = remember(locale) { DateFormatSymbols.getInstance(locale).shortWeekdays }
+    val compact = remember(locale) { Format.compactWeekdays(locale) }
     val week = remember(locale) { ScheduleWindow.week(Format.firstDayOfWeek(locale)) }
     Row(
         Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.4f),
@@ -242,7 +243,13 @@ private fun DayPicker(days: Int, enabled: Boolean, onChange: (Int) -> Unit) {
                     .toggleable(value = selected, enabled = enabled, role = Role.Checkbox) { onChange(days xor bit) }
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(symbols.shortWeekdays[day], style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                    val label = compact[day]
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        modifier = Modifier.spokenAs(fullShort[day].takeIf { it != label })
+                    )
                 }
             }
         }

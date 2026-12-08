@@ -126,7 +126,8 @@ fun SettingsScreen(
             SettingsRow(
                 icon = Icons.Outlined.Schedule,
                 title = stringResource(R.string.schedule_title),
-                summary = Format.scheduleSummary(context, schedules, separator = ", ") ?: stringResource(R.string.value_off),
+                summary = Format.scheduleSummary(context, schedules, separator = Format.listSeparator(context))
+                    ?: stringResource(R.string.value_off),
                 onClick = onEditSchedule
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -388,7 +389,7 @@ private fun themeLabel(mode: ThemeMode): Int = when (mode) {
     ThemeMode.LIGHT -> R.string.theme_light
 }
 
-private val LANGUAGES = listOf("", "en", "ru", "zh-CN", "pt-BR")
+private val LANGUAGES = listOf("", "en", "ru", "zh-CN", "pt-BR", "ar")
 
 /** Maps the app locale back to an entry of [LANGUAGES]; `zh-CN` is stored as `zh-Hans-CN` on some versions. */
 private fun currentLanguageTag(): String {
@@ -401,6 +402,7 @@ private fun languageLabel(tag: String): Int = when (tag) {
     "ru" -> R.string.language_russian
     "zh-CN" -> R.string.language_chinese_simplified
     "pt-BR" -> R.string.language_portuguese_brazil
+    "ar" -> R.string.language_arabic
     else -> R.string.language_system
 }
 

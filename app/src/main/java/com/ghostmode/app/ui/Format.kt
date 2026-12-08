@@ -12,6 +12,7 @@ import java.text.DateFormatSymbols
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import android.icu.text.DateFormatSymbols as IcuDateFormatSymbols
 import android.icu.util.Calendar as IcuCalendar
 
 object Format {
@@ -64,6 +65,9 @@ object Format {
         }
     }
 
+    fun listSeparator(context: Context): String =
+        if (context.resources.configuration.locales[0].language == "ar") "، " else ", "
+
     fun scheduleDays(context: Context, days: Int): String = when (days and ScheduleWindow.ALL_DAYS) {
         ScheduleWindow.ALL_DAYS -> context.getString(R.string.schedule_every_day)
         ScheduleWindow.WEEKDAYS -> context.getString(R.string.schedule_weekdays)
@@ -73,7 +77,7 @@ object Format {
             val names = DateFormatSymbols.getInstance(locale).shortWeekdays
             ScheduleWindow.week(firstDayOfWeek(locale))
                 .filter { days and ScheduleWindow.dayBit(it) != 0 }
-                .joinToString(", ") { names[it] }
+                .joinToString(listSeparator(context)) { names[it] }
         }
     }
 
@@ -85,9 +89,29 @@ object Format {
     fun firstDayOfWeek(locale: Locale): Int =
         IcuCalendar.getInstance(ULocale.addLikelySubtags(ULocale.forLocale(locale))).firstDayOfWeek
 
-    /** Uses the app locale (which may differ from the system one) for day names. */
-    fun weekdayShort(context: Context, timeMs: Long): String =
-        java.text.SimpleDateFormat("EE", context.resources.configuration.locales[0]).format(Date(timeMs))
+    /** Uses the app locale (which may differ from the system one) for compact day names. */
+    fun weekdayShort(context: Context, timeMs: Long): String {
+        val locale = context.resources.configuration.locales[0]
+        val calendar = Calendar.getInstance().apply { timeInMillis = timeMs }
+        return compactWeekdays(locale)[calendar.get(Calendar.DAY_OF_WEEK)]
+    }
+
+    /**
+     * Weekday labels compact enough for ~40dp columns (`DayPicker` circles and `WeekChart`).
+     * Falls back to ICU standalone narrow symbols when `shortWeekdays` do not abbreviate
+     * (e.g. Arabic `الأحد`–`السبت`), keeping `Sun`–`Sat` / `dom.`–`sáb.` unchanged.
+     */
+    fun compactWeekdays(locale: Locale): Array<String> {
+        val short = DateFormatSymbols.getInstance(locale).shortWeekdays
+        return if (locale.language == "ar" || short.any { it.length > COMPACT_WEEKDAY_MAX_CHARS }) {
+            IcuDateFormatSymbols.getInstance(locale)
+                .getWeekdays(IcuDateFormatSymbols.STANDALONE, IcuDateFormatSymbols.NARROW)
+        } else {
+            short
+        }
+    }
+
+    private const val COMPACT_WEEKDAY_MAX_CHARS = 4
 }
 
 @Composable

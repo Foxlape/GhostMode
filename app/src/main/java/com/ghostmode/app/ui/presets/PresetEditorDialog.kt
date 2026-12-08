@@ -32,7 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -137,12 +138,13 @@ fun PresetEditorDialog(initial: Preset, onSave: (Preset) -> Unit, onDismiss: () 
                     label = { Text(stringResource(R.string.editor_field_description)) },
                     modifier = Modifier.fillMaxWidth()
                 )
+                val commandStyle = MonoStyle.copy(textDirection = TextDirection.Ltr, textAlign = TextAlign.Left)
                 OutlinedTextField(
                     value = onText,
                     onValueChange = { onText = it },
                     label = { Text(stringResource(R.string.editor_field_on)) },
                     supportingText = { Text(stringResource(R.string.editor_one_per_line)) },
-                    textStyle = MonoStyle,
+                    textStyle = commandStyle,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp)
                 )
                 OutlinedTextField(
@@ -150,7 +152,7 @@ fun PresetEditorDialog(initial: Preset, onSave: (Preset) -> Unit, onDismiss: () 
                     onValueChange = { offText = it },
                     label = { Text(stringResource(R.string.editor_field_off)) },
                     supportingText = { Text(stringResource(R.string.editor_one_per_line)) },
-                    textStyle = MonoStyle,
+                    textStyle = commandStyle,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp)
                 )
                 OutlinedTextField(
@@ -159,7 +161,7 @@ fun PresetEditorDialog(initial: Preset, onSave: (Preset) -> Unit, onDismiss: () 
                     label = { Text(stringResource(R.string.editor_field_capture)) },
                     supportingText = { Text(stringResource(R.string.editor_capture_hint)) },
                     singleLine = true,
-                    textStyle = MonoStyle.copy(fontFamily = FontFamily.Monospace),
+                    textStyle = commandStyle,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(stringResource(R.string.editor_placeholders_title), style = MaterialTheme.typography.titleSmall)
