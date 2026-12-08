@@ -26,9 +26,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
@@ -78,7 +80,12 @@ fun StatsScreen(vm: MainViewModel, onBack: () -> Unit) {
                     Format.duration(context, SessionStats.durationInWindow(sessions, 0L, now)),
                     Modifier.weight(1f)
                 )
-                StatTile(stringResource(R.string.stats_sessions), sessions.size.toString(), Modifier.weight(1f))
+                val locale = LocalConfiguration.current.locales[0]
+                StatTile(
+                    stringResource(R.string.stats_sessions),
+                    String.format(locale, "%d", sessions.size),
+                    Modifier.weight(1f)
+                )
             }
 
             SectionHeader(stringResource(R.string.stats_last_7_days))
@@ -117,7 +124,8 @@ private fun WeekChart(daily: List<Long>, now: Long) {
         val gap = 12.dp.toPx()
         val barWidth = (size.width - gap * (count - 1)) / count
         daily.forEachIndexed { index, value ->
-            val x = index * (barWidth + gap)
+            val slot = if (layoutDirection == LayoutDirection.Rtl) count - 1 - index else index
+            val x = slot * (barWidth + gap)
             drawRoundRect(trackColor, Offset(x, 0f), Size(barWidth, size.height), CornerRadius(10.dp.toPx()))
             val barHeight = size.height * (value.toFloat() / max)
             if (barHeight > 0f) {
@@ -138,6 +146,7 @@ private fun WeekChart(daily: List<Long>, now: Long) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
         }

@@ -41,7 +41,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ghostmode.app.R
@@ -104,15 +106,16 @@ fun GhostApp(vm: MainViewModel, host: AppHost, initialTab: Tab = Tab.HOME, initi
         if (pages.isNotEmpty()) pop() else tab = Tab.HOME
     }
 
+    val slideDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
     Box(Modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = pages.lastOrNull(),
             transitionSpec = {
                 val forward = (targetState?.ordinal ?: -1) >= (initialState?.ordinal ?: -1) && targetState != null
                 if (forward) {
-                    (slideInHorizontally { it / 4 } + fadeIn()) togetherWith fadeOut()
+                    (slideInHorizontally { slideDirection * it / 4 } + fadeIn()) togetherWith fadeOut()
                 } else {
-                    fadeIn() togetherWith (slideOutHorizontally { it / 4 } + fadeOut())
+                    fadeIn() togetherWith (slideOutHorizontally { slideDirection * it / 4 } + fadeOut())
                 }
             },
             label = "pages"
