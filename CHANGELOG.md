@@ -6,6 +6,11 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Added
+
+- **Turkish.** Ghost Mode can now be switched to Turkish in Settings → Language
+  ([#42](https://github.com/Foxlape/GhostMode/issues/42)).
+
 ### Fixed
 
 - **Works with OmniShizuku.** The OmniShizuku fork refused the name Ghost Mode gives its helper service, so every
