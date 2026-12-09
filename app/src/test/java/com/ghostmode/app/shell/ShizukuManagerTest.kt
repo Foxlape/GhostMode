@@ -18,7 +18,7 @@ class ShizukuManagerTest {
         override fun asBinder(): IBinder = throw UnsupportedOperationException()
     }
 
-    private class TestShizuku(private val helperStarts: Boolean) :
+    private class TestShizuku(private val helperStarts: Boolean, private val bindRefused: Boolean = false) :
         ShizukuManager(null as Context?, bindTimeoutMs = TEST_BIND_TIMEOUT_MS) {
         var bindCalls = 0
 
@@ -34,6 +34,7 @@ class ShizukuManagerTest {
 
         override fun bindUserService() {
             bindCalls++
+            if (bindRefused) throw IllegalArgumentException("Illegal characters in tag: test")
             if (helperStarts) onUserServiceConnected(HelperService)
         }
 
@@ -60,6 +61,28 @@ class ShizukuManagerTest {
         assertTrue(shizuku.runsCommandsDirectly)
         assertEquals(1, shizuku.bindCalls)
         assertTrue("second command waited $secondCallMs ms", secondCallMs < TEST_BIND_TIMEOUT_MS / 2)
+    }
+
+    @Test
+    fun commandsRunDirectlyRightAwayWhenShizukuRefusesTheHelper() = runTest {
+        val shizuku = TestShizuku(helperStarts = false, bindRefused = true)
+
+        val startedAt = System.nanoTime()
+        assertEquals("direct", shizuku.execute("id").stdout)
+        assertEquals("direct", shizuku.execute("id").stdout)
+        val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+
+        assertTrue(shizuku.runsCommandsDirectly)
+        assertEquals(1, shizuku.bindCalls)
+        assertTrue("commands waited $elapsedMs ms", elapsedMs < TEST_BIND_TIMEOUT_MS / 2)
+    }
+
+    @Test
+    fun helperNamesPassTheStrictestForkCheck() {
+        // OmniShizuku accepts only these characters in the tag and the process name suffix.
+        val allowed = Regex("^[a-zA-Z0-9_.]+$")
+        assertTrue(ShizukuManager.USER_SERVICE_TAG.matches(allowed))
+        assertTrue(ShizukuManager.PROCESS_NAME_SUFFIX.matches(allowed))
     }
 
     @Test
