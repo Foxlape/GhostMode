@@ -1,0 +1,6 @@
+Android 17, Arabic and fixes.
+• Android 17: when Shizuku can't start Ghost Mode's helper, commands run straight through Shizuku
+• Arabic with a right-to-left layout (by GaintCatPerson)
+• A fresh install picks the preset that fits the phone (by maartix1)
+• Restore commands that fail are kept and can be retried (by maartix1)
+• The tile follows the mode again, and Diagnostics no longer says mobile data is off on Wi-Fi
