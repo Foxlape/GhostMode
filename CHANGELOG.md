@@ -27,7 +27,6 @@ Russian release notes for every version are published on the [Releases](https://
   settings as they are. Until then it doesn't turn on again, so the settings it saves aren't mixed up with
   half-restored ones. Contributed by [maartix1](https://github.com/maartix1) in
   [#32](https://github.com/Foxlape/GhostMode/pull/32).
-
 - **Shizuku on Android 17.** Shizuku can't start the small helper Ghost Mode runs its commands in on Android 17
   ([Shizuku#2800](https://github.com/RikkaApps/Shizuku/issues/2800)), so turning the mode on kept loading and every
   command failed with "binding timed out". Now, when the helper doesn't come up within 3 seconds, Ghost Mode asks
