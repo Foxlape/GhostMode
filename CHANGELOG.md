@@ -6,6 +6,13 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Fixed
+
+- **Works with OmniShizuku.** The OmniShizuku fork refused the name Ghost Mode gives its helper service, so every
+  command failed with "Illegal characters in tag". The name now uses only the characters it accepts, and if a Shizuku
+  fork still refuses the helper, commands run through Shizuku directly
+  ([#41](https://github.com/Foxlape/GhostMode/issues/41)).
+
 ## [0.3.6] — 2026-12-09
 
 ### Added
