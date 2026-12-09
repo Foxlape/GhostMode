@@ -3,6 +3,7 @@ package com.ghostmode.app.ui
 import android.app.Application
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.telephony.TelephonyManager
 import android.net.Uri
 import android.os.PowerManager
 import androidx.annotation.StringRes
@@ -44,7 +45,23 @@ data class UiMessage(
     val long: Boolean = showLogAction
 )
 
-enum class MobileDataStatus { ACTIVE, STANDBY_WIFI, UNAVAILABLE }
+enum class MobileDataStatus { ACTIVE, STANDBY_WIFI, SWITCHED_ON_WIFI, UNAVAILABLE }
+
+/**
+ * Most phones drop the mobile connection while on Wi-Fi, so then it can't be checked; whether mobile
+ * data is switched on is all that can be said (#21).
+ */
+internal fun mobileDataStatus(
+    cellularActive: Boolean,
+    cellularStandby: Boolean,
+    onWifi: Boolean,
+    dataSwitchedOn: Boolean
+): MobileDataStatus = when {
+    cellularActive -> MobileDataStatus.ACTIVE
+    cellularStandby -> MobileDataStatus.STANDBY_WIFI
+    onWifi && dataSwitchedOn -> MobileDataStatus.SWITCHED_ON_WIFI
+    else -> MobileDataStatus.UNAVAILABLE
+}
 
 data class DiagnosticsUiState(
     val isRunning: Boolean = false,
@@ -410,18 +427,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java)
             ?: return MobileDataStatus.UNAVAILABLE
         val active = connectivity.activeNetwork?.let(connectivity::getNetworkCapabilities)
-        if (active?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true &&
+        val cellularActive = active?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true &&
             active.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-        ) {
-            return MobileDataStatus.ACTIVE
-        }
         @Suppress("DEPRECATION")
-        val cellularAvailable = connectivity.allNetworks.any { network ->
+        val cellularStandby = !cellularActive && connectivity.allNetworks.any { network ->
             connectivity.getNetworkCapabilities(network)?.let {
                 it.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) &&
                     it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             } == true
         }
-        return if (cellularAvailable) MobileDataStatus.STANDBY_WIFI else MobileDataStatus.UNAVAILABLE
+        return mobileDataStatus(
+            cellularActive = cellularActive,
+            cellularStandby = cellularStandby,
+            onWifi = active?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true,
+            dataSwitchedOn = isMobileDataSwitchedOn()
+        )
+    }
+
+    private fun isMobileDataSwitchedOn(): Boolean = try {
+        getApplication<Application>().getSystemService(TelephonyManager::class.java)?.isDataEnabled == true
+    } catch (_: SecurityException) {
+        false
     }
 }

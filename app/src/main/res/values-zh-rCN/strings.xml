@@ -275,6 +275,7 @@
     <string name="diag_mobile_data">移动数据</string>
     <string name="diag_mobile_data_active">正常工作</string>
     <string name="diag_mobile_data_wifi">可用（正在使用 WLAN）</string>
+    <string name="diag_mobile_data_switched_on">已开启（正在使用 WLAN）</string>
     <string name="diag_mobile_data_none">未连接</string>
     <string name="diag_disabled_packages">已停用的 IMS 软件包</string>
     <string name="diag_disabled_packages_text">这些 IMS 软件包已被停用。如果在 Ghost Mode 关闭时 VoLTE 无法使用（例如使用过旧版本应用之后），请重新启用它们。</string>

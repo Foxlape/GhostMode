@@ -280,6 +280,7 @@
     <string name="diag_mobile_data">بيانات الجوّال</string>
     <string name="diag_mobile_data_active">تعمل</string>
     <string name="diag_mobile_data_wifi">متوفّرة (Wi-Fi قيد الاستخدام)</string>
+    <string name="diag_mobile_data_switched_on">مفعّلة (Wi-Fi قيد الاستخدام)</string>
     <string name="diag_mobile_data_none">غير متّصلة</string>
     <string name="diag_disabled_packages">حزم IMS المعطّلة</string>
     <string name="diag_disabled_packages_text">حزم IMS هذه معطّلة. إذا لم تعمل خدمة VoLTE عندما يكون Ghost Mode متوقّفاً (مثلاً بعد استخدام إصدار أقدم من التطبيق)، فأعِد تفعيلها.</string>

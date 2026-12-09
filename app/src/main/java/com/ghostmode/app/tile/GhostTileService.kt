@@ -59,6 +59,7 @@ class GhostTileService : TileService() {
         if (tapPending.value || graph.controller.isBusy.value) return
         // Shows "busy" right away: waiting for the shell can take a moment after a cold start.
         tapPending.value = true
+        val appContext = applicationContext
         // Everything runs in the app scope, which outlives this service. Closing the shade can
         // destroy the service while the shell is still starting, and that used to drop the tap (#21).
         graph.actions.launch {
@@ -70,6 +71,8 @@ class GhostTileService : TileService() {
                 }
             } finally {
                 tapPending.value = false
+                // An active tile only listens briefly, so push the end of "busy" even if the mode didn't change.
+                requestTileUpdate(appContext)
             }
         }
     }
@@ -120,6 +123,7 @@ class GhostTileService : TileService() {
         /** A tap is waiting for the shell; process-wide, as the service may be recreated meanwhile. */
         private val tapPending = MutableStateFlow(false)
 
+        /** Asks Android to bind the tile and redraw it; works because the tile is declared ACTIVE_TILE. */
         fun requestTileUpdate(context: Context) {
             try {
                 requestListeningState(context, ComponentName(context, GhostTileService::class.java))
