@@ -12,7 +12,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 class StringsLocalizationTest {
 
     private val en = File("src/main/res/values/strings.xml")
-    private val translations = listOf("values-ru", "values-zh-rCN", "values-ar").map { File("src/main/res/$it/strings.xml") }
+    private val translations = listOf("values-ru", "values-zh-rCN", "values-ar", "values-tr").map { File("src/main/res/$it/strings.xml") }
 
     @Test
     fun translationsHaveTheSameKeys() {
@@ -111,7 +111,8 @@ class StringsLocalizationTest {
         val EXPECTED_PLURAL_QUANTITIES = mapOf(
             "values-ru" to setOf("one", "few", "many", "other"),
             "values-zh-rCN" to setOf("other"),
-            "values-ar" to setOf("zero", "one", "two", "few", "many", "other")
+            "values-ar" to setOf("zero", "one", "two", "few", "many", "other"),
+            "values-tr" to setOf("one", "other")
         )
         val ARABIC_OPTIONAL_ARG_QUANTITIES = setOf("zero", "one", "two")
     }

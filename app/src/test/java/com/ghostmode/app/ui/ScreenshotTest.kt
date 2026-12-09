@@ -104,6 +104,14 @@ class ScreenshotTest {
     @Test fun homeRestorePending_dark_ar() = shot("home_restore_pending_dark", "ar-ldrtl", dark = true, on = false, pendingRestore = true)
     @Test fun homeOff_dark_pt() = shot("home_off_dark", "pt-rBR", dark = true, on = false)
     @Test fun settings_dark_pt() = shot("settings_dark", "pt-rBR", dark = true, on = false, tab = Tab.SETTINGS)
+    @Test fun homeOn_dark_tr() = shot("home_on_dark", "tr", dark = true, on = true)
+    @Test fun homeOff_dark_tr() = shot("home_off_dark", "tr", dark = true, on = false)
+    @Test fun presets_dark_tr() = shot("presets_dark", "tr", dark = true, on = false, tab = Tab.PRESETS)
+    @Test fun settings_dark_tr() = shot("settings_dark", "tr", dark = true, on = false, tab = Tab.SETTINGS)
+    @Test fun schedule_dark_tr() = shot("schedule_dark", "tr", dark = true, on = false, pages = listOf(Page.SCHEDULE), schedules = DEMO_WINDOWS)
+    @Test fun stats_dark_tr() = shot("stats_dark", "tr", dark = true, on = true, pages = listOf(Page.STATS))
+    @Test fun homeSamsungRestart_dark_tr() = shot("home_samsung_restart_dark", "tr", dark = true, on = true, samsung = true)
+    @Test fun homeRestorePending_dark_tr() = shot("home_restore_pending_dark", "tr", dark = true, on = false, pendingRestore = true)
 
     /** 512×512 launcher icon for store listings (fastlane `images/icon.png`). */
     @Test
