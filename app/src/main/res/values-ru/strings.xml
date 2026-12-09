@@ -278,6 +278,7 @@
     <string name="diag_mobile_data">Мобильный интернет</string>
     <string name="diag_mobile_data_active">Работает</string>
     <string name="diag_mobile_data_wifi">Доступен (сейчас Wi-Fi)</string>
+    <string name="diag_mobile_data_switched_on">Включён (сейчас Wi-Fi)</string>
     <string name="diag_mobile_data_none">Не подключён</string>
     <string name="diag_disabled_packages">Отключённые IMS-пакеты</string>
     <string name="diag_disabled_packages_text">Эти IMS-пакеты отключены. Если VoLTE не работает при выключенном Ghost Mode (например, после старых версий приложения), включите их обратно.</string>

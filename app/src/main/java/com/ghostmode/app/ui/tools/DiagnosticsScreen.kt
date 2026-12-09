@@ -115,10 +115,16 @@ fun DiagnosticsScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Un
                                 when (state.mobileData) {
                                     MobileDataStatus.ACTIVE -> R.string.diag_mobile_data_active
                                     MobileDataStatus.STANDBY_WIFI -> R.string.diag_mobile_data_wifi
+                                    MobileDataStatus.SWITCHED_ON_WIFI -> R.string.diag_mobile_data_switched_on
                                     else -> R.string.diag_mobile_data_none
                                 }
                             ),
-                            good = state.mobileData != MobileDataStatus.UNAVAILABLE
+                            good = when (state.mobileData) {
+                                MobileDataStatus.UNAVAILABLE -> false
+                                // Switched on, but not checked: neither a pass nor a problem.
+                                MobileDataStatus.SWITCHED_ON_WIFI -> null
+                                else -> true
+                            }
                         )
                     }
                     if (report.disabledImsPackages.isNotEmpty()) {

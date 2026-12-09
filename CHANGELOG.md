@@ -34,6 +34,14 @@ Russian release notes for every version are published on the [Releases](https://
   work with the regular Shizuku on Android 17. Ghost Mode also recognises
   [Nightzuku](https://github.com/kerneldroid/Nightzuku), a Shizuku fork for Android 17
   ([#37](https://github.com/Foxlape/GhostMode/issues/37), [#7](https://github.com/Foxlape/GhostMode/issues/7)).
+- **The Quick Settings tile follows the mode again.** When the widget, a schedule or an automation turned Ghost Mode
+  on, the tile kept showing it off, and tapping it then turned the mode off. Android ignored the app's requests to
+  redraw the tile because it wasn't declared as a tile that updates itself; now it is
+  ([#21](https://github.com/Foxlape/GhostMode/issues/21)).
+- **Diagnostics no longer says mobile data isn't connected while you're on Wi-Fi.** Most phones drop the mobile
+  connection on Wi-Fi, so the row said "Not connected" even though mobile data worked. When mobile data is switched on
+  but can't be checked, it now says "Switched on (Wi-Fi in use)" in grey
+  ([#21](https://github.com/Foxlape/GhostMode/issues/21)).
 
 ## [0.3.5] — 2026-12-03
 

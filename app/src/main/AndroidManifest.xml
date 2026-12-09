@@ -65,6 +65,11 @@
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
+            <!-- Without this Android ignores requestListeningState(), so the tile kept a stale state
+                 after the widget, a schedule or an automation changed the mode (#21). -->
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
         </service>
 
         <!-- Persists the in-app language choice on Android 12 and older. -->

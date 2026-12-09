@@ -277,6 +277,7 @@
     <string name="diag_mobile_data">Dados móveis</string>
     <string name="diag_mobile_data_active">Funcionando</string>
     <string name="diag_mobile_data_wifi">Disponíveis (usando Wi-Fi)</string>
+    <string name="diag_mobile_data_switched_on">Ativados (usando Wi-Fi)</string>
     <string name="diag_mobile_data_none">Sem conexão</string>
     <string name="diag_disabled_packages">Pacotes IMS desativados</string>
     <string name="diag_disabled_packages_text">Estes pacotes IMS estão desativados. Se o VoLTE não funcionar com o Ghost Mode desativado (por exemplo, depois de usar uma versão antiga do app), ative-os de novo.</string>

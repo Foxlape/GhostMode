@@ -284,6 +284,7 @@
     <string name="diag_mobile_data">Mobile data</string>
     <string name="diag_mobile_data_active">Working</string>
     <string name="diag_mobile_data_wifi">Available (Wi-Fi in use)</string>
+    <string name="diag_mobile_data_switched_on">Switched on (Wi-Fi in use)</string>
     <string name="diag_mobile_data_none">Not connected</string>
     <string name="diag_disabled_packages">Disabled IMS packages</string>
     <string name="diag_disabled_packages_text">These IMS packages are disabled. If VoLTE does not work while Ghost Mode is off (for example after using an older version of the app), enable them again.</string>
