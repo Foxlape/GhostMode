@@ -26,8 +26,15 @@ enum class ShizukuStatus { NOT_INSTALLED, NOT_RUNNING, NO_PERMISSION, READY }
 /**
  * Owns the connection to Shizuku (or Sui / compatible forks) and a single bound user service.
  * One instance lives for the whole process — see [com.ghostmode.app.AppGraph].
+ *
+ * Commands normally run in the user service. When it doesn't come up within [bindTimeoutMs]
+ * (Shizuku can't start it on Android 17), they run through [ShizukuDirectProcess] instead, and later
+ * commands go there straight away until Shizuku restarts or the user service connects after all.
  */
-open class ShizukuManager(private val context: Context? = null) {
+open class ShizukuManager(
+    private val context: Context? = null,
+    private val bindTimeoutMs: Long = BIND_TIMEOUT_MS
+) {
 
     protected val statusFlow = MutableStateFlow(ShizukuStatus.NOT_INSTALLED)
     val status: StateFlow<ShizukuStatus> = statusFlow.asStateFlow()
@@ -41,7 +48,11 @@ open class ShizukuManager(private val context: Context? = null) {
             .version(BuildConfig.VERSION_CODE)
     }
 
-    private val binderReceivedListener = Shizuku.OnBinderReceivedListener { refresh() }
+    private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
+        // A new Shizuku server (or another fork) may start the user service fine.
+        userServiceUnavailable = false
+        refresh()
+    }
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         // The user service dies together with the Shizuku server and onServiceDisconnected is
         // not guaranteed to be delivered, so forget the connection explicitly.
@@ -53,12 +64,7 @@ open class ShizukuManager(private val context: Context? = null) {
     private val userServiceConnection = object : ServiceConnection {
         override fun onServiceConnected(componentName: ComponentName, binder: IBinder) {
             if (!binder.pingBinder()) return
-            val service = IUserService.Stub.asInterface(binder)
-            synchronized(connectionLock) {
-                connectedService = service
-                connectionAwaiter?.complete(service)
-                connectionAwaiter = null
-            }
+            onUserServiceConnected(IUserService.Stub.asInterface(binder))
         }
 
         override fun onServiceDisconnected(componentName: ComponentName) {
@@ -73,6 +79,10 @@ open class ShizukuManager(private val context: Context? = null) {
     @Volatile private var connectedService: IUserService? = null
     @Volatile private var connectionAwaiter: CompletableDeferred<IUserService>? = null
     @Volatile private var isUserServiceBound = false
+    @Volatile private var userServiceUnavailable = false
+
+    /** True while commands bypass the user service because it didn't start; shown in Diagnostics. */
+    val runsCommandsDirectly: Boolean get() = userServiceUnavailable
 
     fun start() {
         if (started) return
@@ -127,7 +137,12 @@ open class ShizukuManager(private val context: Context? = null) {
         return executionMutex.withLock {
             withContext(Dispatchers.IO) {
                 try {
-                    CommandResult.fromJson(command, obtainService().runCommand(command))
+                    val service = obtainServiceOrNull()
+                    if (service != null) {
+                        CommandResult.fromJson(command, service.runCommand(command))
+                    } else {
+                        runDirectly(command)
+                    }
                 } catch (error: RemoteException) {
                     remoteFailure(command, error)
                 } catch (error: SecurityException) {
@@ -139,47 +154,68 @@ open class ShizukuManager(private val context: Context? = null) {
         }
     }
 
-    private suspend fun obtainService(): IUserService {
+    /** The connected user service, or null when it didn't start in time and commands should run directly. */
+    private suspend fun obtainServiceOrNull(): IUserService? {
         val awaiter: CompletableDeferred<IUserService>
         synchronized(connectionLock) {
             connectedService?.let { service ->
-                if (service.asBinder().pingBinder()) return service
+                if (isServiceAlive(service)) return service
                 connectedService = null
                 isUserServiceBound = false
             }
+            if (userServiceUnavailable) return null
             // The awaiter must exist before binding: the connection callback may arrive at any time.
             awaiter = connectionAwaiter ?: CompletableDeferred<IUserService>().also { connectionAwaiter = it }
         }
-        if (Shizuku.getVersion() < MIN_SHIZUKU_VERSION) throw IllegalStateException(ERROR_UNSUPPORTED_VERSION)
+        if (shizukuVersion() < MIN_SHIZUKU_VERSION) throw IllegalStateException(ERROR_UNSUPPORTED_VERSION)
         bindUserServiceIfNeeded()
-        return withTimeoutOrNull(BIND_TIMEOUT_MS) { awaiter.await() }
-            ?: run {
-                synchronized(connectionLock) {
-                    if (connectionAwaiter === awaiter) connectionAwaiter = null
-                    isUserServiceBound = false
-                }
-                throw IllegalStateException(ERROR_BIND_TIMEOUT)
+        return withTimeoutOrNull(bindTimeoutMs) { awaiter.await() }
+            ?: synchronized(connectionLock) {
+                if (connectionAwaiter === awaiter) connectionAwaiter = null
+                // The binding stays requested: if the user service shows up late, it is used from then on.
+                userServiceUnavailable = connectedService == null
+                connectedService
             }
     }
 
     private fun bindUserServiceIfNeeded() {
-        val args = userServiceArgs ?: throw IllegalStateException(ERROR_NOT_READY)
         synchronized(connectionLock) {
             if (isUserServiceBound) return
             isUserServiceBound = true
         }
         try {
-            Shizuku.bindUserService(args, userServiceConnection)
+            bindUserService()
         } catch (error: RuntimeException) {
             synchronized(connectionLock) { isUserServiceBound = false }
             throw IllegalStateException(error.message ?: ERROR_NOT_READY, error)
         }
     }
 
+    protected fun onUserServiceConnected(service: IUserService) {
+        synchronized(connectionLock) {
+            connectedService = service
+            userServiceUnavailable = false
+            connectionAwaiter?.complete(service)
+            connectionAwaiter = null
+        }
+    }
+
+    protected open fun bindUserService() {
+        val args = userServiceArgs ?: throw IllegalStateException(ERROR_NOT_READY)
+        Shizuku.bindUserService(args, userServiceConnection)
+    }
+
+    protected open fun shizukuVersion(): Int = Shizuku.getVersion()
+
+    protected open fun isServiceAlive(service: IUserService): Boolean = service.asBinder().pingBinder()
+
+    protected open fun runDirectly(command: String): CommandResult = ShizukuDirectProcess.run(command)
+
     private fun resetConnection() {
         synchronized(connectionLock) {
             connectedService = null
             isUserServiceBound = false
+            userServiceUnavailable = false
             connectionAwaiter?.completeExceptionally(IllegalStateException(ERROR_SERVICE_DISCONNECTED))
             connectionAwaiter = null
         }
@@ -231,14 +267,16 @@ open class ShizukuManager(private val context: Context? = null) {
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
         const val SHIZUKU_RELEASES_URL = "https://github.com/RikkaApps/Shizuku/releases/latest"
         const val SHIZUKU_SITE_URL = "https://shizuku.rikka.app/download/"
-        val SHIZUKU_PACKAGES = listOf(SHIZUKU_PACKAGE, "rikka.sui")
+        const val NIGHTZUKU_PACKAGE = "kerneldroid.nightzuku"
+        val SHIZUKU_PACKAGES = listOf(SHIZUKU_PACKAGE, "rikka.sui", NIGHTZUKU_PACKAGE)
         const val MIN_SHIZUKU_VERSION = 11
-        const val BIND_TIMEOUT_MS = 10_000L
+
+        /** A working user service connects in a second or two; past this, commands run directly. */
+        const val BIND_TIMEOUT_MS = 3_000L
 
         private const val EXIT_REMOTE_FAILURE = -1
         private const val ERROR_NOT_READY = "Shizuku is not ready"
         private const val ERROR_UNSUPPORTED_VERSION = "Installed Shizuku version is not supported"
         private const val ERROR_SERVICE_DISCONNECTED = "Shizuku user service connection was lost"
-        private const val ERROR_BIND_TIMEOUT = "Shizuku user service binding timed out"
     }
 }

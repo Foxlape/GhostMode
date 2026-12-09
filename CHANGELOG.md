@@ -28,6 +28,14 @@ Russian release notes for every version are published on the [Releases](https://
   half-restored ones. Contributed by [maartix1](https://github.com/maartix1) in
   [#32](https://github.com/Foxlape/GhostMode/pull/32).
 
+- **Shizuku on Android 17.** Shizuku can't start the small helper Ghost Mode runs its commands in on Android 17
+  ([Shizuku#2800](https://github.com/RikkaApps/Shizuku/issues/2800)), so turning the mode on kept loading and every
+  command failed with "binding timed out". Now, when the helper doesn't come up within 3 seconds, Ghost Mode asks
+  Shizuku to run the commands itself, and the commands after that don't wait for the helper again. This should let it
+  work with the regular Shizuku on Android 17. Ghost Mode also recognises
+  [Nightzuku](https://github.com/kerneldroid/Nightzuku), a Shizuku fork for Android 17
+  ([#37](https://github.com/Foxlape/GhostMode/issues/37), [#7](https://github.com/Foxlape/GhostMode/issues/7)).
+
 ## [0.3.5] — 2026-12-03
 
 ### Changed

@@ -20,6 +20,7 @@
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
         <package android:name="rikka.sui" />
+        <package android:name="kerneldroid.nightzuku" />
     </queries>
 
     <application

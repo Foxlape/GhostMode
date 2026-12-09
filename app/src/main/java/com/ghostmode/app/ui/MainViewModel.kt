@@ -401,7 +401,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         "# ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, " +
             "Android ${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})",
         "# Preset ${activePresetId.value}, SIM mode ${simSlotMode.value}, " +
-            "mode ${if (isOn.value) "on" else "off"}, Shizuku ${shizukuStatus.value}",
+            "mode ${if (isOn.value) "on" else "off"}, Shizuku ${shizukuStatus.value}" +
+            (if (graph.shizuku.runsCommandsDirectly) " (direct)" else ""),
         "# Phone numbers, IMEI, IMSI, ICCID, IP and MAC addresses and emails are removed automatically."
     ).joinToString("\n")
 
