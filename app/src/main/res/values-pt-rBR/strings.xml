@@ -216,6 +216,12 @@
     <!-- Settings -->
     <string name="settings_title">Configurações</string>
     <string name="settings_section_mode">Modo</string>
+    <string name="settings_shizuku_auto_start">Inicialização automática do Shizuku</string>
+    <string name="settings_shizuku_auto_start_summary">Salve o valor de autorização do Shizuku. O Ghost Mode enviará a transmissão START quando o Shizuku estiver instalado, mas não estiver em execução. O valor é criptografado com o Android Keystore.</string>
+    <string name="settings_shizuku_auth_label">Valor de autorização do Shizuku</string>
+    <string name="settings_shizuku_auth_saved">Valor de autorização salvo com segurança.</string>
+    <string name="settings_shizuku_auth_missing">Nenhum valor de autorização salvo.</string>
+    <string name="settings_shizuku_auth_save_failed">Não foi possível salvar o valor de autorização. Verifique a segurança do dispositivo e tente novamente.</string>
     <string name="settings_section_quick">Acesso rápido</string>
     <string name="settings_section_appearance">Aparência</string>
     <string name="settings_section_updates">Atualizações</string>

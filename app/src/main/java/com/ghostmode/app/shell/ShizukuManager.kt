@@ -23,6 +23,8 @@ import rikka.shizuku.Shizuku
 
 enum class ShizukuStatus { NOT_INSTALLED, NOT_RUNNING, NO_PERMISSION, READY }
 
+enum class ShizukuAutoStartRequest { UNSUPPORTED, MISSING_AUTH, BROADCAST_SENT, BROADCAST_FAILED }
+
 /**
  * Owns the connection to Shizuku (or Sui / compatible forks) and a single bound user service.
  * One instance lives for the whole process — see [com.ghostmode.app.AppGraph].
@@ -38,6 +40,8 @@ open class ShizukuManager(
 
     protected val statusFlow = MutableStateFlow(ShizukuStatus.NOT_INSTALLED)
     val status: StateFlow<ShizukuStatus> = statusFlow.asStateFlow()
+
+    private val autoStartStore = context?.let(::ShizukuAutoStartStore)
 
     private val userServiceArgs: Shizuku.UserServiceArgs? = context?.let {
         Shizuku.UserServiceArgs(ComponentName(it.packageName, UserService::class.java.name))
@@ -95,6 +99,55 @@ open class ShizukuManager(
 
     open fun refresh() {
         statusFlow.value = computeStatus()
+    }
+
+    /** True only for Shizuku builds that include the optional auto-start receiver. */
+    fun supportsAutoStart(): Boolean {
+        val ctx = context ?: return false
+        return try {
+            ctx.packageManager.getReceiverInfo(
+                ComponentName(SHIZUKU_PACKAGE, AUTO_START_RECEIVER),
+                0
+            )
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        } catch (_: RuntimeException) {
+            false
+        }
+    }
+
+    /** Sends the package-scoped start broadcast when an auth value has been configured. */
+    fun requestAutoStart(): ShizukuAutoStartRequest {
+        val ctx = context ?: return ShizukuAutoStartRequest.UNSUPPORTED
+        if (!supportsAutoStart()) return ShizukuAutoStartRequest.UNSUPPORTED
+        val auth = autoStartStore?.read()?.takeIf(String::isNotBlank)
+            ?: return ShizukuAutoStartRequest.MISSING_AUTH
+
+        return try {
+            ctx.sendBroadcast(
+                Intent(AUTO_START_ACTION)
+                    .setComponent(ComponentName(SHIZUKU_PACKAGE, AUTO_START_RECEIVER))
+                    .putExtra(AUTO_START_AUTH_EXTRA, auth)
+            )
+            ShizukuAutoStartRequest.BROADCAST_SENT
+        } catch (_: RuntimeException) {
+            ShizukuAutoStartRequest.BROADCAST_FAILED
+        }
+    }
+
+    fun hasAutoStartAuth(): Boolean = autoStartStore?.read()?.isNotBlank() == true
+
+    fun saveAutoStartAuth(auth: String): Boolean {
+        val store = autoStartStore ?: return false
+        return runCatching {
+            store.save(auth)
+            true
+        }.getOrDefault(false)
+    }
+
+    fun clearAutoStartAuth() {
+        autoStartStore?.clear()
     }
 
     fun requestPermission() {
@@ -265,6 +318,9 @@ open class ShizukuManager(
         const val PROCESS_NAME_SUFFIX = "service"
         const val PERMISSION_REQUEST_CODE = 101
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+        const val AUTO_START_ACTION = "moe.shizuku.privileged.api.START"
+        private const val AUTO_START_AUTH_EXTRA = "auth"
+        private const val AUTO_START_RECEIVER = "moe.shizuku.manager.receiver.ManualStartReceiver"
         const val SHIZUKU_RELEASES_URL = "https://github.com/RikkaApps/Shizuku/releases/latest"
         const val SHIZUKU_SITE_URL = "https://shizuku.rikka.app/download/"
         const val NIGHTZUKU_PACKAGE = "kerneldroid.nightzuku"

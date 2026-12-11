@@ -6,6 +6,11 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Changed
+
+- **Shizuku automatic start is more robust.** The saved authorization is protected by a process-wide store lock, removed together with its Android Keystore key when cleared, and discarded if it can no longer be decrypted. StrongBox failures fall back to the regular Android Keystore. The settings screen no longer places the plaintext authorization in saved UI state and reports storage failures. The start request reports whether the receiver is unsupported, the authorization is missing, the broadcast was sent, or sending failed. The start flow waits for Shizuku binder status changes with a timeout and cancels duplicate attempts.
+
+
 ## [0.3.6] — 2026-12-09
 
 ### Added
