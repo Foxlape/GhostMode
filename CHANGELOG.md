@@ -6,10 +6,13 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
-### Changed
+### Added
 
-- **Shizuku automatic start is more robust.** The saved authorization is protected by a process-wide store lock, removed together with its Android Keystore key when cleared, and discarded if it can no longer be decrypted. StrongBox failures fall back to the regular Android Keystore. The settings screen no longer places the plaintext authorization in saved UI state and reports storage failures. The start request reports whether the receiver is unsupported, the authorization is missing, the broadcast was sent, or sending failed. The start flow waits for Shizuku binder status changes with a timeout and cancels duplicate attempts.
-
+- **Ghost Mode can start Shizuku by itself.** With [thedjchi's Shizuku](https://github.com/thedjchi/Shizuku), paste
+  its auth token (Shizuku → View intents) in Settings, and Ghost Mode tries to start Shizuku whenever it finds it
+  stopped, including before a schedule turns the mode on. The token is stored encrypted. Settings show this only
+  when that Shizuku is installed; with the regular Shizuku nothing changes. Contributed by
+  [maartix1](https://github.com/maartix1) in [#46](https://github.com/Foxlape/GhostMode/pull/46).
 
 ## [0.3.6] — 2026-12-09
 

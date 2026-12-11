@@ -54,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -102,6 +103,7 @@ fun SettingsScreen(
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
     var showAutomationHelp by rememberSaveable { mutableStateOf(false) }
     // The authorization is a secret: do not put it in Compose's saved-instance-state Bundle.
+    val supportsShizukuAutoStart = remember { vm.supportsShizukuAutoStart() }
     var shizukuAuth by remember { mutableStateOf("") }
     var shizukuAuthSaved by rememberSaveable { mutableStateOf(vm.hasShizukuAutoStartAuth()) }
     var shizukuAuthSaveFailed by rememberSaveable { mutableStateOf(false) }
@@ -221,21 +223,21 @@ fun SettingsScreen(
             )
         }
 
-        if (vm.supportsShizukuAutoStart()) {
+        if (supportsShizukuAutoStart) {
             SectionHeader(stringResource(R.string.settings_shizuku_auto_start))
             SettingsGroup {
                 Column(
-                    modifier = androidx.compose.ui.Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(stringResource(R.string.settings_shizuku_auto_start_summary), style = MaterialTheme.typography.bodyMedium)
                     OutlinedTextField(
                         value = shizukuAuth,
                         onValueChange = { shizukuAuth = it },
-                        modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         label = { Text(stringResource(R.string.settings_shizuku_auth_label)) },
-                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                        visualTransformation = PasswordVisualTransformation()
                     )
                     Text(
                         stringResource(when {

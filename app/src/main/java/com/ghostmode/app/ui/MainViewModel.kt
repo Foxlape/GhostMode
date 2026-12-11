@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.ghostmode.app.R
 import com.ghostmode.app.appGraph
 import com.ghostmode.app.shell.ShizukuAutoStartRequest
+import com.ghostmode.app.shell.ShizukuStatus
 import com.ghostmode.app.data.ImsUnbindPolicy
 import com.ghostmode.app.data.Preset
 import com.ghostmode.app.data.RestartHint
@@ -216,8 +217,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             // Binder callbacks update the shared status flow; avoid polling the package manager.
             val started = withTimeoutOrNull(SHIZUKU_AUTO_START_TIMEOUT_MS) {
                 graph.shizuku.status.first {
-                    it == com.ghostmode.app.shell.ShizukuStatus.READY ||
-                        it == com.ghostmode.app.shell.ShizukuStatus.NO_PERMISSION
+                    it == ShizukuStatus.READY ||
+                        it == ShizukuStatus.NO_PERMISSION
                 }
             }
             if (started == null) {

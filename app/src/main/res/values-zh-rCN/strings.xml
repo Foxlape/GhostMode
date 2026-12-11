@@ -214,12 +214,12 @@
     <!-- Settings -->
     <string name="settings_title">设置</string>
     <string name="settings_section_mode">模式</string>
-    <string name="settings_shizuku_auto_start">Shizuku 自动启动</string>
-    <string name="settings_shizuku_auto_start_summary">保存 Shizuku 提供的授权值。当 Shizuku 已安装但未运行时，Ghost Mode 会发送 START 广播。该值使用 Android Keystore 加密。</string>
-    <string name="settings_shizuku_auth_label">Shizuku 授权值</string>
-    <string name="settings_shizuku_auth_saved">授权值已安全保存。</string>
-    <string name="settings_shizuku_auth_missing">尚未保存授权值。</string>
-    <string name="settings_shizuku_auth_save_failed">无法保存授权值。请检查设备安全设置后重试。</string>
+    <string name="settings_shizuku_auto_start">自动启动 Shizuku</string>
+    <string name="settings_shizuku_auto_start_summary">Shizuku 未运行时，Ghost Mode 可以自动启动它。在 Shizuku 中点按“查看意图”，复制 auth 令牌并粘贴到这里。</string>
+    <string name="settings_shizuku_auth_label">auth 令牌</string>
+    <string name="settings_shizuku_auth_saved">令牌已保存。</string>
+    <string name="settings_shizuku_auth_missing">尚未保存令牌。</string>
+    <string name="settings_shizuku_auth_save_failed">无法保存令牌，请重试。</string>
     <string name="settings_section_quick">快速访问</string>
     <string name="settings_section_appearance">外观</string>
     <string name="settings_section_updates">更新</string>

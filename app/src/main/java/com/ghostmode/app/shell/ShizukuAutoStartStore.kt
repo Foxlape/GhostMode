@@ -6,6 +6,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
 import android.util.Base64
+import androidx.core.content.edit
 import java.security.KeyStore
 import java.security.ProviderException
 import javax.crypto.Cipher
@@ -32,10 +33,10 @@ class ShizukuAutoStartStore(context: Context) {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
         val encrypted = cipher.doFinal(normalized.toByteArray(Charsets.UTF_8))
-        prefs.edit()
-            .putString(KEY_CIPHERTEXT, Base64.encodeToString(encrypted, Base64.NO_WRAP))
-            .putString(KEY_IV, Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
-            .apply()
+        prefs.edit {
+            putString(KEY_CIPHERTEXT, Base64.encodeToString(encrypted, Base64.NO_WRAP))
+            putString(KEY_IV, Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
+        }
     }
 
     fun read(): String? = synchronized(STORE_LOCK) {
@@ -69,7 +70,7 @@ class ShizukuAutoStartStore(context: Context) {
     }
 
     private fun clearLocked() {
-        prefs.edit().remove(KEY_CIPHERTEXT).remove(KEY_IV).apply()
+        prefs.edit { remove(KEY_CIPHERTEXT).remove(KEY_IV) }
         runCatching {
             KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }.deleteEntry(KEY_ALIAS)
         }
@@ -104,7 +105,7 @@ class ShizukuAutoStartStore(context: Context) {
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setRandomizedEncryptionRequired(true)
 
-        if (strongBoxBacked) builder.setIsStrongBoxBacked(true)
+        if (strongBoxBacked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) builder.setIsStrongBoxBacked(true)
 
         return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE).run {
             init(builder.build())

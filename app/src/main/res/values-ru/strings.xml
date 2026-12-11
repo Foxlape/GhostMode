@@ -217,12 +217,12 @@
     <!-- Настройки -->
     <string name="settings_title">Настройки</string>
     <string name="settings_section_mode">Режим</string>
-    <string name="settings_shizuku_auto_start">Автоматический запуск Shizuku</string>
-    <string name="settings_shizuku_auto_start_summary">Сохраните значение авторизации из Shizuku. Ghost Mode отправит широковещательное сообщение START, если Shizuku установлена, но не запущена. Значение шифруется с помощью Android Keystore.</string>
-    <string name="settings_shizuku_auth_label">Значение авторизации Shizuku</string>
-    <string name="settings_shizuku_auth_saved">Значение авторизации надёжно сохранено.</string>
-    <string name="settings_shizuku_auth_missing">Значение авторизации не сохранено.</string>
-    <string name="settings_shizuku_auth_save_failed">Не удалось сохранить значение авторизации. Проверьте безопасность устройства и повторите попытку.</string>
+    <string name="settings_shizuku_auto_start">Автозапуск Shizuku</string>
+    <string name="settings_shizuku_auto_start_summary">Ghost Mode может сам запускать Shizuku, когда он выключен. В Shizuku нажмите «Просмотр намерений», скопируйте токен auth и вставьте сюда.</string>
+    <string name="settings_shizuku_auth_label">Токен auth</string>
+    <string name="settings_shizuku_auth_saved">Токен сохранён.</string>
+    <string name="settings_shizuku_auth_missing">Токен не сохранён.</string>
+    <string name="settings_shizuku_auth_save_failed">Не удалось сохранить токен. Попробуйте ещё раз.</string>
     <string name="settings_section_quick">Быстрый доступ</string>
     <string name="settings_section_appearance">Оформление</string>
     <string name="settings_section_updates">Обновления</string>

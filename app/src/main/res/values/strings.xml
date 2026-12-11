@@ -67,7 +67,7 @@
     <string name="alert_access_title">Set up access</string>
     <string name="alert_access_not_installed">Ghost Mode runs telephony shell commands. Download Shizuku from GitHub (no root needed) or grant root access in KernelSU / Magisk / APatch.</string>
     <string name="alert_shizuku_stopped_title">Shizuku is not running</string>
-    <string name="alert_shizuku_stopped_text">Tap Open Shizuku to try the saved authorization first. If automatic start does not work, Shizuku will open so you can start it there, then return to Ghost Mode.</string>
+    <string name="alert_shizuku_stopped_text">Start Shizuku via wireless debugging, then come back.</string>
     <string name="alert_shizuku_permission_title">Allow Shizuku access</string>
     <string name="alert_shizuku_permission_text">Ghost Mode needs permission in Shizuku to run commands. If the prompt does not appear, enable Ghost Mode in Shizuku → Authorized applications.</string>
     <string name="alert_update_title">Version %1$s is available</string>
@@ -218,12 +218,12 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_mode">Mode</string>
-    <string name="settings_shizuku_auto_start">Shizuku automatic start</string>
-    <string name="settings_shizuku_auto_start_summary">Save the authorization value from Shizuku. Ghost Mode will send its START broadcast when Shizuku is installed but not running. The value is encrypted with Android Keystore.</string>
-    <string name="settings_shizuku_auth_label">Shizuku auth value</string>
-    <string name="settings_shizuku_auth_saved">Authorization value saved securely.</string>
-    <string name="settings_shizuku_auth_missing">No authorization value saved.</string>
-    <string name="settings_shizuku_auth_save_failed">Could not save the authorization value. Check device security and try again.</string>
+    <string name="settings_shizuku_auto_start">Start Shizuku automatically</string>
+    <string name="settings_shizuku_auto_start_summary">Ghost Mode can start Shizuku by itself when it\'s off. In Shizuku, tap “View intents”, copy the auth token and paste it here.</string>
+    <string name="settings_shizuku_auth_label">Auth token</string>
+    <string name="settings_shizuku_auth_saved">Token saved.</string>
+    <string name="settings_shizuku_auth_missing">No token saved.</string>
+    <string name="settings_shizuku_auth_save_failed">Couldn\'t save the token. Try again.</string>
     <string name="settings_section_quick">Quick access</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_updates">Updates</string>
