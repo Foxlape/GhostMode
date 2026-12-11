@@ -148,7 +148,16 @@
     <string name="preset_legacy_desc">适用于不支持 Android 12 telephony 命令的手机：将 preferred_network_mode 设为仅 LTE，并切换飞行模式使其生效。部分系统会忽略此设置。</string>
 
     <!-- Preset editor & import -->
-    <string name="editor_title_new">新建预设</string>
+        <string name="preset_oppo_title">OPPO / ColorOS</string>
+    <string name="preset_realme_title">realme UI</string>
+    <string name="preset_asus_title">ASUS ZenUI / ROG</string>
+    <string name="preset_sony_title">Sony Xperia</string>
+    <string name="preset_huawei_title">Huawei EMUI</string>
+    <string name="preset_honor_title">HONOR MagicOS</string>
+    <string name="preset_zte_title">ZTE / nubia / RedMagic</string>
+    <string name="preset_oem_compatibility_desc">适用于该品牌设备的兼容配置。使用与“通用”配置相同的命令，并在运行时检测 IMS 服务。实际行为可能因设备型号、固件和运营商而异；如果模式未按预期工作，请检查诊断信息。</string>
+
+<string name="editor_title_new">新建预设</string>
     <string name="editor_title_edit">编辑预设</string>
     <string name="editor_field_title">名称</string>
     <string name="editor_field_description">描述</string>

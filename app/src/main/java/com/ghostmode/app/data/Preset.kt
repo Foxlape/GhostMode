@@ -37,6 +37,13 @@ object BuiltInPresets {
     const val ID_ONEPLUS = "builtin_oneplus"
     const val ID_ORIGINOS = "builtin_originos"
     const val ID_LEGACY = "builtin_legacy"
+    const val ID_OPPO_COLOROS = "builtin_oppo_coloros"
+    const val ID_REALME_UI = "builtin_realme_ui"
+    const val ID_ASUS_ZENUI = "builtin_asus_zenui"
+    const val ID_SONY_XPERIA = "builtin_sony_xperia"
+    const val ID_HUAWEI_EMUI = "builtin_huawei_emui"
+    const val ID_HONOR_MAGICOS = "builtin_honor_magicos"
+    const val ID_ZTE_NUBIA = "builtin_zte_nubia"
 
     const val MASK_PLACEHOLDER = "{{SAVED_MASK}}"
     const val IMS_PACKAGES_PLACEHOLDER = "{{IMS_PACKAGES}}"
@@ -51,7 +58,7 @@ object BuiltInPresets {
     const val GET_IMS_SERVICE_CARRIER_COMMAND = "cmd phone ims get-ims-service $SLOT_0 -c"
 
     /**
-     * Experimental (#7). Pointing the carrier ImsService at a package that has none makes
+     * Optional Samsung fallback (#7). Pointing the carrier ImsService at a package that has none makes
      * telephony unbind the real one (MMTEL and emergency MMTEL), so VoLTE calls stop reaching the
      * phone while the IMS process keeps running. The shell is allowed to set this test override;
      * it lives in memory until it is cleared or the phone reboots. "none" is not a package name,
@@ -226,6 +233,27 @@ object BuiltInPresets {
         descriptionRes = R.string.preset_legacy_desc
     )
 
+    // Conservative compatibility entries: reuse Universal's runtime-detected IMS handling.
+    // No OEM-specific command sequence is claimed until confirmed on real devices.
+    private fun universalCompatibilityProfile(
+        id: String,
+        title: String,
+        titleRes: Int
+    ) = universal.copy(
+        id = id,
+        title = title,
+        titleRes = titleRes,
+        descriptionRes = R.string.preset_oem_compatibility_desc
+    )
+
+    private val oppoColorOs = universalCompatibilityProfile(ID_OPPO_COLOROS, "OPPO / ColorOS", R.string.preset_oppo_title)
+    private val realmeUi = universalCompatibilityProfile(ID_REALME_UI, "realme UI", R.string.preset_realme_title)
+    private val asusZenUi = universalCompatibilityProfile(ID_ASUS_ZENUI, "ASUS ZenUI / ROG", R.string.preset_asus_title)
+    private val sonyXperia = universalCompatibilityProfile(ID_SONY_XPERIA, "Sony Xperia", R.string.preset_sony_title)
+    private val huaweiEmui = universalCompatibilityProfile(ID_HUAWEI_EMUI, "Huawei EMUI", R.string.preset_huawei_title)
+    private val honorMagicOs = universalCompatibilityProfile(ID_HONOR_MAGICOS, "HONOR MagicOS", R.string.preset_honor_title)
+    private val zteNubia = universalCompatibilityProfile(ID_ZTE_NUBIA, "ZTE / nubia / RedMagic", R.string.preset_zte_title)
+
     private const val AIRPLANE_MODE_ENABLE = "cmd connectivity airplane-mode enable"
     private const val AIRPLANE_MODE_DISABLE = "cmd connectivity airplane-mode disable"
 
@@ -236,7 +264,14 @@ object BuiltInPresets {
         samsungOneUi,
         onePlusOxygenOs,
         vivoOriginOs,
-        legacy
+        legacy,
+        oppoColorOs,
+        realmeUi,
+        asusZenUi,
+        sonyXperia,
+        huaweiEmui,
+        honorMagicOs,
+        zteNubia
     )
 
     const val DEFAULT_ID: String = ID_UNIVERSAL

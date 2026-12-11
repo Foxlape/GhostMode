@@ -22,6 +22,26 @@ class BuiltInPresetDetectorTest {
     )
 
     @Test
+    fun forgottenBrandEntriesAreAvailableAsConservativeUniversalAliases() {
+        val expectedIds = listOf(
+            BuiltInPresets.ID_OPPO_COLOROS,
+            BuiltInPresets.ID_REALME_UI,
+            BuiltInPresets.ID_ASUS_ZENUI,
+            BuiltInPresets.ID_SONY_XPERIA,
+            BuiltInPresets.ID_HUAWEI_EMUI,
+            BuiltInPresets.ID_HONOR_MAGICOS,
+            BuiltInPresets.ID_ZTE_NUBIA
+        )
+        val universal = BuiltInPresets.ALL.first { it.id == BuiltInPresets.DEFAULT_ID }
+        expectedIds.forEach { id ->
+            val preset = BuiltInPresets.ALL.first { it.id == id }
+            assertEquals(universal.onCommands, preset.onCommands)
+            assertEquals(universal.offCommands, preset.offCommands)
+            assertEquals(universal.networkMaskCaptureCommand, preset.networkMaskCaptureCommand)
+        }
+    }
+
+    @Test
     fun samsungUsesOneUiPreset() {
         assertEquals(
             BuiltInPresets.ID_SAMSUNG_ONE_UI,
@@ -54,11 +74,35 @@ class BuiltInPresetDetectorTest {
     }
 
     @Test
-    fun otherOemsUseSafeUniversalPresetUntilTheirRomHasDedicatedSupport() {
-        listOf("ASUS", "Sony", "Huawei", "HONOR", "Lenovo", "TECNO", "Infinix", "ZTE", "Nubia", "Meizu")
-            .forEach { oem ->
-                assertEquals(oem, BuiltInPresets.ID_UNIVERSAL, detect(manufacturer = oem, sdkInt = 35))
-            }
+    fun additionalOemsSelectTheirOwnConservativeCompatibilityPresets() {
+        val expected = mapOf(
+            "OPPO" to BuiltInPresets.ID_OPPO_COLOROS,
+            "realme" to BuiltInPresets.ID_REALME_UI,
+            "ASUS" to BuiltInPresets.ID_ASUS_ZENUI,
+            "Sony" to BuiltInPresets.ID_SONY_XPERIA,
+            "Huawei" to BuiltInPresets.ID_HUAWEI_EMUI,
+            "HONOR" to BuiltInPresets.ID_HONOR_MAGICOS,
+            "ZTE" to BuiltInPresets.ID_ZTE_NUBIA,
+            "nubia" to BuiltInPresets.ID_ZTE_NUBIA,
+            "RedMagic" to BuiltInPresets.ID_ZTE_NUBIA
+        )
+        expected.forEach { (manufacturer, presetId) ->
+            assertEquals(manufacturer, presetId, detect(manufacturer = manufacturer, sdkInt = 35))
+        }
+        listOf("Lenovo", "TECNO", "Infinix", "Meizu").forEach { oem ->
+            assertEquals(oem, BuiltInPresets.ID_UNIVERSAL, detect(manufacturer = oem, sdkInt = 35))
+        }
+    }
+
+    @Test
+    fun additionalRomNamesSelectOnlyTheirMatchingCompatibilityPreset() {
+        assertEquals(BuiltInPresets.ID_OPPO_COLOROS, detect(display = "ColorOS 15"))
+        assertEquals(BuiltInPresets.ID_REALME_UI, detect(display = "realme UI 6"))
+        assertEquals(BuiltInPresets.ID_ASUS_ZENUI, detect(display = "ZenUI 10"))
+        assertEquals(BuiltInPresets.ID_SONY_XPERIA, detect(display = "Xperia 1"))
+        assertEquals(BuiltInPresets.ID_HUAWEI_EMUI, detect(display = "EMUI 14"))
+        assertEquals(BuiltInPresets.ID_HONOR_MAGICOS, detect(display = "MagicOS 9"))
+        assertEquals(BuiltInPresets.ID_ZTE_NUBIA, detect(display = "MyOS 14"))
     }
 
     @Test

@@ -149,6 +149,14 @@
     <string name="preset_vivo_desc">Same approach as OnePlus for OriginOS / Funtouch OS. Not confirmed on every model — try Universal if it does not work.</string>
     <string name="preset_legacy_title">Android 9–11</string>
     <string name="preset_legacy_desc">For phones without the Android 12 telephony commands: sets preferred_network_mode to LTE-only and toggles airplane mode to apply it. Ignored by some firmware.</string>
+    <string name="preset_oppo_title">OPPO / ColorOS</string>
+    <string name="preset_realme_title">realme UI</string>
+    <string name="preset_asus_title">ASUS ZenUI / ROG</string>
+    <string name="preset_sony_title">Sony Xperia</string>
+    <string name="preset_huawei_title">Huawei EMUI</string>
+    <string name="preset_honor_title">HONOR MagicOS</string>
+    <string name="preset_zte_title">ZTE / nubia / RedMagic</string>
+    <string name="preset_oem_compatibility_desc">Compatibility profile for this manufacturer. Uses the same commands and runtime IMS-service detection as Universal. Behavior can vary by device model, firmware and carrier; check Diagnostics if the mode does not work as expected.</string>
 
     <!-- Preset editor & import -->
     <string name="editor_title_new">New preset</string>

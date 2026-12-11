@@ -148,7 +148,16 @@
     <string name="preset_legacy_desc">للهواتف التي تفتقر إلى أوامر Android 12 الهاتفية: يضبط preferred_network_mode على LTE فقط ويبدّل وضع الطيران لتطبيقه. تتجاهله بعض الأنظمة.</string>
 
     <!-- Preset editor & import -->
-    <string name="editor_title_new">إعداد مسبق جديد</string>
+        <string name="preset_oppo_title">OPPO / ColorOS</string>
+    <string name="preset_realme_title">realme UI</string>
+    <string name="preset_asus_title">ASUS ZenUI / ROG</string>
+    <string name="preset_sony_title">Sony Xperia</string>
+    <string name="preset_huawei_title">Huawei EMUI</string>
+    <string name="preset_honor_title">HONOR MagicOS</string>
+    <string name="preset_zte_title">ZTE / nubia / RedMagic</string>
+    <string name="preset_oem_compatibility_desc">ملف توافق لأجهزة هذه الشركة المصنّعة. يستخدم الأوامر نفسها وآلية اكتشاف خدمات IMS أثناء التشغيل الموجودة في «عالمي». وقد يختلف السلوك حسب طراز الجهاز والبرنامج الثابت وشركة الاتصالات؛ إذا لم يعمل الوضع كما هو متوقع، فتحقق من التشخيصات.</string>
+
+<string name="editor_title_new">إعداد مسبق جديد</string>
     <string name="editor_title_edit">تعديل الإعداد المسبق</string>
     <string name="editor_field_title">الاسم</string>
     <string name="editor_field_description">الوصف</string>

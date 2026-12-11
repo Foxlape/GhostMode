@@ -34,7 +34,10 @@ No airplane mode, no call-blocking rules.
   changes and the IMS services it disables. Turning off puts back exactly that — even if you switched preset or SIM
   in between, or rebooted.
 - **Presets** for Pixel / stock Android, Samsung One UI, Xiaomi HyperOS, OnePlus, vivo / iQOO and Android 9–11, plus
-  your own command sets with JSON import and export.
+  Universal-based compatibility profiles for OPPO, realme, ASUS, Sony, Huawei, HONOR and ZTE / nubia.
+  These profiles reuse Universal commands and runtime IMS-service detection; they do not add manufacturer-specific
+  command sequences. Model, firmware and carrier differences should be checked with Diagnostics.
+  You can also create your own command sets with JSON import and export.
 - **Dual SIM**: make SIM 1, SIM 2 or both unreachable.
 - **Quick Settings tile, home screen widget, launcher shortcuts.**
 - **Schedule** as a list of windows, like alarms: every night 23:00–07:30, weekdays 8:00–20:00 with a lunch break,
@@ -127,6 +130,13 @@ Presets are lists of shell commands executed through Shizuku or `su`. The built-
 | **OnePlus / OxygenOS** | OnePlus 8–13 | Qualcomm / MediaTek IMS packages |
 | **vivo / iQOO** | OriginOS, Funtouch OS | Same as OnePlus |
 | **Android 9–11** | Phones without the Android 12 commands | `preferred_network_mode` + airplane-mode toggle |
+| **OPPO / ColorOS** | Compatibility profile | Universal commands; selected for OPPO / ColorOS devices |
+| **realme UI** | Compatibility profile | Universal commands; kept separate from OnePlus / OxygenOS |
+| **ASUS ZenUI / ROG** | Compatibility profile | Universal commands; selected by ASUS / ZenUI identifiers |
+| **Sony Xperia** | Compatibility profile | Universal commands; selected by Sony / Xperia identifiers |
+| **Huawei EMUI** | Compatibility profile | Universal commands; no Huawei-specific package is disabled |
+| **HONOR MagicOS** | Compatibility profile | Universal commands; kept separate from legacy EMUI assumptions |
+| **ZTE / nubia / RedMagic** | Compatibility profile | Universal commands; selected by vendor / MyOS identifiers |
 
 When you create your own preset, these placeholders are available:
 
@@ -144,7 +154,7 @@ Original values of `settings put` keys and packages disabled with `pm disable-us
 - **SMS** may be delayed until the mode is off on carriers that deliver SMS over IMS.
 - **Call forwarding** "when unreachable" sends callers to voicemail instead.
 - On Samsung, carriers that require VoLTE (such as Jio or US carriers) turn it back on, and Samsung's IMS service keeps
-  running until the phone restarts. Ghost Mode first tries to unbind it from telephony (experimental). If that isn't
+  running until the phone restarts. Ghost Mode first tries to unbind it from telephony as a fallback. If that isn't
   possible, the home screen shows a Restart button: after the restart the mode stays on and the service doesn't start
   again. Without root, start Shizuku again after the restart. If the phone restarts while the service is unbound, Ghost
   Mode asks whether you restarted it yourself and stops unbinding on that phone if it restarted by itself.

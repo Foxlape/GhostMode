@@ -148,7 +148,16 @@
     <string name="preset_legacy_desc">Для телефонов без команд телефонии Android 12: ставит preferred_network_mode в LTE-only и переключает режим полёта, чтобы применить. Некоторые прошивки это игнорируют.</string>
 
     <!-- Редактор и импорт -->
-    <string name="editor_title_new">Новый пресет</string>
+        <string name="preset_oppo_title">OPPO / ColorOS</string>
+    <string name="preset_realme_title">realme UI</string>
+    <string name="preset_asus_title">ASUS ZenUI / ROG</string>
+    <string name="preset_sony_title">Sony Xperia</string>
+    <string name="preset_huawei_title">Huawei EMUI</string>
+    <string name="preset_honor_title">HONOR MagicOS</string>
+    <string name="preset_zte_title">ZTE / nubia / RedMagic</string>
+    <string name="preset_oem_compatibility_desc">Профиль совместимости для устройств этого производителя. Использует те же команды и обнаружение служб IMS во время работы, что и «Универсальный». Поведение может различаться в зависимости от модели, прошивки и оператора; если режим работает не так, как ожидалось, проверьте диагностику.</string>
+
+<string name="editor_title_new">Новый пресет</string>
     <string name="editor_title_edit">Редактирование</string>
     <string name="editor_field_title">Название</string>
     <string name="editor_field_description">Описание</string>
