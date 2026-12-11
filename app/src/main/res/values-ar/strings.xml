@@ -219,6 +219,12 @@
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
     <string name="settings_section_mode">الوضع</string>
+    <string name="settings_shizuku_auto_start">تشغيل Shizuku تلقائيًا</string>
+    <string name="settings_shizuku_auto_start_summary">يمكن لـ Ghost Mode تشغيل Shizuku تلقائيًا عندما يكون متوقفًا. في Shizuku، اضغط على «عرض النوايا»، ثم انسخ رمز auth والصقه هنا.</string>
+    <string name="settings_shizuku_auth_label">رمز auth</string>
+    <string name="settings_shizuku_auth_saved">تم حفظ الرمز.</string>
+    <string name="settings_shizuku_auth_missing">لم يتم حفظ أي رمز.</string>
+    <string name="settings_shizuku_auth_save_failed">تعذر حفظ الرمز. حاول مرة أخرى.</string>
     <string name="settings_section_quick">الوصول السريع</string>
     <string name="settings_section_appearance">الشكل والمظهر</string>
     <string name="settings_section_updates">التحديثات</string>

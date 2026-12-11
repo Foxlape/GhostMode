@@ -6,6 +6,14 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Added
+
+- **Ghost Mode can start Shizuku by itself.** With [thedjchi's Shizuku](https://github.com/thedjchi/Shizuku), paste
+  its auth token (Shizuku → View intents) in Settings, and Ghost Mode tries to start Shizuku whenever it finds it
+  stopped, including before a schedule turns the mode on. The token is stored encrypted. Settings show this only
+  when that Shizuku is installed; with the regular Shizuku nothing changes. Contributed by
+  [maartix1](https://github.com/maartix1) in [#46](https://github.com/Foxlape/GhostMode/pull/46).
+
 ## [0.3.6] — 2026-12-09
 
 ### Added

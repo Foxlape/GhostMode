@@ -11,6 +11,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ghostmode.app.R
 import com.ghostmode.app.appGraph
+import com.ghostmode.app.shell.ShizukuAutoStartRequest
+import com.ghostmode.app.shell.ShizukuStatus
 import com.ghostmode.app.data.ImsUnbindPolicy
 import com.ghostmode.app.data.Preset
 import com.ghostmode.app.data.RestartHint
@@ -27,6 +29,7 @@ import com.ghostmode.app.system.SimCard
 import com.ghostmode.app.system.SimCarriers
 import com.ghostmode.app.system.WorkProfile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,9 +37,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 
 data class UiMessage(
@@ -78,6 +83,7 @@ data class SystemStatus(
 
 private const val TILE_ALREADY_ADDED = 1 // StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
 private const val TILE_ADDED = 2 // StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED
+private const val SHIZUKU_AUTO_START_TIMEOUT_MS = 3_000L
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -85,6 +91,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val state = graph.state
     private val actions = graph.actions
     private val controller = graph.controller
+    private var shizukuStartJob: Job? = null
 
     val isOn = state.isOn
     val isOnSinceMs = state.isOnTimestampMs
@@ -194,9 +201,42 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         graph.shizuku.openShizukuApp()
     }
 
+    /**
+     * Tries the saved-auth start broadcast first. A broadcast being sent does not mean that
+     * Shizuku actually started, so open its UI as a visible fallback if its binder stays down.
+     * MainActivity.onResume() refreshes the status when the user returns here.
+     */
+    fun startShizuku() {
+        shizukuStartJob?.cancel()
+        if (graph.shizuku.requestAutoStart() != ShizukuAutoStartRequest.BROADCAST_SENT) {
+            graph.shizuku.openShizukuApp()
+            return
+        }
+
+        shizukuStartJob = viewModelScope.launch {
+            // Binder callbacks update the shared status flow; avoid polling the package manager.
+            val started = withTimeoutOrNull(SHIZUKU_AUTO_START_TIMEOUT_MS) {
+                graph.shizuku.status.first {
+                    it == ShizukuStatus.READY ||
+                        it == ShizukuStatus.NO_PERMISSION
+                }
+            }
+            if (started == null) {
+                // Sending a broadcast is not proof that the server started or accepted the auth.
+                graph.shizuku.openShizukuApp()
+            }
+        }
+    }
+
     fun downloadShizuku() = graph.shizuku.openShizukuDownload()
 
     fun requestShizukuPermission() = graph.shizuku.requestPermission()
+
+    fun supportsShizukuAutoStart(): Boolean = graph.shizuku.supportsAutoStart()
+
+    fun hasShizukuAutoStartAuth(): Boolean = graph.shizuku.hasAutoStartAuth()
+    fun saveShizukuAutoStartAuth(auth: String): Boolean = graph.shizuku.saveAutoStartAuth(auth)
+    fun clearShizukuAutoStartAuth() = graph.shizuku.clearAutoStartAuth()
 
     // --- Mode -------------------------------------------------------------------------------
 

@@ -39,6 +39,8 @@ import androidx.compose.material.icons.outlined.Work
 import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -47,10 +49,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -98,6 +102,11 @@ fun SettingsScreen(
     val systemStatus by vm.systemStatus.collectAsStateWithLifecycle()
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
     var showAutomationHelp by rememberSaveable { mutableStateOf(false) }
+    // The authorization is a secret: do not put it in Compose's saved-instance-state Bundle.
+    val supportsShizukuAutoStart = remember { vm.supportsShizukuAutoStart() }
+    var shizukuAuth by remember { mutableStateOf("") }
+    var shizukuAuthSaved by rememberSaveable { mutableStateOf(vm.hasShizukuAutoStartAuth()) }
+    var shizukuAuthSaveFailed by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -212,6 +221,54 @@ fun SettingsScreen(
                 confirmButton = { TextButton(onClick = { copy(code) }) { Text(stringResource(R.string.action_copy)) } },
                 dismissButton = { TextButton(onClick = { showAutomationHelp = false }) { Text(stringResource(R.string.action_close)) } }
             )
+        }
+
+        if (supportsShizukuAutoStart) {
+            SectionHeader(stringResource(R.string.settings_shizuku_auto_start))
+            SettingsGroup {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(stringResource(R.string.settings_shizuku_auto_start_summary), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        value = shizukuAuth,
+                        onValueChange = { shizukuAuth = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.settings_shizuku_auth_label)) },
+                        visualTransformation = PasswordVisualTransformation()
+                    )
+                    Text(
+                        stringResource(when {
+                            shizukuAuthSaveFailed -> R.string.settings_shizuku_auth_save_failed
+                            shizukuAuthSaved -> R.string.settings_shizuku_auth_saved
+                            else -> R.string.settings_shizuku_auth_missing
+                        }),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                shizukuAuthSaved = vm.saveShizukuAutoStartAuth(shizukuAuth)
+                                shizukuAuthSaveFailed = !shizukuAuthSaved
+                                shizukuAuth = ""
+                            },
+                            enabled = shizukuAuth.isNotBlank()
+                        ) { Text(stringResource(R.string.action_save)) }
+                        TextButton(
+                            onClick = {
+                                vm.clearShizukuAutoStartAuth()
+                                shizukuAuth = ""
+                                shizukuAuthSaved = false
+                                shizukuAuthSaveFailed = false
+                            },
+                            enabled = shizukuAuthSaved
+                        ) { Text(stringResource(R.string.action_delete)) }
+                    }
+                }
+            }
         }
 
         SectionHeader(stringResource(R.string.settings_section_quick))

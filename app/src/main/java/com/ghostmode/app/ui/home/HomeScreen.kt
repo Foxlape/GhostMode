@@ -451,7 +451,7 @@ private fun BackendAlert(status: ShizukuStatus, vm: MainViewModel) {
     ) {
         when (status) {
             ShizukuStatus.NOT_INSTALLED -> Button(onClick = vm::downloadShizuku) { Text(stringResource(R.string.action_get_shizuku)) }
-            ShizukuStatus.NOT_RUNNING -> Button(onClick = vm::openShizuku) { Text(stringResource(R.string.action_open_shizuku)) }
+            ShizukuStatus.NOT_RUNNING -> Button(onClick = vm::startShizuku) { Text(stringResource(R.string.action_open_shizuku)) }
             ShizukuStatus.NO_PERMISSION -> {
                 TextButton(onClick = vm::openShizuku) { Text(stringResource(R.string.action_open_shizuku)) }
                 Button(onClick = vm::requestShizukuPermission) { Text(stringResource(R.string.action_grant)) }

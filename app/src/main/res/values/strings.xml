@@ -218,6 +218,12 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_section_mode">Mode</string>
+    <string name="settings_shizuku_auto_start">Start Shizuku automatically</string>
+    <string name="settings_shizuku_auto_start_summary">Ghost Mode can start Shizuku by itself when it\'s off. In Shizuku, tap “View intents”, copy the auth token and paste it here.</string>
+    <string name="settings_shizuku_auth_label">Auth token</string>
+    <string name="settings_shizuku_auth_saved">Token saved.</string>
+    <string name="settings_shizuku_auth_missing">No token saved.</string>
+    <string name="settings_shizuku_auth_save_failed">Couldn\'t save the token. Try again.</string>
     <string name="settings_section_quick">Quick access</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_updates">Updates</string>

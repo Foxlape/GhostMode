@@ -41,6 +41,17 @@ class ShizukuManagerTest {
     }
 
     @Test
+    fun autoStartIsUnavailableWithoutAnApplicationContext() {
+        val shizuku = ShizukuManager()
+
+        assertFalse(shizuku.supportsAutoStart())
+        assertEquals(ShizukuAutoStartRequest.UNSUPPORTED, shizuku.requestAutoStart())
+        assertFalse(shizuku.hasAutoStartAuth())
+        assertFalse(shizuku.saveAutoStartAuth("test-auth"))
+        shizuku.clearAutoStartAuth()
+    }
+
+    @Test
     fun commandsRunInTheHelperWhenItStarts() = runTest {
         val shizuku = TestShizuku(helperStarts = true)
 
