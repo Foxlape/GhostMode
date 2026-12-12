@@ -8,7 +8,7 @@ Russian release notes for every version are published on the [Releases](https://
 
 ### Added
 
-- **Ghost Mode can start Shizuku by itself.** With [thedjchi's Shizuku](https://github.com/thedjchi/Shizuku), paste
+- **Ghost Mode can start Shizuku by itself.** With [thedjchi's Shizuku](https://github.com/thedjchi/Shizuku) and [Shizuku Next](https://github.com/rushiranpise/Shizuku-Next), paste
   its auth token (Shizuku → View intents) in Settings, and Ghost Mode tries to start Shizuku whenever it finds it
   stopped, including before a schedule turns the mode on. The token is stored encrypted. Settings show this only
   when that Shizuku is installed; with the regular Shizuku nothing changes. Contributed by
