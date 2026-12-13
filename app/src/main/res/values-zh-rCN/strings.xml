@@ -286,7 +286,22 @@
     <!-- Log -->
     <string name="log_title">命令日志</string>
     <string name="log_empty">暂无命令</string>
-    <string name="log_privacy_note">可以放心分享。电话号码、IMEI、IMSI、ICCID、IP 和 MAC 地址以及电子邮件地址会被自动移除。手机型号、系统版本和运营商信息会保留在日志中，因为修复问题需要用到它们。日志不会被发送到任何地方：只有在您自己复制时，它才会离开您的手机。</string>
+    <string name="log_privacy_note">可以放心分享。电话号码、IMEI、IMSI、ICCID、IP 和 MAC 地址以及电子邮件地址会被自动移除。手机型号、系统版本和运营商信息会保留在日志中，因为修复问题需要用到它们。只有在您自己复制日志或发送报告时，它才会离开您的手机。</string>
+    <string name="report_action">发送报告</string>
+    <string name="report_title">发送报告</string>
+    <string name="report_intro">向开发者发送排查问题所需的信息：命令日志、诊断结果、Android 对近期重启和崩溃的记录，以及最近几分钟的电话和 IMS 日志。电话号码、IMEI、IMSI、ICCID、IP 和 MAC 地址以及电子邮件地址会先被移除。在您点按“发送”之前，任何内容都不会离开您的手机，报告会在 90 天后删除。</string>
+    <string name="report_tip">如果仍然能打进电话，请先给自己打一个电话，然后立即发送报告。</string>
+    <string name="report_collecting">正在收集日志…</string>
+    <string name="report_no_shell">Shizuku 或 root 未运行，因此只会发送命令日志。</string>
+    <string name="report_comment_label">发生了什么？（可选）</string>
+    <string name="report_size">大小：%1$s</string>
+    <string name="report_show">查看将发送的内容</string>
+    <string name="report_hide">隐藏</string>
+    <string name="report_send">发送</string>
+    <string name="report_failed">无法发送报告。请检查网络连接后重试。</string>
+    <string name="report_rate_limited">短时间内发送的报告过多。请一分钟后再试。</string>
+    <string name="report_sent_title">报告已发送</string>
+    <string name="report_sent_text">谢谢！如果您在 GitHub 上有未关闭的问题，请把这个代码粘贴到那里，方便开发者找到您的报告。</string>
     <string name="log_clear">清除日志</string>
     <string name="log_copy_all">复制日志</string>
     <string name="log_exit_code">退出码 %1$d</string>

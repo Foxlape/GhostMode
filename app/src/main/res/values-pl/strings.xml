@@ -304,7 +304,22 @@
     <!-- Dziennik -->
     <string name="log_title">Dziennik poleceń</string>
     <string name="log_empty">Nie wykonano jeszcze żadnych poleceń</string>
-    <string name="log_privacy_note">Można bezpiecznie udostępniać. Numery telefonów, IMEI, IMSI, ICCID, adresy IP i MAC oraz adresy e-mail są automatycznie usuwane. Model telefonu, oprogramowanie i operator pozostają w dzienniku, ponieważ są potrzebne do znalezienia rozwiązania. Dane nie są nigdzie wysyłane — dziennik opuszcza telefon tylko wtedy, gdy samodzielnie go skopiujesz.</string>
+    <string name="log_privacy_note">Można bezpiecznie udostępniać. Numery telefonów, IMEI, IMSI, ICCID, adresy IP i MAC oraz adresy e-mail są automatycznie usuwane. Model telefonu, oprogramowanie i operator pozostają w dzienniku, ponieważ są potrzebne do znalezienia rozwiązania. Dziennik opuszcza telefon tylko wtedy, gdy samodzielnie go skopiujesz lub wyślesz raport.</string>
+    <string name="report_action">Wyślij raport</string>
+    <string name="report_title">Wyślij raport</string>
+    <string name="report_intro">Wysyła deweloperowi to, czego potrzebuje, aby zrozumieć, co poszło nie tak: dziennik poleceń, diagnostykę, zapisy Androida o ostatnich restartach i awariach oraz dzienniki telefonu i IMS z ostatnich kilku minut. Numery telefonów, IMEI, IMSI, ICCID, adresy IP i MAC oraz adresy e-mail są wcześniej usuwane. Nic nie opuszcza telefonu, dopóki nie stukniesz „Wyślij”, a raporty są usuwane po 90 dniach.</string>
+    <string name="report_tip">Jeśli połączenia nadal przychodzą, najpierw zadzwoń do siebie, a zaraz potem wyślij raport.</string>
+    <string name="report_collecting">Zbieranie dzienników…</string>
+    <string name="report_no_shell">Shizuku ani root nie działają, więc zostanie wysłany tylko dziennik poleceń.</string>
+    <string name="report_comment_label">Co się stało? (opcjonalnie)</string>
+    <string name="report_size">Rozmiar: %1$s</string>
+    <string name="report_show">Pokaż, co zostanie wysłane</string>
+    <string name="report_hide">Ukryj</string>
+    <string name="report_send">Wyślij</string>
+    <string name="report_failed">Nie udało się wysłać raportu. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="report_rate_limited">Za dużo raportów naraz. Spróbuj ponownie za minutę.</string>
+    <string name="report_sent_title">Raport wysłany</string>
+    <string name="report_sent_text">Dzięki! Jeśli masz otwarte zgłoszenie na GitHubie, wklej tam ten kod, aby deweloper mógł znaleźć Twój raport.</string>
     <string name="log_clear">Wyczyść dziennik</string>
     <string name="log_copy_all">Kopiuj dziennik</string>
     <string name="log_exit_code">kod wyjścia %1$d</string>

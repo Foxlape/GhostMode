@@ -54,6 +54,7 @@ import com.ghostmode.app.ui.settings.SettingsScreen
 import com.ghostmode.app.ui.tools.AboutScreen
 import com.ghostmode.app.ui.tools.DiagnosticsScreen
 import com.ghostmode.app.ui.tools.LogScreen
+import com.ghostmode.app.ui.tools.ReportScreen
 import com.ghostmode.app.ui.tools.StatsScreen
 
 enum class Tab(val label: Int, val icon: ImageVector, val selectedIcon: ImageVector) {
@@ -62,7 +63,7 @@ enum class Tab(val label: Int, val icon: ImageVector, val selectedIcon: ImageVec
     SETTINGS(R.string.nav_settings, Icons.Outlined.Settings, Icons.Filled.Settings)
 }
 
-enum class Page { SCHEDULE, DIAGNOSTICS, LOG, STATS, ABOUT }
+enum class Page { SCHEDULE, DIAGNOSTICS, LOG, STATS, ABOUT, REPORT }
 
 private enum class Sheet { SIM }
 
@@ -131,10 +132,16 @@ fun GhostApp(vm: MainViewModel, host: AppHost, initialTab: Tab = Tab.HOME, initi
                     snackbar = snackbar
                 )
                 Page.SCHEDULE -> SchedulesScreen(vm, onBack = ::pop)
-                Page.DIAGNOSTICS -> DiagnosticsScreen(vm, onBack = ::pop, onOpenLog = { push(Page.LOG) })
+                Page.DIAGNOSTICS -> DiagnosticsScreen(
+                    vm,
+                    onBack = ::pop,
+                    onOpenLog = { push(Page.LOG) },
+                    onOpenReport = { push(Page.REPORT) }
+                )
                 Page.LOG -> LogScreen(vm, onBack = ::pop)
                 Page.STATS -> StatsScreen(vm, onBack = ::pop)
                 Page.ABOUT -> AboutScreen(onBack = ::pop, onOpenUrl = host.onOpenUrl)
+                Page.REPORT -> ReportScreen(vm, onBack = ::pop)
             }
         }
         if (pages.isNotEmpty()) {
@@ -193,7 +200,8 @@ private fun MainTabs(
                     onOpenStats = { onOpen(Page.STATS) },
                     onEditSchedule = { onOpen(Page.SCHEDULE) },
                     onEditSim = { onSheet(Sheet.SIM) },
-                    onOpenUrl = host.onOpenUrl
+                    onOpenUrl = host.onOpenUrl,
+                    onOpenReport = { onOpen(Page.REPORT) }
                 )
                 Tab.PRESETS -> PresetsScreen(vm, padding, onImport = host.onImport, onExport = host.onExport)
                 Tab.SETTINGS -> SettingsScreen(

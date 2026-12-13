@@ -37,6 +37,8 @@ android {
         // versionCode = major * 10000 + minor * 100 + patch
         versionCode = 307
         versionName = "0.3.7"
+        // "Send report" posts here (server/report-worker). Nothing is sent without that tap.
+        buildConfigField("String", "REPORT_URL", "\"https://ghostmode-reports.foxlape2804.workers.dev/v1/report\"")
     }
 
     // Release key from keystore.properties or KEYSTORE_* environment variables. Without it

@@ -112,6 +112,9 @@ class ScreenshotTest {
     @Test fun stats_dark_tr() = shot("stats_dark", "tr", dark = true, on = true, pages = listOf(Page.STATS))
     @Test fun homeSamsungVolteForced_dark_tr() = shot("home_samsung_volte_forced_dark", "tr", dark = true, on = true, samsung = true)
     @Test fun homeRestorePending_dark_tr() = shot("home_restore_pending_dark", "tr", dark = true, on = false, pendingRestore = true)
+    @Test fun report_dark_en() = shot("report_dark", "en", dark = true, on = true, pages = listOf(Page.REPORT))
+    @Test fun report_dark_ru() = shot("report_dark", "ru", dark = true, on = true, pages = listOf(Page.REPORT))
+    @Test fun diagnostics_dark_ru() = shot("diagnostics_dark", "ru", dark = true, on = true, pages = listOf(Page.DIAGNOSTICS))
 
     /** 512×512 launcher icon for store listings (fastlane `images/icon.png`). */
     @Test

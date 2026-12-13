@@ -291,7 +291,22 @@
     <!-- Log -->
     <string name="log_title">سجلّ الأوامر</string>
     <string name="log_empty">لا توجد أوامر بعد</string>
-    <string name="log_privacy_note">آمن للمشاركة. تُزال تلقائياً أرقام الهواتف، ومعرّفات IMEI وIMSI وICCID، وعناوين IP وMAC، وعناوين البريد الإلكتروني. يبقى طراز هاتفك والبرمجيات الثابتة وشركة الاتصالات في السجلّ لأن الإصلاحات تعتمد عليها. لا يُرسَل أي شيء إلى أي مكان: لا يغادر السجلّ هاتفك إلا إذا نسخته بنفسك.</string>
+    <string name="log_privacy_note">آمن للمشاركة. تُزال تلقائياً أرقام الهواتف، ومعرّفات IMEI وIMSI وICCID، وعناوين IP وMAC، وعناوين البريد الإلكتروني. يبقى طراز هاتفك والبرمجيات الثابتة وشركة الاتصالات في السجلّ لأن الإصلاحات تعتمد عليها. لا يغادر السجلّ هاتفك إلا إذا نسخته أو أرسلت تقريراً بنفسك.</string>
+    <string name="report_action">إرسال تقرير</string>
+    <string name="report_title">إرسال تقرير</string>
+    <string name="report_intro">يرسل إلى المطوّر ما يلزم لمعرفة سبب المشكلة: سجلّ الأوامر، ونتائج التشخيص، وسجلات أندرويد لعمليات إعادة التشغيل والأعطال الأخيرة، وسجلات الهاتف وIMS خلال الدقائق الأخيرة. تُزال أولاً أرقام الهواتف، ومعرّفات IMEI وIMSI وICCID، وعناوين IP وMAC، وعناوين البريد الإلكتروني. لا يغادر أي شيء هاتفك حتى تضغط «إرسال»، وتُحذف التقارير بعد 90 يوماً.</string>
+    <string name="report_tip">إذا كانت المكالمات لا تزال تصل، فاتصل بنفسك أولاً ثم أرسل التقرير مباشرة بعد تلك المكالمة.</string>
+    <string name="report_collecting">جارٍ جمع السجلات…</string>
+    <string name="report_no_shell">لا يعمل Shizuku أو الروت، لذلك سيُرسَل سجلّ الأوامر فقط.</string>
+    <string name="report_comment_label">ماذا حدث؟ (اختياري)</string>
+    <string name="report_size">الحجم: %1$s</string>
+    <string name="report_show">عرض ما سيُرسَل</string>
+    <string name="report_hide">إخفاء</string>
+    <string name="report_send">إرسال</string>
+    <string name="report_failed">تعذّر إرسال التقرير. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
+    <string name="report_rate_limited">تقارير كثيرة متتالية. حاول مرة أخرى بعد دقيقة.</string>
+    <string name="report_sent_title">تم إرسال التقرير</string>
+    <string name="report_sent_text">شكراً! إذا كان لديك بلاغ مفتوح على GitHub، فالصق هذا الرمز هناك ليتمكّن المطوّر من العثور على تقريرك.</string>
     <string name="log_clear">مسح السجلّ</string>
     <string name="log_copy_all">نسخ السجلّ</string>
     <string name="log_exit_code">رمز الخروج &#x2066;%1$d&#x2069;</string>

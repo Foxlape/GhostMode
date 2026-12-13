@@ -11,6 +11,7 @@ import com.ghostmode.app.data.RestartAdvice
 import com.ghostmode.app.data.RestartHint
 import com.ghostmode.app.shell.CommandResult
 import com.ghostmode.app.shell.ShellExecutor
+import com.ghostmode.app.support.BugReport
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -240,6 +241,29 @@ class GhostModeController(
             return DiagnosticsReport(slotReports, disabled.sorted())
         } finally {
             busyFlow.value = false
+            mutex.unlock()
+        }
+    }
+
+    /**
+     * Runs [BugReport.sources] for "Send report". Their output goes only into the report, never
+     * into the command log. `null` when neither Shizuku nor root is ready.
+     */
+    suspend fun collectReportSections(appPackage: String): List<BugReport.Section>? {
+        mutex.lock()
+        try {
+            if (!shell.awaitReady(readyTimeoutMs)) return null
+            return BugReport.sources(appPackage).map { source ->
+                val result = try {
+                    shell.execute(source.command)
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    CommandResult(source.command, "", error.message ?: error.javaClass.simpleName, EXIT_FAILURE)
+                }
+                BugReport.section(source, result.stdout, result.stderr)
+            }
+        } finally {
             mutex.unlock()
         }
     }

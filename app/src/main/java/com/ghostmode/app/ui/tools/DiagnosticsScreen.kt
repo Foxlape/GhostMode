@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.CallEnd
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.material.icons.outlined.Build
@@ -64,7 +65,7 @@ import com.ghostmode.app.ui.theme.LocalGhostColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DiagnosticsScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Unit) {
+fun DiagnosticsScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Unit, onOpenReport: () -> Unit) {
     val state by vm.diagnostics.collectAsStateWithLifecycle()
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     var confirmRepair by rememberSaveable { mutableStateOf(false) }
@@ -164,6 +165,11 @@ fun DiagnosticsScreen(vm: MainViewModel, onBack: () -> Unit, onOpenLog: () -> Un
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.log_title))
                 }
+            }
+            FilledTonalButton(onClick = onOpenReport, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.AutoMirrored.Outlined.Send, null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.report_action))
             }
         }
     }

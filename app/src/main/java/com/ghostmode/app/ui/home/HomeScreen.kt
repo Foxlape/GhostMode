@@ -94,7 +94,8 @@ fun HomeScreen(
     onOpenStats: () -> Unit,
     onEditSchedule: () -> Unit,
     onEditSim: () -> Unit,
-    onOpenUrl: (String) -> Unit
+    onOpenUrl: (String) -> Unit,
+    onOpenReport: () -> Unit
 ) {
     val isOn by vm.isOn.collectAsStateWithLifecycle()
     val isBusy by vm.isBusy.collectAsStateWithLifecycle()
@@ -209,13 +210,6 @@ fun HomeScreen(
                 content = if (volteForced) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer,
                 // No Restart button any more: with Samsung's IMS app left enabled (#36), a restart only lets calls back in.
                 actions = when {
-                    unbindBlocked -> {
-                        {
-                            TextButton(onClick = vm::retryWithoutRestart, enabled = hasBackend && !isBusy) {
-                                Text(stringResource(R.string.action_retry_without_restart))
-                            }
-                        }
-                    }
                     !volteForced -> {
                         {
                             TextButton(onClick = vm::confirmCallsBlocked) {
@@ -223,7 +217,17 @@ fun HomeScreen(
                             }
                         }
                     }
-                    else -> null
+                    else -> {
+                        {
+                            // Calls still come through here: a report shows why (#7).
+                            TextButton(onClick = onOpenReport) { Text(stringResource(R.string.report_action)) }
+                            if (unbindBlocked) {
+                                TextButton(onClick = vm::retryWithoutRestart, enabled = hasBackend && !isBusy) {
+                                    Text(stringResource(R.string.action_retry_without_restart))
+                                }
+                            }
+                        }
+                    }
                 }
             )
         }

@@ -24,6 +24,9 @@ import com.ghostmode.app.domain.FailureReason
 import com.ghostmode.app.domain.TurnOutcome
 import com.ghostmode.app.scheduling.ScheduleManager
 import com.ghostmode.app.scheduling.TimerManager
+import com.ghostmode.app.support.BugReport
+import com.ghostmode.app.support.ReportSender
+import com.ghostmode.app.support.SendResult
 import com.ghostmode.app.service.WorkProfileService
 import com.ghostmode.app.system.SimCard
 import com.ghostmode.app.system.SimCarriers
@@ -73,6 +76,19 @@ data class DiagnosticsUiState(
     val report: DiagnosticsReport? = null,
     val mobileData: MobileDataStatus? = null,
     val failed: Boolean = false
+)
+
+enum class ReportPhase { IDLE, COLLECTING, READY, SENDING, SENT }
+
+enum class ReportError { NONE, FAILED, RATE_LIMITED }
+
+/** "Send report": [text] is exactly what gets sent, shown to the user before they tap Send. */
+data class ReportUiState(
+    val phase: ReportPhase = ReportPhase.IDLE,
+    val text: String = "",
+    val systemLogsMissing: Boolean = false,
+    val reportId: String? = null,
+    val error: ReportError = ReportError.NONE
 )
 
 data class SystemStatus(
@@ -147,6 +163,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val diagnosticsFlow = MutableStateFlow(DiagnosticsUiState())
     val diagnostics: StateFlow<DiagnosticsUiState> = diagnosticsFlow.asStateFlow()
+
+    private val reportFlow = MutableStateFlow(ReportUiState())
+    val report: StateFlow<ReportUiState> = reportFlow.asStateFlow()
 
     private val systemStatusFlow = MutableStateFlow(SystemStatus())
     val systemStatus: StateFlow<SystemStatus> = systemStatusFlow.asStateFlow()
@@ -440,13 +459,57 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearLog() = state.clearLog()
 
-    fun logAsText(): String = (listOf(logHeader()) + logEntries.value.map { entry ->
+    fun logAsText(): String = logHeader() + "\n\n" + logBody()
+
+    private fun logBody(): String = logEntries.value.joinToString("\n\n") { entry ->
         buildString {
             append("$ ").append(entry.command).append("  [exit ").append(entry.exitCode).append(']')
             if (entry.stdout.isNotBlank()) append('\n').append(entry.stdout.trimEnd())
             if (entry.stderr.isNotBlank()) append('\n').append(entry.stderr.trimEnd())
         }
-    }).joinToString("\n\n")
+    }
+
+    // --- Send report ------------------------------------------------------------------------
+
+    /** Collects a fresh report each time the report screen opens, unless one is being collected or sent. */
+    fun prepareReport() {
+        val phase = reportFlow.value.phase
+        if (phase == ReportPhase.COLLECTING || phase == ReportPhase.SENDING) return
+        reportFlow.value = ReportUiState(phase = ReportPhase.COLLECTING)
+        viewModelScope.launch {
+            // Fresh diagnostics land in the command log, which the report includes.
+            controller.runDiagnostics()
+            val sections = controller.collectReportSections(getApplication<Application>().packageName)
+            val header = logHeader()
+            val body = logBody()
+            val text = withContext(Dispatchers.Default) { BugReport.assemble(header, body, sections) }
+            reportFlow.value = ReportUiState(phase = ReportPhase.READY, text = text, systemLogsMissing = sections == null)
+        }
+    }
+
+    fun sendReport(comment: String) {
+        val ready = reportFlow.value
+        if (ready.phase != ReportPhase.READY) return
+        reportFlow.value = ready.copy(phase = ReportPhase.SENDING, error = ReportError.NONE)
+        viewModelScope.launch {
+            val json = withContext(Dispatchers.Default) {
+                BugReport.requestJson(
+                    text = ready.text,
+                    comment = comment,
+                    versionName = com.ghostmode.app.BuildConfig.VERSION_NAME,
+                    versionCode = com.ghostmode.app.BuildConfig.VERSION_CODE,
+                    device = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}",
+                    sdk = android.os.Build.VERSION.SDK_INT,
+                    preset = activePresetId.value
+                )
+            }
+            reportFlow.value = when (val result = ReportSender.send(json)) {
+                is SendResult.Sent -> ready.copy(phase = ReportPhase.SENT, reportId = result.id, error = ReportError.NONE)
+                SendResult.RateLimited -> ready.copy(phase = ReportPhase.READY, error = ReportError.RATE_LIMITED)
+                SendResult.Failed -> ready.copy(phase = ReportPhase.READY, error = ReportError.FAILED)
+            }
+        }
+    }
 
     private fun logHeader(): String = listOf(
         "# Ghost Mode ${com.ghostmode.app.BuildConfig.VERSION_NAME} (${com.ghostmode.app.BuildConfig.VERSION_CODE})",
