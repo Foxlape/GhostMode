@@ -183,7 +183,8 @@ fun AlertCard(
     text: String,
     container: Color,
     content: Color,
-    actions: @Composable RowScope.() -> Unit = {}
+    // Null leaves out the button row, so a card without buttons has no empty gap at the bottom.
+    actions: (@Composable RowScope.() -> Unit)? = null
 ) {
     Surface(shape = MaterialTheme.shapes.large, color = container, contentColor = content, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -195,11 +196,13 @@ fun AlertCard(
                     Text(text, style = MaterialTheme.typography.bodyMedium, color = content.copy(alpha = 0.85f))
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                content = actions
-            )
+            if (actions != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    content = actions
+                )
+            }
         }
     }
 }
