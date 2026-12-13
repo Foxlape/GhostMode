@@ -289,7 +289,22 @@
     <!-- Журнал -->
     <string name="log_title">Журнал команд</string>
     <string name="log_empty">Команд пока не было</string>
-    <string name="log_privacy_note">Журналом можно спокойно делиться. Номера телефонов, IMEI, IMSI, ICCID, IP- и MAC-адреса и почта удаляются автоматически. Модель телефона, прошивка и оператор остаются: без них проблему не исправить. Журнал никуда не отправляется и покидает телефон, только если вы сами его скопируете.</string>
+    <string name="log_privacy_note">Журналом можно спокойно делиться. Номера телефонов, IMEI, IMSI, ICCID, IP- и MAC-адреса и почта удаляются автоматически. Модель телефона, прошивка и оператор остаются: без них проблему не исправить. Журнал покидает телефон, только если вы сами его скопируете или отправите отчёт.</string>
+    <string name="report_action">Отправить отчёт</string>
+    <string name="report_title">Отправить отчёт</string>
+    <string name="report_intro">Отправляет разработчику то, что нужно, чтобы понять, что пошло не так: журнал команд, диагностику, записи Android о недавних перезагрузках и сбоях и журналы телефона и IMS за последние минуты. Номера телефонов, IMEI, IMSI, ICCID, IP- и MAC-адреса и почта удаляются заранее. Пока вы не нажмёте «Отправить», ничего не покидает телефон, а через 90 дней отчёт удаляется.</string>
+    <string name="report_tip">Если звонки всё равно проходят, сначала позвоните себе, а сразу после этого звонка отправьте отчёт.</string>
+    <string name="report_collecting">Собираю журналы…</string>
+    <string name="report_no_shell">Shizuku или root не запущены, поэтому отправится только журнал команд.</string>
+    <string name="report_comment_label">Что случилось? (необязательно)</string>
+    <string name="report_size">Размер: %1$s</string>
+    <string name="report_show">Показать, что отправится</string>
+    <string name="report_hide">Скрыть</string>
+    <string name="report_send">Отправить</string>
+    <string name="report_failed">Не удалось отправить отчёт. Проверьте интернет и попробуйте ещё раз.</string>
+    <string name="report_rate_limited">Слишком много отчётов подряд. Попробуйте через минуту.</string>
+    <string name="report_sent_title">Отчёт отправлен</string>
+    <string name="report_sent_text">Спасибо! Если у вас открыт issue на GitHub, вставьте туда этот код, чтобы разработчик нашёл ваш отчёт.</string>
     <string name="log_clear">Очистить журнал</string>
     <string name="log_copy_all">Скопировать журнал</string>
     <string name="log_exit_code">код %1$d</string>

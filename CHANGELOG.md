@@ -6,6 +6,14 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+### Added
+
+- **Send report.** Diagnostics, and the card that says calls may still come through, now have a "Send report" button.
+  It sends the developer the command log, diagnostics, Android's records of recent restarts and system crashes, and
+  the phone and IMS logs from the last few minutes, cleaned by the same filter as the log. Nothing is sent until you
+  tap Send, you can read the whole report first, and you get a code to paste into your GitHub issue. Reports are kept
+  for 90 days. The server that receives them is in [`server/report-worker`](server/report-worker).
+
 ## [0.3.7] — 2026-12-13
 
 ### Added

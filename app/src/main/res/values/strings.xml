@@ -297,7 +297,22 @@
     <!-- Log -->
     <string name="log_title">Command log</string>
     <string name="log_empty">No commands yet</string>
-    <string name="log_privacy_note">Safe to share. Phone numbers, IMEI, IMSI, ICCID, IP and MAC addresses and emails are removed automatically. Your phone model, firmware and carrier stay in the log because fixes depend on them. Nothing is sent anywhere: the log leaves your phone only if you copy it yourself.</string>
+    <string name="log_privacy_note">Safe to share. Phone numbers, IMEI, IMSI, ICCID, IP and MAC addresses and emails are removed automatically. Your phone model, firmware and carrier stay in the log because fixes depend on them. The log leaves your phone only if you copy it or send a report yourself.</string>
+    <string name="report_action">Send report</string>
+    <string name="report_title">Send a report</string>
+    <string name="report_intro">Sends the developer what\'s needed to see what went wrong: the command log, diagnostics, Android\'s records of recent restarts and crashes, and the phone and IMS logs from the last few minutes. Phone numbers, IMEI, IMSI, ICCID, IP and MAC addresses and emails are removed first. Nothing leaves your phone until you tap Send, and reports are deleted after 90 days.</string>
+    <string name="report_tip">If calls still come through, call yourself first and send the report right after that call.</string>
+    <string name="report_collecting">Collecting logs…</string>
+    <string name="report_no_shell">Shizuku or root isn\'t running, so only the command log will be sent.</string>
+    <string name="report_comment_label">What happened? (optional)</string>
+    <string name="report_size">Size: %1$s</string>
+    <string name="report_show">Show what\'s sent</string>
+    <string name="report_hide">Hide</string>
+    <string name="report_send">Send</string>
+    <string name="report_failed">Couldn\'t send the report. Check your internet connection and try again.</string>
+    <string name="report_rate_limited">Too many reports in a row. Try again in a minute.</string>
+    <string name="report_sent_title">Report sent</string>
+    <string name="report_sent_text">Thanks! If you have an issue open on GitHub, paste this code there so the developer can find your report.</string>
     <string name="log_clear">Clear log</string>
     <string name="log_copy_all">Copy log</string>
     <string name="log_exit_code">exit %1$d</string>

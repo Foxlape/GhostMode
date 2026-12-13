@@ -288,7 +288,22 @@
     <!-- Log -->
     <string name="log_title">Registro de comandos</string>
     <string name="log_empty">Nenhum comando ainda</string>
-    <string name="log_privacy_note">Pode compartilhar. Números de telefone, IMEI, IMSI, ICCID, endereços IP e MAC e e-mails são removidos automaticamente. O modelo do telefone, o sistema e a operadora continuam no registro porque as correções dependem deles. Nada é enviado para lugar nenhum: o registro só sai do seu telefone se você mesmo copiá-lo.</string>
+    <string name="log_privacy_note">Pode compartilhar. Números de telefone, IMEI, IMSI, ICCID, endereços IP e MAC e e-mails são removidos automaticamente. O modelo do telefone, o sistema e a operadora continuam no registro porque as correções dependem deles. O registro só sai do seu telefone se você mesmo copiá-lo ou enviar um relatório.</string>
+    <string name="report_action">Enviar relatório</string>
+    <string name="report_title">Enviar relatório</string>
+    <string name="report_intro">Envia ao desenvolvedor o necessário para entender o que deu errado: o registro de comandos, o diagnóstico, os registros do Android sobre reinícios e falhas recentes e os logs do telefone e do IMS dos últimos minutos. Números de telefone, IMEI, IMSI, ICCID, endereços IP e MAC e e-mails são removidos antes. Nada sai do seu telefone até você tocar em Enviar, e os relatórios são apagados depois de 90 dias.</string>
+    <string name="report_tip">Se as chamadas ainda chegam, ligue para você mesmo primeiro e envie o relatório logo depois dessa chamada.</string>
+    <string name="report_collecting">Coletando registros…</string>
+    <string name="report_no_shell">O Shizuku ou o root não está em execução, então só o registro de comandos será enviado.</string>
+    <string name="report_comment_label">O que aconteceu? (opcional)</string>
+    <string name="report_size">Tamanho: %1$s</string>
+    <string name="report_show">Ver o que será enviado</string>
+    <string name="report_hide">Ocultar</string>
+    <string name="report_send">Enviar</string>
+    <string name="report_failed">Não foi possível enviar o relatório. Verifique sua conexão com a internet e tente de novo.</string>
+    <string name="report_rate_limited">Muitos relatórios seguidos. Tente de novo em um minuto.</string>
+    <string name="report_sent_title">Relatório enviado</string>
+    <string name="report_sent_text">Obrigado! Se você tem uma issue aberta no GitHub, cole este código lá para o desenvolvedor encontrar seu relatório.</string>
     <string name="log_clear">Limpar registro</string>
     <string name="log_copy_all">Copiar registro</string>
     <string name="log_exit_code">saída %1$d</string>

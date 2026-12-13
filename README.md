@@ -43,7 +43,7 @@ No airplane mode, no call-blocking rules.
 - **Reboot-aware**: re-applies itself after a restart when root / Sui is available, otherwise shows a notification.
 - **Diagnostics** per SIM, a full **command log** and **statistics**.
 - Material You design, dark and light themes, English, Russian, Simplified Chinese, Brazilian Portuguese, Arabic, Turkish and Polish.
-- No ads, no trackers, no analytics. No network access unless you enable the optional update check.
+- No ads, no trackers, no analytics. No network access unless you enable the optional update check or send a report.
 
 ## Requirements
 
@@ -152,8 +152,14 @@ Original values of `settings put` keys and packages disabled with `pm disable-us
 
 ## Privacy
 
-Ghost Mode has no accounts, analytics or ads, and it never sends your data anywhere. The only network request is the
-optional update check against GitHub.
+Ghost Mode has no accounts, analytics or ads, and it sends nothing on its own. It goes online only for the optional
+update check against GitHub and when you tap **Send report**.
+
+**Send report** (Diagnostics) sends the command log, diagnostics, Android's records of recent restarts and system
+crashes, and the phone and IMS logs from the last few minutes, cleaned by the same filter as the log below. You can read
+the whole report before sending it. It goes to a small Cloudflare Worker whose code is in
+[`server/report-worker`](server/report-worker): it keeps the report for 90 days, does not store your IP address, and
+only the developer can read it.
 
 **Logs are safe to share.** The command log stays on your phone, in memory, until you copy it yourself. Before anything
 reaches the log, the app removes phone numbers, IMEI, IMSI, ICCID, IP and MAC addresses and emails. Diagnostic commands
@@ -186,6 +192,7 @@ app/src/main/java/com/ghostmode/app/
 ├── data/              presets, persisted state, applied-state snapshot, statistics
 ├── domain/            GhostModeController (apply / restore / diagnostics), network masks
 ├── shell/             root and Shizuku executors, Shizuku user service
+├── support/           log filter, update check, "Send report"
 ├── system/            GhostActions: entry point for every mode change
 ├── scheduling/        schedule windows and timer alarms, boot handling
 ├── automation/        broadcasts from Tasker, Automate, MacroDroid, adb
@@ -193,6 +200,7 @@ app/src/main/java/com/ghostmode/app/
 ├── tile/, widget/     Quick Settings tile, home screen widget
 └── ui/                Jetpack Compose UI (home, presets, settings, tools)
 fastlane/metadata/     store listing texts and screenshots (F-Droid / IzzyOnDroid)
+server/report-worker/  Cloudflare Worker that receives "Send report"
 ```
 
 </details>

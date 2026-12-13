@@ -287,7 +287,22 @@
     <!-- Log -->
     <string name="log_title">Komut günlüğü</string>
     <string name="log_empty">Henüz komut yok</string>
-    <string name="log_privacy_note">Paylaşmak güvenlidir. Telefon numaraları, IMEI, IMSI, ICCID, IP ve MAC adresleri ile e-postalar otomatik olarak kaldırılır. Telefon modeliniz, yazılımınız ve operatörünüz günlükte kalır, çünkü düzeltmeler bunlara bağlıdır. Hiçbir şey hiçbir yere gönderilmez: günlük telefonunuzdan yalnızca siz kopyalarsanız çıkar.</string>
+    <string name="log_privacy_note">Paylaşmak güvenlidir. Telefon numaraları, IMEI, IMSI, ICCID, IP ve MAC adresleri ile e-postalar otomatik olarak kaldırılır. Telefon modeliniz, yazılımınız ve operatörünüz günlükte kalır, çünkü düzeltmeler bunlara bağlıdır. Günlük telefonunuzdan yalnızca siz kopyalarsanız veya rapor gönderirseniz çıkar.</string>
+    <string name="report_action">Rapor gönder</string>
+    <string name="report_title">Rapor gönder</string>
+    <string name="report_intro">Neyin ters gittiğini anlamak için gerekenleri geliştiriciye gönderir: komut günlüğü, tanılama sonuçları, Android\'in son yeniden başlatma ve çökme kayıtları ile son birkaç dakikanın telefon ve IMS günlükleri. Telefon numaraları, IMEI, IMSI, ICCID, IP ve MAC adresleri ile e-postalar önce kaldırılır. Gönder\'e dokunana kadar hiçbir şey telefonunuzdan çıkmaz ve raporlar 90 gün sonra silinir.</string>
+    <string name="report_tip">Aramalar hâlâ geliyorsa önce kendinizi arayın, ardından raporu hemen gönderin.</string>
+    <string name="report_collecting">Günlükler toplanıyor…</string>
+    <string name="report_no_shell">Shizuku veya root çalışmıyor, bu yüzden yalnızca komut günlüğü gönderilecek.</string>
+    <string name="report_comment_label">Ne oldu? (isteğe bağlı)</string>
+    <string name="report_size">Boyut: %1$s</string>
+    <string name="report_show">Gönderilecekleri göster</string>
+    <string name="report_hide">Gizle</string>
+    <string name="report_send">Gönder</string>
+    <string name="report_failed">Rapor gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="report_rate_limited">Arka arkaya çok fazla rapor gönderildi. Bir dakika sonra tekrar deneyin.</string>
+    <string name="report_sent_title">Rapor gönderildi</string>
+    <string name="report_sent_text">Teşekkürler! GitHub\'da açık bir sorununuz varsa geliştiricinin raporunuzu bulabilmesi için bu kodu oraya yapıştırın.</string>
     <string name="log_clear">Günlüğü temizle</string>
     <string name="log_copy_all">Günlüğü kopyala</string>
     <string name="log_exit_code">çıkış %1$d</string>
