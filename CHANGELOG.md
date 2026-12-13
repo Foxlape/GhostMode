@@ -6,6 +6,8 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+## [0.3.7] — 2026-12-13
+
 ### Added
 
 - **Ghost Mode can start Shizuku by itself.** With [thedjchi's Shizuku](https://github.com/thedjchi/Shizuku) and
@@ -496,6 +498,7 @@ First public release: Shizuku and root backends, presets for Pixel / AOSP, Xiaom
 Android 9–11, custom presets with JSON import/export, Quick Settings tile, home screen widget, daily schedule,
 usage statistics, English and Russian UI.
 
+[0.3.7]: https://github.com/Foxlape/GhostMode/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/Foxlape/GhostMode/compare/v0.3.5...v0.3.6
 [0.3.5]: https://github.com/Foxlape/GhostMode/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/Foxlape/GhostMode/compare/v0.3.3...v0.3.4

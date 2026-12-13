@@ -42,7 +42,7 @@ No airplane mode, no call-blocking rules.
 - **Automation**: Tasker, Automate, MacroDroid or `adb` can turn the mode on and off, see [Automation](#automation).
 - **Reboot-aware**: re-applies itself after a restart when root / Sui is available, otherwise shows a notification.
 - **Diagnostics** per SIM, a full **command log** and **statistics**.
-- Material You design, dark and light themes, English, Russian, Simplified Chinese and Brazilian Portuguese.
+- Material You design, dark and light themes, English, Russian, Simplified Chinese, Brazilian Portuguese, Arabic, Turkish and Polish.
 - No ads, no trackers, no analytics. No network access unless you enable the optional update check.
 
 ## Requirements
@@ -123,7 +123,7 @@ Presets are lists of shell commands executed through Shizuku or `su`. The built-
 | **Universal** | Any Android 12+ (default) | Disables the IMS service the phone actually uses (detected at runtime) |
 | **Stock Android / Pixel** | Pixel, Motorola, Nothing, near-stock | IMS off + LTE only |
 | **Xiaomi HyperOS / MIUI** | Xiaomi, Redmi, POCO | Same as stock |
-| **Samsung One UI** | Galaxy S / A / Z | VoLTE switches, `preferred_network_mode` for all subscriptions, Samsung IMS packages |
+| **Samsung One UI** | Galaxy S / A / Z | VoLTE switches, `preferred_network_mode` for all subscriptions; never disables Samsung's IMS app |
 | **OnePlus / OxygenOS** | OnePlus 8–13 | Qualcomm / MediaTek IMS packages |
 | **vivo / iQOO** | OriginOS, Funtouch OS | Same as OnePlus |
 | **Android 9–11** | Phones without the Android 12 commands | `preferred_network_mode` + airplane-mode toggle |
@@ -143,11 +143,10 @@ Original values of `settings put` keys and packages disabled with `pm disable-us
 
 - **SMS** may be delayed until the mode is off on carriers that deliver SMS over IMS.
 - **Call forwarding** "when unreachable" sends callers to voicemail instead.
-- On Samsung, carriers that require VoLTE (such as Jio or US carriers) turn it back on, and Samsung's IMS service keeps
-  running until the phone restarts. Ghost Mode first tries to unbind it from telephony (experimental). If that isn't
-  possible, the home screen shows a Restart button: after the restart the mode stays on and the service doesn't start
-  again. Without root, start Shizuku again after the restart. If the phone restarts while the service is unbound, Ghost
-  Mode asks whether you restarted it yourself and stops unbinding on that phone if it restarted by itself.
+- On Samsung, carriers that require VoLTE (such as Jio or US carriers) turn it back on. Ghost Mode then unbinds
+  Samsung's IMS service from telephony until the next restart (experimental). If the phone restarts by itself while
+  the service is unbound, Ghost Mode asks whether you restarted it and stops unbinding on that phone; calls may then
+  come through there. Ghost Mode never disables Samsung's IMS app: on some phones that led to restart loops.
 - Commands differ between firmware versions. If a preset does not work, send the diagnostics and command log.
 - Use the app only on your own device and in line with local regulations.
 
