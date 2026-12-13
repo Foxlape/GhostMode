@@ -63,6 +63,13 @@ object BuiltInPresets {
 
     const val SAMSUNG_IMS_PACKAGE = "com.sec.imsservice"
     const val SAMSUNG_IMS_PACKAGE_NEW = "com.samsung.android.imsservice"
+
+    /**
+     * Never disabled (#36, #7). With Samsung's IMS app disabled a Galaxy S23 Ultra restarted in a
+     * loop and a Galaxy Z Fold restarted on every incoming call, and the disabled state outlives the
+     * restart while Shizuku access does not, so the app couldn't even undo it.
+     */
+    val SAMSUNG_IMS_PACKAGES = setOf(SAMSUNG_IMS_PACKAGE, SAMSUNG_IMS_PACKAGE_NEW)
     const val QUALCOMM_IMS_PACKAGE = "org.codeaurora.ims"
     const val MEDIATEK_IMS_PACKAGE = "com.mediatek.ims"
 
@@ -147,10 +154,7 @@ object BuiltInPresets {
             preferredNetworkMode("", NETWORK_MODE_LTE_ONLY),
             preferredNetworkMode("1", NETWORK_MODE_LTE_ONLY),
             preferredNetworkMode("2", NETWORK_MODE_LTE_ONLY),
-            "$PM_DISABLE_USER $SAMSUNG_IMS_PACKAGE$IGNORE_FAILURE",
-            "$PM_DISABLE_USER $SAMSUNG_IMS_PACKAGE_NEW$IGNORE_FAILURE",
-            // Newer One UI releases may bind IMS from a differently named package.
-            "$PM_DISABLE_USER $IMS_PACKAGES_PLACEHOLDER$IGNORE_FAILURE",
+            // No `pm disable-user` of the IMS app here: see SAMSUNG_IMS_PACKAGES.
             "settings put global volte_vt_enabled 0",
             "settings put global enhanced_4g_mode_enabled 0"
         ),

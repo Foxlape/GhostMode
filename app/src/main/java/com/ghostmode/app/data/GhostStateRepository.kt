@@ -313,13 +313,6 @@ class GhostStateRepository(
         ImsUnbindPolicy.fromStorage(store.getString(KEY_IMS_UNBIND_POLICY))
             ?: if (store.getBoolean(KEY_IMS_UNBIND_BLOCKED_LEGACY, false)) ImsUnbindPolicy.ASK else ImsUnbindPolicy.ALLOWED
 
-    /** The boot in which the user tapped Restart, so that restart is not mistaken for a crash. */
-    fun restartRequestedAtBoot(): Int = store.getInt(KEY_RESTART_REQUESTED_AT_BOOT, AppliedSnapshot.BOOT_COUNT_UNKNOWN)
-
-    fun setRestartRequestedAtBoot(bootCount: Int) {
-        store.edit { putInt(KEY_RESTART_REQUESTED_AT_BOOT, bootCount) }
-    }
-
     fun setRestartAdvice(advice: RestartAdvice) {
         restartAdviceFlow.value = advice
         store.edit {
@@ -446,7 +439,6 @@ class GhostStateRepository(
         private const val KEY_IMS_UNBOUND_AT_BOOT = "ims_unbound_at_boot"
         private const val KEY_IMS_UNBIND_BLOCKED_LEGACY = "ims_unbind_blocked"
         private const val KEY_IMS_UNBIND_POLICY = "ims_unbind_policy"
-        private const val KEY_RESTART_REQUESTED_AT_BOOT = "restart_requested_at_boot"
         private const val KEY_RESTART_HINT = "restart_hint"
         private const val KEY_RESTART_HINT_BOOT = "restart_hint_boot"
         private const val KEY_CALLS_CONFIRMED_BLOCKED = "calls_confirmed_blocked"

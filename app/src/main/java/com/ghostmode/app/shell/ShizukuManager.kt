@@ -221,7 +221,10 @@ open class ShizukuManager(
             awaiter = connectionAwaiter ?: CompletableDeferred<IUserService>().also { connectionAwaiter = it }
         }
         if (shizukuVersion() < MIN_SHIZUKU_VERSION) throw IllegalStateException(ERROR_UNSUPPORTED_VERSION)
-        bindUserServiceIfNeeded()
+        if (!bindUserServiceIfNeeded()) {
+            synchronized(connectionLock) { if (connectionAwaiter === awaiter) connectionAwaiter = null }
+            return null
+        }
         return withTimeoutOrNull(bindTimeoutMs) { awaiter.await() }
             ?: synchronized(connectionLock) {
                 if (connectionAwaiter === awaiter) connectionAwaiter = null
@@ -231,13 +234,22 @@ open class ShizukuManager(
             }
     }
 
-    private fun bindUserServiceIfNeeded() {
+    /** False when the Shizuku server refused the user service, so commands should run directly. */
+    private fun bindUserServiceIfNeeded(): Boolean {
         synchronized(connectionLock) {
-            if (isUserServiceBound) return
+            if (isUserServiceBound) return true
             isUserServiceBound = true
         }
         try {
             bindUserService()
+            return true
+        } catch (_: IllegalArgumentException) {
+            // Some Shizuku forks check the user service arguments and refuse them outright (#41).
+            synchronized(connectionLock) {
+                isUserServiceBound = false
+                userServiceUnavailable = true
+            }
+            return false
         } catch (error: RuntimeException) {
             synchronized(connectionLock) { isUserServiceBound = false }
             throw IllegalStateException(error.message ?: ERROR_NOT_READY, error)
@@ -314,7 +326,8 @@ open class ShizukuManager(
     }
 
     companion object {
-        const val USER_SERVICE_TAG = "ghost-service"
+        /** Letters, digits, '_' and '.' only: OmniShizuku refuses anything else (#41). */
+        const val USER_SERVICE_TAG = "ghost_service"
         const val PROCESS_NAME_SUFFIX = "service"
         const val PERMISSION_REQUEST_CODE = 101
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
@@ -324,7 +337,8 @@ open class ShizukuManager(
         const val SHIZUKU_RELEASES_URL = "https://github.com/RikkaApps/Shizuku/releases/latest"
         const val SHIZUKU_SITE_URL = "https://shizuku.rikka.app/download/"
         const val NIGHTZUKU_PACKAGE = "kerneldroid.nightzuku"
-        val SHIZUKU_PACKAGES = listOf(SHIZUKU_PACKAGE, "rikka.sui", NIGHTZUKU_PACKAGE)
+        const val OMNISHIZUKU_PACKAGE = "com.krishna.omnishizuku"
+        val SHIZUKU_PACKAGES = listOf(SHIZUKU_PACKAGE, "rikka.sui", NIGHTZUKU_PACKAGE, OMNISHIZUKU_PACKAGE)
         const val MIN_SHIZUKU_VERSION = 11
 
         /** A working user service connects in a second or two; past this, commands run directly. */

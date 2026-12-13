@@ -200,11 +200,18 @@ class GhostStateRepositoryTest {
         val store = InMemoryStore()
         val repo = GhostStateRepository(store)
 
-        repo.setRestartAdvice(RestartAdvice(RestartHint.NEEDED, 3))
-        assertEquals(RestartAdvice(RestartHint.NEEDED, 3), GhostStateRepository(store).restartAdvice.value)
+        repo.setRestartAdvice(RestartAdvice(RestartHint.VOLTE_FORCED, 3))
+        assertEquals(RestartAdvice(RestartHint.VOLTE_FORCED, 3), GhostStateRepository(store).restartAdvice.value)
 
         repo.markOff()
         assertEquals(RestartAdvice.NONE, GhostStateRepository(store).restartAdvice.value)
+    }
+
+    @Test
+    fun restartHint_storedByOlderVersions_isStillRead() {
+        // 0.3.6 and earlier stored "NEEDED" for what is now VOLTE_FORCED (#36).
+        assertEquals(RestartHint.VOLTE_FORCED, RestartHint.fromStorage("NEEDED"))
+        assertEquals(RestartHint.NONE, RestartHint.fromStorage(null))
     }
 
     @Test

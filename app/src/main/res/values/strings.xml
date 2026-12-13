@@ -142,7 +142,7 @@
     <string name="preset_xiaomi_title">Xiaomi HyperOS / MIUI</string>
     <string name="preset_xiaomi_desc">Same commands as Stock. The hidden network menu is locked on HyperOS, but telephony shell commands still work.</string>
     <string name="preset_samsung_title">Samsung One UI</string>
-    <string name="preset_samsung_desc">Turns off VoLTE, video calls and Wi-Fi Calling with Samsung\'s own switches, locks the network to LTE and disables Samsung IMS packages. On carriers that require VoLTE (such as Jio) the phone may need a restart, which Ghost Mode offers on the home screen.</string>
+    <string name="preset_samsung_desc">Turns off VoLTE, video calls and Wi-Fi Calling with Samsung\'s own switches and locks the network to LTE. On carriers that require VoLTE (such as Jio) Ghost Mode also unbinds Samsung\'s IMS service until the next restart. It never disables the IMS app: on some Samsung phones that caused restarts.</string>
     <string name="preset_oneplus_title">OnePlus / OxygenOS</string>
     <string name="preset_oneplus_desc">AOSP commands plus disabling the Qualcomm (org.codeaurora.ims) or MediaTek (com.mediatek.ims) IMS service. Confirmed on OnePlus 13.</string>
     <string name="preset_vivo_title">vivo / iQOO</string>
@@ -174,26 +174,21 @@
     <string name="message_no_preset">The selected preset was not found.</string>
     <string name="message_all_failed">Commands failed — nothing was changed.</string>
     <string name="message_partial_on">Ghost Mode is on, but some commands failed.</string>
-    <string name="message_volte_forced">Ghost Mode is on, but your carrier keeps VoLTE on, so calls may still come through until the phone restarts.</string>
-    <string name="alert_restart_title">Restart to finish</string>
-    <string name="alert_restart_text">Your carrier keeps VoLTE on, and Samsung\'s IMS service keeps running until the phone restarts, so calls may still come through. After a restart Ghost Mode stays on and the service doesn\'t start again.</string>
-    <string name="alert_restart_blocked_text">Your carrier keeps VoLTE on, so calls may come through until the phone restarts. The no-restart method is off on this phone because you said it once restarted by itself while that method was in use. If that\'s not what happened, tap “Try again”.</string>
-    <string name="alert_restart_blocked_for_good_text">Your carrier keeps VoLTE on, so calls may come through until the phone restarts. This phone restarted by itself twice while Ghost Mode was blocking calls without a restart, so here it needs a restart instead.</string>
+    <string name="message_volte_forced">Ghost Mode is on, but your carrier keeps VoLTE on, so calls may still come through.</string>
+    <string name="alert_volte_forced_title">Calls may still come through</string>
+    <string name="alert_volte_forced_text">Your carrier keeps VoLTE on, and Samsung\'s IMS service is still bound, so calls may come through over VoLTE.</string>
+    <string name="alert_volte_forced_blocked_text">Your carrier keeps VoLTE on, so calls may come through. Ghost Mode no longer unbinds Samsung\'s IMS service on this phone because you said it once restarted by itself while unbound. If that\'s not what happened, tap “Try again”.</string>
+    <string name="alert_volte_forced_blocked_for_good_text">Your carrier keeps VoLTE on, so calls may come through. This phone restarted by itself twice with Samsung\'s IMS service unbound, so Ghost Mode no longer unbinds it here.</string>
     <string name="alert_check_calls_title">Check that calls are blocked</string>
-    <string name="alert_check_calls_text">Your carrier keeps VoLTE on, so Ghost Mode unbound Samsung\'s IMS service to avoid a restart. Call yourself from another phone with Wi-Fi off. If it still rings, restart. If it doesn\'t, tap “Calls are blocked” and this won\'t be shown again.</string>
-    <string name="action_restart">Restart</string>
+    <string name="alert_check_calls_text">Your carrier keeps VoLTE on, so Ghost Mode unbound Samsung\'s IMS service until the next restart. Call yourself from another phone with Wi-Fi off. If it doesn\'t ring, tap “Calls are blocked” and this won\'t be shown again.</string>
     <string name="action_calls_blocked">Calls are blocked</string>
     <string name="action_retry_without_restart">Try again</string>
-    <string name="restart_dialog_title">Restart the phone?</string>
-    <string name="restart_dialog_text">Ghost Mode stays on after the restart.</string>
-    <string name="restart_dialog_shizuku">Shizuku stops when the phone restarts. Start it again afterwards, otherwise Ghost Mode can\'t turn off.</string>
     <string name="alert_reboot_question_title">Did you restart the phone?</string>
-    <string name="alert_reboot_question_text">The phone restarted while Ghost Mode was blocking calls without a restart. If it restarted by itself, that method may have caused it, and on this phone Ghost Mode will ask for a restart instead.</string>
+    <string name="alert_reboot_question_text">The phone restarted while Samsung\'s IMS service was unbound. If it restarted by itself, the unbinding may have caused it, and Ghost Mode will stop doing it on this phone.</string>
     <string name="action_restarted_by_itself">No, by itself</string>
     <string name="action_restarted_by_me">Yes, I did</string>
-    <string name="message_restart_failed">Couldn\'t restart the phone. Restart it yourself: Ghost Mode stays on.</string>
-    <string name="notification_restart_title">Restart to finish Ghost Mode</string>
-    <string name="notification_restart_text">Your carrier keeps VoLTE on, so calls may come through until the phone restarts.</string>
+    <string name="notification_volte_forced_title">Ghost Mode is on, but calls may come through</string>
+    <string name="notification_volte_forced_text">Your carrier keeps VoLTE on.</string>
     <string name="message_ims_still_active">Ghost Mode is on, but the IMS service could not be disabled: calls over VoLTE / Wi-Fi Calling may still come through. Check the command log or try root.</string>
     <string name="message_partial_off">Ghost Mode is off, but some restore commands failed.</string>
     <string name="restore_pending_title">Some settings weren\'t restored</string>
@@ -257,11 +252,13 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="language_system">System default</string>
-    <string name="language_english" translatable="false">English</string>
-    <string name="language_russian" translatable="false">Русский</string>
-    <string name="language_chinese_simplified" translatable="false">简体中文</string>
-    <string name="language_portuguese_brazil" translatable="false">Português (Brasil)</string>
     <string name="language_arabic" translatable="false">العربية</string>
+    <string name="language_chinese_simplified" translatable="false">简体中文</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_polish" translatable="false">Polski</string>
+    <string name="language_portuguese_brazil" translatable="false">Português (Brasil)</string>
+    <string name="language_russian" translatable="false">Русский</string>
+    <string name="language_turkish" translatable="false">Türkçe</string>
     <string name="update_idle">Tap to check GitHub for a newer version</string>
     <string name="update_checking">Checking…</string>
     <string name="update_up_to_date">You have the latest version</string>

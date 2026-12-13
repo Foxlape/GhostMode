@@ -19,18 +19,25 @@ enum class ImsUnbindPolicy {
     }
 }
 
-/** What the home screen suggests after turning on on Samsung; only valid until the phone restarts. */
+/** What the home screen tells after turning on on Samsung; only valid until the phone restarts. */
 enum class RestartHint {
     NONE,
 
-    /** The IMS service keeps running until a restart, so calls may come through. */
-    NEEDED,
+    /**
+     * The carrier keeps VoLTE on and Samsung's IMS service stays bound, so calls may come through.
+     * Nothing more is tried: a restart doesn't help since the IMS app is no longer disabled (#36).
+     */
+    VOLTE_FORCED,
 
     /** The IMS service was unbound instead of restarting; the user should check with a call. */
     CHECK_CALLS;
 
     companion object {
-        fun fromStorage(value: String?): RestartHint = entries.firstOrNull { it.name == value } ?: NONE
+        fun fromStorage(value: String?): RestartHint =
+            if (value == LEGACY_NEEDED) VOLTE_FORCED else entries.firstOrNull { it.name == value } ?: NONE
+
+        /** Stored by 0.3.6 and earlier, when a restart with the IMS app disabled was the way out. */
+        private const val LEGACY_NEEDED = "NEEDED"
     }
 }
 

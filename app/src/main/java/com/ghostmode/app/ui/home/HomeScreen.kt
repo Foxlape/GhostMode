@@ -45,7 +45,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.AssistChip
 import androidx.compose.runtime.Composable
@@ -104,7 +103,6 @@ fun HomeScreen(
     val needsReapply by vm.needsReapply.collectAsStateWithLifecycle()
     val restartHint by vm.restartHint.collectAsStateWithLifecycle()
     val imsUnbindPolicy by vm.imsUnbindPolicy.collectAsStateWithLifecycle()
-    var confirmRestart by rememberSaveable { mutableStateOf(false) }
     val sinceMs by vm.isOnSinceMs.collectAsStateWithLifecycle()
     val presets by vm.presets.collectAsStateWithLifecycle()
     val activePresetId by vm.activePresetId.collectAsStateWithLifecycle()
@@ -191,60 +189,41 @@ fun HomeScreen(
         }
 
         if (restartHint != RestartHint.NONE && !needsReapply) {
-            val needed = restartHint == RestartHint.NEEDED
+            val volteForced = restartHint == RestartHint.VOLTE_FORCED
             // The user once answered "by itself" (#7): offer to take that back.
-            val unbindBlocked = needed && imsUnbindPolicy == ImsUnbindPolicy.BLOCKED
+            val unbindBlocked = volteForced && imsUnbindPolicy == ImsUnbindPolicy.BLOCKED
             // It restarted by itself again after "Try again": say so, and don't offer it any more.
-            val unbindBlockedForGood = needed && imsUnbindPolicy == ImsUnbindPolicy.BLOCKED_FOR_GOOD
+            val unbindBlockedForGood = volteForced && imsUnbindPolicy == ImsUnbindPolicy.BLOCKED_FOR_GOOD
             AlertCard(
-                icon = if (needed) Icons.Outlined.RestartAlt else Icons.Outlined.Call,
-                title = stringResource(if (needed) R.string.alert_restart_title else R.string.alert_check_calls_title),
+                icon = Icons.Outlined.Call,
+                title = stringResource(if (volteForced) R.string.alert_volte_forced_title else R.string.alert_check_calls_title),
                 text = stringResource(
                     when {
-                        unbindBlockedForGood -> R.string.alert_restart_blocked_for_good_text
-                        unbindBlocked -> R.string.alert_restart_blocked_text
-                        needed -> R.string.alert_restart_text
+                        unbindBlockedForGood -> R.string.alert_volte_forced_blocked_for_good_text
+                        unbindBlocked -> R.string.alert_volte_forced_blocked_text
+                        volteForced -> R.string.alert_volte_forced_text
                         else -> R.string.alert_check_calls_text
                     }
                 ),
-                container = if (needed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
-                content = if (needed) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer
-            ) {
-                if (needed) {
-                    if (unbindBlocked) {
-                        TextButton(onClick = vm::retryWithoutRestart, enabled = hasBackend && !isBusy) {
-                            Text(stringResource(R.string.action_retry_without_restart))
+                container = if (volteForced) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer,
+                content = if (volteForced) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer,
+                // No Restart button any more: with Samsung's IMS app left enabled (#36), a restart only lets calls back in.
+                actions = when {
+                    unbindBlocked -> {
+                        {
+                            TextButton(onClick = vm::retryWithoutRestart, enabled = hasBackend && !isBusy) {
+                                Text(stringResource(R.string.action_retry_without_restart))
+                            }
                         }
                     }
-                    Button(onClick = { confirmRestart = true }, enabled = hasBackend && !isBusy) {
-                        Text(stringResource(R.string.action_restart))
+                    !volteForced -> {
+                        {
+                            TextButton(onClick = vm::confirmCallsBlocked) {
+                                Text(stringResource(R.string.action_calls_blocked))
+                            }
+                        }
                     }
-                } else {
-                    TextButton(onClick = vm::confirmCallsBlocked) {
-                        Text(stringResource(R.string.action_calls_blocked))
-                    }
-                    FilledTonalButton(onClick = { confirmRestart = true }, enabled = hasBackend && !isBusy) {
-                        Text(stringResource(R.string.action_restart))
-                    }
-                }
-            }
-        }
-
-        if (confirmRestart) {
-            val text = stringResource(R.string.restart_dialog_text)
-            val shizukuNote = stringResource(R.string.restart_dialog_shizuku)
-            AlertDialog(
-                onDismissRequest = { confirmRestart = false },
-                title = { Text(stringResource(R.string.restart_dialog_title)) },
-                text = { Text(if (backend == ShellBackend.SHIZUKU) "$text\n\n$shizukuNote" else text) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        confirmRestart = false
-                        vm.restartPhone()
-                    }) { Text(stringResource(R.string.action_restart)) }
-                },
-                dismissButton = {
-                    TextButton(onClick = { confirmRestart = false }) { Text(stringResource(R.string.action_cancel)) }
+                    else -> null
                 }
             )
         }
