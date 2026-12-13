@@ -88,9 +88,9 @@ class ScreenshotTest {
     @Test fun schedule_dark_zh() = shot("schedule_dark", "zh-rCN", dark = true, on = false, pages = listOf(Page.SCHEDULE), schedules = DEMO_WINDOWS)
     @Test fun settings_dark_zh() = shot("settings_dark", "zh-rCN", dark = true, on = false, tab = Tab.SETTINGS)
     @Test fun about_dark_ru() = shot("about_dark", "ru", dark = true, on = false, pages = listOf(Page.ABOUT))
-    @Test fun homeSamsungRestart_dark_en() = shot("home_samsung_restart_dark", "en", dark = true, on = true, samsung = true)
-    @Test fun homeSamsungRestart_dark_ru() = shot("home_samsung_restart_dark", "ru", dark = true, on = true, samsung = true)
-    @Test fun homeSamsungRestart_dark_pt() = shot("home_samsung_restart_dark", "pt-rBR", dark = true, on = true, samsung = true)
+    @Test fun homeSamsungVolteForced_dark_en() = shot("home_samsung_volte_forced_dark", "en", dark = true, on = true, samsung = true)
+    @Test fun homeSamsungVolteForced_dark_ru() = shot("home_samsung_volte_forced_dark", "ru", dark = true, on = true, samsung = true)
+    @Test fun homeSamsungVolteForced_dark_pt() = shot("home_samsung_volte_forced_dark", "pt-rBR", dark = true, on = true, samsung = true)
     @Test fun homeSamsungCheckCalls_dark_en() = shot("home_samsung_check_calls_dark", "en", dark = true, on = true, samsung = true, samsungHint = RestartHint.CHECK_CALLS, samsungPolicy = ImsUnbindPolicy.ALLOWED)
     @Test fun homeSamsungCheckCalls_dark_ru() = shot("home_samsung_check_calls_dark", "ru", dark = true, on = true, samsung = true, samsungHint = RestartHint.CHECK_CALLS, samsungPolicy = ImsUnbindPolicy.ALLOWED)
     @Test fun homeSamsungCheckCalls_dark_pt() = shot("home_samsung_check_calls_dark", "pt-rBR", dark = true, on = true, samsung = true, samsungHint = RestartHint.CHECK_CALLS, samsungPolicy = ImsUnbindPolicy.ALLOWED)
@@ -110,7 +110,7 @@ class ScreenshotTest {
     @Test fun settings_dark_tr() = shot("settings_dark", "tr", dark = true, on = false, tab = Tab.SETTINGS)
     @Test fun schedule_dark_tr() = shot("schedule_dark", "tr", dark = true, on = false, pages = listOf(Page.SCHEDULE), schedules = DEMO_WINDOWS)
     @Test fun stats_dark_tr() = shot("stats_dark", "tr", dark = true, on = true, pages = listOf(Page.STATS))
-    @Test fun homeSamsungRestart_dark_tr() = shot("home_samsung_restart_dark", "tr", dark = true, on = true, samsung = true)
+    @Test fun homeSamsungVolteForced_dark_tr() = shot("home_samsung_volte_forced_dark", "tr", dark = true, on = true, samsung = true)
     @Test fun homeRestorePending_dark_tr() = shot("home_restore_pending_dark", "tr", dark = true, on = false, pendingRestore = true)
 
     /** 512×512 launcher icon for store listings (fastlane `images/icon.png`). */
@@ -137,7 +137,7 @@ class ScreenshotTest {
         listing: Int? = null,
         schedules: List<ScheduleEntry>? = null,
         samsung: Boolean = false,
-        samsungHint: RestartHint = RestartHint.NEEDED,
+        samsungHint: RestartHint = RestartHint.VOLTE_FORCED,
         samsungPolicy: ImsUnbindPolicy = ImsUnbindPolicy.ASK,
         pendingRestore: Boolean = false
     ) {
@@ -170,7 +170,7 @@ class ScreenshotTest {
         on: Boolean,
         schedules: List<ScheduleEntry>?,
         samsung: Boolean = false,
-        samsungHint: RestartHint = RestartHint.NEEDED,
+        samsungHint: RestartHint = RestartHint.VOLTE_FORCED,
         samsungPolicy: ImsUnbindPolicy = ImsUnbindPolicy.ASK,
         pendingRestore: Boolean = false
     ) {

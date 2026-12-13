@@ -309,8 +309,8 @@ class GhostModeControllerTest {
     @Test
     fun turnOff_usesAppliedPreset_evenIfSelectionChangedAfterwards() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "Package new state: disabled-user")
         controller.turnOn()
+        markImsDisabledByAnOlderVersion()
         // Simulates state written by an old version / another component while the mode is on.
         state.setActivePresetId(BuiltInPresets.ID_STOCK_PIXEL)
         state.setSimSlotMode(SimSlotMode.SIM_1)
@@ -374,7 +374,7 @@ class GhostModeControllerTest {
 
         controller.turnOn()
         assertTrue(shell.executed.indexOf("settings put system voicecall_type 1") <
-            shell.executed.indexOf("pm disable-user --user 0 ${BuiltInPresets.SAMSUNG_IMS_PACKAGE} || true"))
+            shell.executed.indexOf("cmd phone ims disable -s 0"))
         shell.executed.clear()
         controller.turnOff()
 
@@ -398,7 +398,6 @@ class GhostModeControllerTest {
     @Test
     fun turnOn_whenCarrierForcesVolteBack_warns() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
 
         val outcome = controller.turnOn()
@@ -409,22 +408,21 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun turnOn_volteForced_neverCrashesIms() = runTest {
+    fun turnOn_volteForced_neverCrashesOrDisablesIms() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("pidof", stdout = "1234")
 
         controller.turnOn()
 
         assertTrue(shell.executedMatching("am crash").isEmpty())
+        assertTrue(shell.executedMatching("pm disable-user").isEmpty())
         assertTrue(state.isOn.value)
     }
 
     @Test
     fun turnOn_savesStateBeforeTheVolteCheck() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         var onWhenChecked = false
         shell.onDynamic("settings get system voicecall_type") {
             onWhenChecked = state.isOn.value
@@ -435,13 +433,12 @@ class GhostModeControllerTest {
 
         // The last read is the VoLTE check; a reboot during its wait must not lose the snapshot.
         assertTrue(onWhenChecked)
-        assertTrue(state.appliedSnapshot.value?.disabledPackages?.isNotEmpty() == true)
+        assertNotNull(state.appliedSnapshot.value)
     }
 
     @Test
     fun turnOn_volteForced_unbindsCarrierImsService() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("get-ims-service -s 0 -c", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
         shell.on("set-ims-service", stdout = "true")
@@ -456,7 +453,6 @@ class GhostModeControllerTest {
     @Test
     fun turnOn_volteForced_alreadyUnbound_isSuccess() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("get-ims-service -s 0 -c", stdout = BuiltInPresets.NO_IMS_SERVICE)
 
@@ -468,9 +464,8 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun turnOn_volteForced_deviceBoundIms_stillAsksForReboot() = runTest {
+    fun turnOn_volteForced_deviceBoundIms_warnsCallsMayComeThrough() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("get-ims-service -s 0 -d", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
 
@@ -478,14 +473,15 @@ class GhostModeControllerTest {
 
         assertTrue(shell.executedMatching("set-ims-service").isEmpty())
         assertTrue(outcome is TurnOutcome.Partial && outcome.volteForcedOn)
+        assertEquals(RestartHint.VOLTE_FORCED, controller.restartHint())
         assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_IMS_UNBIND_FAILED })
     }
 
     @Test
-    fun turnOff_samsung_rebindsImsAfterEnablingIt() = runTest {
+    fun turnOff_samsungImsDisabledByAnOlderVersion_isEnabledBeforeRebinding() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         controller.turnOn()
+        markImsDisabledByAnOlderVersion()
         shell.executed.clear()
 
         controller.turnOff()
@@ -495,9 +491,14 @@ class GhostModeControllerTest {
         assertTrue(enable in 0 until rebind)
     }
 
+    /** What 0.3.6 and earlier saved after disabling Samsung's IMS app (#36). */
+    private fun markImsDisabledByAnOlderVersion() {
+        val snapshot = checkNotNull(state.appliedSnapshot.value)
+        state.markOn(snapshot.copy(disabledPackages = listOf(BuiltInPresets.SAMSUNG_IMS_PACKAGE)))
+    }
+
     private fun carrierForcesVolteWithCarrierBoundIms() {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("get-ims-service -s 0 -c", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
         shell.on("set-ims-service", stdout = "true")
@@ -531,7 +532,7 @@ class GhostModeControllerTest {
         assertEquals(ImsUnbindPolicy.ASK, state.imsUnbindPolicy.value)
         assertTrue(shell.executedMatching("set-ims-service").isEmpty())
         assertTrue(outcome is TurnOutcome.Partial && outcome.volteForcedOn)
-        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        assertEquals(RestartHint.VOLTE_FORCED, controller.restartHint())
         assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_IMS_UNBIND_ASK })
     }
 
@@ -580,7 +581,7 @@ class GhostModeControllerTest {
         controller.answerRebootQuestion(restartedByUser = false)
         controller.turnOff()
         controller.turnOn()
-        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        assertEquals(RestartHint.VOLTE_FORCED, controller.restartHint())
         shell.executed.clear()
 
         controller.allowUnbindingAgain()
@@ -616,7 +617,7 @@ class GhostModeControllerTest {
 
         assertEquals(ImsUnbindPolicy.BLOCKED_FOR_GOOD, state.imsUnbindPolicy.value)
         assertFalse(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
-        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        assertEquals(RestartHint.VOLTE_FORCED, controller.restartHint())
     }
 
     @Test
@@ -652,7 +653,7 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun callCheck_confirmed_stillAsksForARestartWhenUnbindingIsOff() = runTest {
+    fun callCheck_confirmed_stillWarnsWhenUnbindingIsOff() = runTest {
         carrierForcesVolteWithCarrierBoundIms()
         controller.turnOn()
         controller.confirmCallsBlocked()
@@ -663,37 +664,11 @@ class GhostModeControllerTest {
         controller.turnOn()
 
         assertEquals(ImsUnbindPolicy.ASK, state.imsUnbindPolicy.value)
-        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        assertEquals(RestartHint.VOLTE_FORCED, controller.restartHint())
     }
 
     @Test
-    fun unbinding_restartFromTheApp_isNotAskedAbout() = runTest {
-        carrierForcesVolteWithCarrierBoundIms()
-        controller.turnOn()
-
-        assertTrue(controller.restartPhone())
-        bootCount++
-        controller.checkRebootWhileUnbound()
-
-        assertTrue(shell.executed.contains(GhostModeController.RESTART_COMMAND))
-        assertEquals(ImsUnbindPolicy.ALLOWED, state.imsUnbindPolicy.value)
-    }
-
-    @Test
-    fun restartPhone_whenItFails_stillAsksAboutTheNextRestart() = runTest {
-        carrierForcesVolteWithCarrierBoundIms()
-        shell.on("svc power reboot", exitCode = 255)
-        controller.turnOn()
-
-        assertFalse(controller.restartPhone())
-        bootCount++
-        controller.checkRebootWhileUnbound()
-
-        assertEquals(ImsUnbindPolicy.ASK, state.imsUnbindPolicy.value)
-    }
-
-    @Test
-    fun turnOn_pidofFindsNothingRightAfterDisabling_stillUnbinds() = runTest {
+    fun turnOn_pidofFindsNothing_stillUnbinds() = runTest {
         // #21: 0.3.2 took an empty pidof for "stopped" and skipped the unbinding that worked in 0.2.6.
         carrierForcesVolteWithCarrierBoundIms()
         shell.on("pidof", exitCode = 1)
@@ -707,15 +682,23 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun reapplyAfterTheRestart_imsServiceGone_asksForNothing() = runTest {
-        // IMS bound by the device: no unbinding possible, so the first turn-on needs a restart.
-        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+    fun reapplyAfterTheRestart_customPresetDisablingIms_imsServiceGone_asksForNothing() = runTest {
+        // Only a custom preset can still disable Samsung's IMS app (#36). IMS bound by the device:
+        // no unbinding possible, so it takes a restart with the app disabled.
+        val samsung = checkNotNull(presets.getPreset(BuiltInPresets.ID_SAMSUNG_ONE_UI))
+        val custom = presets.saveCustomPreset(
+            samsung.copy(
+                isBuiltIn = false,
+                onCommands = samsung.onCommands + "pm disable-user --user 0 ${BuiltInPresets.SAMSUNG_IMS_PACKAGE} || true"
+            )
+        )
+        state.setActivePresetId(custom.id)
         shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("get-ims-service -s 0 -d", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
         shell.on("pidof", exitCode = 1)
         controller.turnOn()
-        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        assertEquals(RestartHint.VOLTE_FORCED, controller.restartHint())
 
         bootCount++
         val outcome = controller.reapply()
@@ -726,45 +709,26 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun reapplyAfterTheRestartButton_unbindsAgain_withoutTheCallCheck() = runTest {
-        carrierForcesVolteWithCarrierBoundIms()
-        shell.on("pidof", exitCode = 1)
-        controller.turnOn()
-        controller.restartPhone()
-        bootCount++
-        shell.executed.clear()
-
-        val outcome = controller.reapply()
-
-        assertTrue(shell.executed.contains("cmd phone ims set-ims-service -s 0 -c -f 0,1 none"))
-        assertTrue(outcome is TurnOutcome.Success)
-        assertEquals(RestartHint.NONE, controller.restartHint())
-    }
-
-    @Test
-    fun reapplyAfterTheRestart_imsServiceStillRunning_stillNeedsARestart() = runTest {
+    fun reapplyAfterTheRestart_deviceBoundIms_stillWarns() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("get-ims-service -s 0 -d", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
-        shell.on("pidof", stdout = "4321")
         controller.turnOn()
 
         bootCount++
         val outcome = controller.reapply()
 
         assertTrue(outcome is TurnOutcome.Partial && outcome.volteForcedOn)
-        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        assertEquals(RestartHint.VOLTE_FORCED, controller.restartHint())
     }
 
     @Test
     fun restartHint_lastsUntilTheRestartOrTurningOff() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "0")
         shell.on("get-ims-service -s 0 -d", stdout = BuiltInPresets.SAMSUNG_IMS_PACKAGE)
         controller.turnOn()
-        assertEquals(RestartHint.NEEDED, controller.restartHint())
+        assertEquals(RestartHint.VOLTE_FORCED, controller.restartHint())
 
         bootCount++
         assertEquals(RestartHint.NONE, controller.restartHint())
@@ -777,7 +741,6 @@ class GhostModeControllerTest {
     @Test
     fun turnOn_whenVolteSwitchSticks_isSuccess() = runTest {
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
-        shell.on("pm disable-user", stdout = "new state: disabled-user")
         shell.on("settings get system voicecall_type", stdout = "1")
 
         assertTrue(controller.turnOn() is TurnOutcome.Success)
@@ -826,7 +789,7 @@ class GhostModeControllerTest {
 
     @Test
     fun turnOn_whenNoImsPackageCouldBeDisabled_warnsImsStillActive() = runTest {
-        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+        state.setActivePresetId(BuiltInPresets.ID_ONEPLUS)
         // `|| true` keeps the exit code at 0 even though the package manager refused.
         shell.on("pm disable-user", stdout = "")
 
@@ -838,7 +801,8 @@ class GhostModeControllerTest {
     }
 
     @Test
-    fun samsung_disablesDiscoveredImsPackageOnce() = runTest {
+    fun samsung_neverDisablesImsPackages() = runTest {
+        // #36: a Galaxy S23 Ultra restarted in a loop with Samsung's IMS app disabled, even after uninstalling.
         state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
         shell.on("get-ims-service -s 0 -d", stdout = "${BuiltInPresets.SAMSUNG_IMS_PACKAGE}\n")
         shell.on("get-ims-service -s 1 -d", stdout = "com.samsung.ims.next\n")
@@ -847,8 +811,95 @@ class GhostModeControllerTest {
         val outcome = controller.turnOn()
 
         assertTrue(outcome is TurnOutcome.Success)
-        assertEquals(1, shell.executedMatching("disable-user --user 0 com\\.sec\\.imsservice").size)
-        assertEquals(1, shell.executedMatching("disable-user --user 0 com\\.samsung\\.ims\\.next").size)
+        assertTrue(shell.executedMatching("pm disable-user").isEmpty())
+    }
+
+    @Test
+    fun universal_onSamsung_leavesSamsungImsEnabled() = runTest {
+        shell.on("get-ims-service -s 0 -c", stdout = "${BuiltInPresets.SAMSUNG_IMS_PACKAGE}\n")
+        shell.on("get-ims-service -s 1 -d", stdout = "com.shannon.imsservice\n")
+        shell.on("pm disable-user", stdout = "new state: disabled-user")
+
+        controller.turnOn()
+
+        assertTrue(shell.executedMatching("disable-user --user 0 com\\.sec\\.imsservice").isEmpty())
+        assertEquals(1, shell.executedMatching("disable-user --user 0 com\\.shannon\\.imsservice").size)
+        assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_SAMSUNG_IMS_KEPT })
+    }
+
+    @Test
+    fun reapply_reEnablesSamsungImsDisabledByAnOlderVersion() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+        controller.turnOn()
+        markImsDisabledByAnOlderVersion()
+        shell.executed.clear()
+
+        controller.reapply()
+
+        assertTrue(shell.executed.contains("pm enable ${BuiltInPresets.SAMSUNG_IMS_PACKAGE}"))
+        assertEquals(emptyList<String>(), state.appliedSnapshot.value?.disabledPackages)
+        assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_SAMSUNG_IMS_REENABLED })
+    }
+
+    @Test
+    fun repairSamsungIms_reEnablesWhatAnOlderVersionDisabled_withoutTurningOff() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+        controller.turnOn()
+        markImsDisabledByAnOlderVersion()
+        shell.executed.clear()
+
+        controller.repairSamsungIms()
+
+        assertEquals(listOf("pm enable ${BuiltInPresets.SAMSUNG_IMS_PACKAGE}"), shell.executed)
+        assertTrue(state.isOn.value)
+        assertEquals(emptyList<String>(), state.appliedSnapshot.value?.disabledPackages)
+        assertTrue(state.logEntries.value.any { it.stdout == GhostModeController.NOTE_SAMSUNG_IMS_REENABLED })
+    }
+
+    @Test
+    fun repairSamsungIms_withNothingToRepair_runsNothing() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+        controller.turnOn()
+        shell.executed.clear()
+
+        controller.repairSamsungIms()
+        controller.turnOff()
+        shell.executed.clear()
+        controller.repairSamsungIms()
+
+        assertTrue(shell.executed.isEmpty())
+    }
+
+    @Test
+    fun repairSamsungIms_whenEnableFails_keepsItForTurningOff() = runTest {
+        state.setActivePresetId(BuiltInPresets.ID_SAMSUNG_ONE_UI)
+        controller.turnOn()
+        markImsDisabledByAnOlderVersion()
+        shell.on("pm enable", exitCode = 1)
+
+        controller.repairSamsungIms()
+
+        assertEquals(listOf(BuiltInPresets.SAMSUNG_IMS_PACKAGE), state.appliedSnapshot.value?.disabledPackages)
+    }
+
+    @Test
+    fun reapply_customPresetNamingSamsungIms_isNotReEnabled() = runTest {
+        val samsung = checkNotNull(presets.getPreset(BuiltInPresets.ID_SAMSUNG_ONE_UI))
+        val custom = presets.saveCustomPreset(
+            samsung.copy(
+                isBuiltIn = false,
+                onCommands = samsung.onCommands + "pm disable-user --user 0 ${BuiltInPresets.SAMSUNG_IMS_PACKAGE} || true"
+            )
+        )
+        state.setActivePresetId(custom.id)
+        shell.on("pm disable-user", stdout = "new state: disabled-user")
+        controller.turnOn()
+        shell.executed.clear()
+
+        controller.reapply()
+
+        assertTrue(shell.executedMatching("pm enable").isEmpty())
+        assertEquals(listOf(BuiltInPresets.SAMSUNG_IMS_PACKAGE), state.appliedSnapshot.value?.disabledPackages)
     }
 
     @Test
