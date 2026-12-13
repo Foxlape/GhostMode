@@ -6,10 +6,21 @@ Russian release notes for every version are published on the [Releases](https://
 
 ## [Unreleased]
 
+## [0.3.7] — 2026-12-13
+
 ### Added
+
+- **Ghost Mode can start Shizuku by itself.** With [thedjchi's Shizuku](https://github.com/thedjchi/Shizuku) and
+  [Shizuku Next](https://github.com/rushiranpise/Shizuku-Next), paste its auth token (Shizuku → View intents) in
+  Settings, and Ghost Mode tries to start Shizuku whenever it finds it stopped, including before a schedule turns the
+  mode on. The token is stored encrypted. Settings show this only when that Shizuku is installed; with the regular
+  Shizuku nothing changes. Contributed by [maartix1](https://github.com/maartix1) in
+  [#46](https://github.com/Foxlape/GhostMode/pull/46).
 
 - **Turkish.** Ghost Mode can now be switched to Turkish in Settings → Language
   ([#42](https://github.com/Foxlape/GhostMode/issues/42)).
+- **Polish.** Ghost Mode can now be switched to Polish in Settings → Language. Contributed by
+  [maartix1](https://github.com/maartix1) in [#47](https://github.com/Foxlape/GhostMode/pull/47).
 
 ### Fixed
 
@@ -17,10 +28,10 @@ Russian release notes for every version are published on the [Releases](https://
   went on even after Ghost Mode was uninstalled ([#36](https://github.com/Foxlape/GhostMode/issues/36)), and a Galaxy
   Z Fold restarted on every incoming call ([#7](https://github.com/Foxlape/GhostMode/issues/7)). The disabled state
   outlived the restart while Shizuku access didn't, so Ghost Mode couldn't undo it. The Samsung preset and the
-  Universal preset now leave the IMS app enabled, and if an older version disabled it, the new version turns it back on
-  by itself as soon as it has access: right after the update, at boot or when the app opens. On carriers that keep VoLTE on, Ghost Mode still unbinds the IMS service until the next restart
-  where that works; where it doesn't, the home screen now says that calls may come through instead of offering a
-  restart, which no longer helps.
+  Universal preset now leave the IMS app enabled, and if an older version disabled it, the new version turns it back
+  on by itself as soon as it has access: right after the update, at boot or when the app opens. On carriers that keep
+  VoLTE on, Ghost Mode still unbinds the IMS service until the next restart where that works; where it doesn't, the
+  home screen now says that calls may come through instead of offering a restart, which no longer helps.
 - **Works with OmniShizuku.** The OmniShizuku fork refused the name Ghost Mode gives its helper service, so every
   command failed with "Illegal characters in tag". The name now uses only the characters it accepts, and if a Shizuku
   fork still refuses the helper, commands run through Shizuku directly
@@ -487,6 +498,7 @@ First public release: Shizuku and root backends, presets for Pixel / AOSP, Xiaom
 Android 9–11, custom presets with JSON import/export, Quick Settings tile, home screen widget, daily schedule,
 usage statistics, English and Russian UI.
 
+[0.3.7]: https://github.com/Foxlape/GhostMode/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/Foxlape/GhostMode/compare/v0.3.5...v0.3.6
 [0.3.5]: https://github.com/Foxlape/GhostMode/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/Foxlape/GhostMode/compare/v0.3.3...v0.3.4

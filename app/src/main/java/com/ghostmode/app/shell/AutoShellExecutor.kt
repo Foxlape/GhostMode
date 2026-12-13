@@ -28,6 +28,7 @@ class AutoShellExecutor(
         if (root.probeRoot()) return true
         shizuku.refresh()
         if (shizuku.status.value == ShizukuStatus.READY) return true
+        if (shizuku.status.value == ShizukuStatus.NOT_RUNNING) shizuku.requestAutoStart()
         return withTimeoutOrNull(timeoutMs) {
             shizuku.status.first { it == ShizukuStatus.READY }
         } != null

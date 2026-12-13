@@ -1,0 +1,5 @@
+Samsung safety, Shizuku autostart, Turkish and Polish.
+• Samsung: the IMS app is no longer disabled, and the new version turns it back on if an older one did
+• Starts Shizuku by itself with thedjchi's Shizuku or Shizuku Next (by maartix1)
+• Works with the OmniShizuku fork
+• Turkish, and Polish (by maartix1)

@@ -210,6 +210,12 @@
     <!-- Settings -->
     <string name="settings_title">Ayarlar</string>
     <string name="settings_section_mode">Mod</string>
+    <string name="settings_shizuku_auto_start">Shizuku\'yu otomatik başlat</string>
+    <string name="settings_shizuku_auto_start_summary">Ghost Mode, Shizuku kapalıyken onu kendisi başlatabilir. Shizuku\'da “Görünüm amaçları”na dokunun, auth jetonunu kopyalayıp buraya yapıştırın.</string>
+    <string name="settings_shizuku_auth_label">auth jetonu</string>
+    <string name="settings_shizuku_auth_saved">Jeton kaydedildi.</string>
+    <string name="settings_shizuku_auth_missing">Kayıtlı jeton yok.</string>
+    <string name="settings_shizuku_auth_save_failed">Jeton kaydedilemedi. Tekrar deneyin.</string>
     <string name="settings_section_quick">Hızlı erişim</string>
     <string name="settings_section_appearance">Görünüm</string>
     <string name="settings_section_updates">Güncellemeler</string>
