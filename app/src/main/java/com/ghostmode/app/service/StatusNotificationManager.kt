@@ -31,10 +31,10 @@ object StatusNotificationManager {
         showStatus: Boolean,
         sinceMs: Long,
         needsReapply: Boolean,
-        needsRestart: Boolean = false
+        callsMayComeThrough: Boolean = false
     ) {
         val manager = NotificationManagerCompat.from(context)
-        val attention = needsReapply || needsRestart
+        val attention = needsReapply || callsMayComeThrough
         if (!isOn || (!showStatus && !attention)) {
             manager.cancel(NOTIFICATION_ID)
             return
@@ -58,12 +58,11 @@ object StatusNotificationManager {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notification_reapply_text)))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .addAction(R.drawable.ic_ghost, context.getString(R.string.action_reapply), actionIntent(context, NotificationActionReceiver.ACTION_REAPPLY, REQUEST_REAPPLY))
-        } else if (needsRestart) {
-            // No restart action here: restarting needs a confirmation, which the home screen asks for.
+        } else if (callsMayComeThrough) {
             builder
-                .setContentTitle(context.getString(R.string.notification_restart_title))
-                .setContentText(context.getString(R.string.notification_restart_text))
-                .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notification_restart_text)))
+                .setContentTitle(context.getString(R.string.notification_volte_forced_title))
+                .setContentText(context.getString(R.string.notification_volte_forced_text))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(context.getString(R.string.notification_volte_forced_text)))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
         } else {
             builder

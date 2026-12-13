@@ -102,7 +102,7 @@ class GhostActions(
             showStatus = state.notificationEnabled.value,
             sinceMs = state.isOnTimestampMs.value,
             needsReapply = controller.needsReapply(),
-            needsRestart = controller.restartHint() == RestartHint.NEEDED
+            callsMayComeThrough = controller.restartHint() == RestartHint.VOLTE_FORCED
         )
     }
 

@@ -117,6 +117,31 @@ class GhostModeController(
 
     suspend fun toggle(): TurnOutcome = if (state.isOn.value) turnOff() else turnOn()
 
+    /**
+     * Re-enables Samsung's IMS app that 0.3.6 and earlier disabled (#36, #7) as soon as the app has
+     * shell access: after the update, at boot and when the app opens, so nobody has to turn the mode
+     * off and on for it. Quiet: no busy state, and skipped while a turn-on or turn-off runs, since
+     * those re-enable it too.
+     */
+    suspend fun repairSamsungIms() {
+        if (!state.isOn.value) return
+        val snapshot = state.appliedSnapshot.value ?: return
+        val commands = presets.getPreset(snapshot.presetId)?.onCommands.orEmpty()
+        if (samsungImsToReEnable(snapshot.disabledPackages, commands).isEmpty()) return
+        if (!shell.awaitReady(readyTimeoutMs)) return
+        if (!mutex.tryLock()) return
+        try {
+            val current = state.appliedSnapshot.value ?: return
+            val disabledByUs = current.disabledPackages.toMutableSet()
+            reEnableSamsungIms(disabledByUs, commands)
+            if (disabledByUs.size != current.disabledPackages.size) {
+                state.markOn(current.copy(disabledPackages = current.disabledPackages.filter { it in disabledByUs }))
+            }
+        } finally {
+            mutex.unlock()
+        }
+    }
+
     /** `true` when the mode is on but a reboot has reverted the non-persistent commands. */
     fun needsReapply(): Boolean {
         if (!state.isOn.value) return false
@@ -135,19 +160,6 @@ class GhostModeController(
     }
 
     /**
-     * Restarts the phone from the home screen (#7). On Samsung with VoLTE forced by the carrier this
-     * is what stops the disabled IMS service. Remembered first, so the restart is never taken for a
-     * crash caused by the unbinding.
-     */
-    suspend fun restartPhone(): Boolean {
-        if (!shell.awaitReady(readyTimeoutMs)) return false
-        state.setRestartRequestedAtBoot(bootCount())
-        val result = execute(RESTART_COMMAND)
-        if (!result.isSuccess) state.setRestartRequestedAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
-        return result.isSuccess
-    }
-
-    /**
      * Safety net for [unbindCarrierImsService]. A restart while the IMS service was unbound may mean
      * the unbinding took the phone down, as `am crash` did in 0.2.5, or just that the user or
      * Samsung's auto restart rebooted it. Boot reasons can't tell these apart on Samsung, so the
@@ -160,7 +172,6 @@ class GhostModeController(
         if (unboundAt == AppliedSnapshot.BOOT_COUNT_UNKNOWN || current == AppliedSnapshot.BOOT_COUNT_UNKNOWN) return
         if (current == unboundAt) return
         state.setImsUnboundAtBoot(AppliedSnapshot.BOOT_COUNT_UNKNOWN)
-        if (state.restartRequestedAtBoot() == unboundAt) return
         if (state.imsUnbindPolicy.value != ImsUnbindPolicy.ALLOWED) return
         state.setImsUnbindPolicy(ImsUnbindPolicy.ASK)
         logNote(BuiltInPresets.UNBIND_CARRIER_IMS_COMMAND, NOTE_REBOOTED_WHILE_UNBOUND)
@@ -265,6 +276,7 @@ class GhostModeController(
 
         val alreadyDisabled = if (commands.any { PM_DISABLE.matches(it) }) listDisabledPackages() else emptySet()
         val disabledByUs = previous?.disabledPackages.orEmpty().toMutableSet()
+        reEnableSamsungIms(disabledByUs, commands)
         val targetedPackages = mutableSetOf<String>()
         val disabledPackages = mutableSetOf<String>()
         var anyPackageDisabled = false
@@ -306,7 +318,7 @@ class GhostModeController(
             unbound = true
         }
         // A restart with the package disabled stops the IMS service for good (#7), so after one there is
-        // nothing left to ask for. `pidof` only counts then: right after disabling it may catch the
+        // nothing left to ask for. Only custom presets disable Samsung's IMS app now (#36). `pidof` only counts then: right after disabling it may catch the
         // persistent service between being killed and restarted, and 0.3.2 trusting it skipped the
         // unbinding (#21).
         val stoppedByRestart = (volteForcedOn || unbound) &&
@@ -317,7 +329,7 @@ class GhostModeController(
         }
         if (state.isOn.value) {
             val hint = when {
-                volteForcedOn -> RestartHint.NEEDED
+                volteForcedOn -> RestartHint.VOLTE_FORCED
                 unbound && !stoppedByRestart && !state.callsConfirmedBlocked() -> RestartHint.CHECK_CALLS
                 else -> RestartHint.NONE
             }
@@ -332,9 +344,26 @@ class GhostModeController(
     }
 
     /**
+     * Older versions disabled Samsung's IMS app, which made Samsung phones restart on calls or in a
+     * loop (#36, #7). Re-enables it at the next turn-on or re-apply, unless the preset itself names it.
+     */
+    private suspend fun reEnableSamsungIms(disabledByUs: MutableSet<String>, commands: List<String>) {
+        val reEnabled = samsungImsToReEnable(disabledByUs, commands)
+            .filter { pkg -> execute("pm enable $pkg").isSuccess }
+        if (reEnabled.isEmpty()) return
+        disabledByUs -= reEnabled.toSet()
+        logNote(reEnabled.joinToString(), NOTE_SAMSUNG_IMS_REENABLED)
+    }
+
+    private fun samsungImsToReEnable(disabled: Collection<String>, commands: List<String>): List<String> {
+        val named = commands.mapNotNull { PM_DISABLE.matchEntire(it)?.groupValues?.get(1) }.toSet()
+        return disabled.filter { it in BuiltInPresets.SAMSUNG_IMS_PACKAGES && it !in named }
+    }
+
+    /**
      * Experimental (#7). Samsung binds its IMS app as the carrier ImsService. When the carrier
-     * forces VoLTE back on, that process keeps running even though the package is disabled (it is
-     * persistent), and killing it is not an option: crashing it with `am crash` (0.2.5) rebooted
+     * forces VoLTE back on, that process keeps running, and stopping it is not an option: crashing
+     * it with `am crash` (0.2.5) and disabling the package (0.3.6 and earlier, #36) restarted
      * phones. Overriding the carrier ImsService unbinds it from telephony instead, which normal
      * SIM and carrier changes do too. OFF clears the override, a reboot drops it.
      * `true` when at least one slot is unbound and no slot is left with a bound ImsService (a
@@ -466,14 +495,16 @@ class GhostModeController(
     private suspend fun resolveImsPackages(commands: List<String>, slots: List<Int>): List<String> {
         if (commands.none { it.contains(BuiltInPresets.IMS_PACKAGES_PLACEHOLDER) }) return commands
         val discovered = discoverImsPackages(slots)
-        // Presets that also name packages explicitly (Samsung) must not disable them twice.
+        // Presets that also name packages explicitly must not disable them twice.
         val explicit = commands.mapNotNull { PM_DISABLE.matchEntire(it)?.groupValues?.get(1) }.toSet()
-        val packages = discovered.filterNot { it in explicit }
+        val samsung = discovered.filter { it in BuiltInPresets.SAMSUNG_IMS_PACKAGES }
+        val packages = discovered.filterNot { it in explicit || it in samsung }
         return commands.flatMap { command ->
             if (!command.contains(BuiltInPresets.IMS_PACKAGES_PLACEHOLDER)) {
                 listOf(command)
             } else {
                 if (discovered.isEmpty()) logNote(command, NOTE_NO_IMS_PACKAGES)
+                if (samsung.isNotEmpty()) logNote(command, NOTE_SAMSUNG_IMS_KEPT)
                 packages.map { command.replace(BuiltInPresets.IMS_PACKAGES_PLACEHOLDER, it) }
             }
         }
@@ -522,6 +553,8 @@ class GhostModeController(
     private suspend fun legacySnapshot(): AppliedSnapshot? {
         val preset = resolveActivePreset() ?: return null
         val explicit = preset.onCommands.mapNotNull { PM_DISABLE.matchEntire(it)?.groupValues?.get(1) }
+        // The Samsung preset of those versions disabled Samsung's IMS app by name; it no longer does (#36).
+        val samsung = if (preset.id == BuiltInPresets.ID_SAMSUNG_ONE_UI) BuiltInPresets.SAMSUNG_IMS_PACKAGES else emptySet()
         val discovered = if (preset.onCommands.any { it.contains(BuiltInPresets.IMS_PACKAGES_PLACEHOLDER) }) {
             listDisabledPackages().filter { IMS_PACKAGE.containsMatchIn(it) }
         } else {
@@ -532,7 +565,7 @@ class GhostModeController(
             offCommands = preset.offCommands,
             slots = selectedSlots(),
             settingsOriginals = emptyMap(),
-            disabledPackages = (explicit + discovered).distinct(),
+            disabledPackages = (explicit + samsung + discovered).distinct(),
             bootCount = AppliedSnapshot.BOOT_COUNT_UNKNOWN,
             appliedAtMs = 0L
         )
@@ -632,28 +665,31 @@ class GhostModeController(
         const val NOTE_IMS_NOT_RUNNING =
             "The IMS service is disabled and not running, so VoLTE can't carry calls. No restart needed."
         const val NOTE_IMS_UNBOUND =
-            "Experimental: the IMS service was unbound from telephony instead, no restart needed. Call yourself to check; if calls still come through, restart the phone from the home screen."
+            "Experimental: the IMS service was unbound from telephony until the next restart. Call yourself to check."
         const val NOTE_IMS_UNBIND_FAILED =
-            "The IMS service could not be unbound from telephony, so a restart is needed."
+            "The IMS service could not be unbound from telephony, so calls may still come through."
         const val NOTE_REBOOTED_WHILE_UNBOUND =
             "The phone restarted while the IMS service was unbound. Ghost Mode won't unbind it again until you answer on the home screen whether you restarted the phone yourself."
         const val NOTE_IMS_UNBIND_ASK =
-            "Waiting for your answer on the home screen about the last restart, so the IMS service stays bound. A restart is needed instead."
+            "Waiting for your answer on the home screen about the last restart, so the IMS service stays bound and calls may still come through."
         const val NOTE_RESTORE_PENDING =
             "Not turned on: some settings from the last turn-off still need restoring. Retry or dismiss them on the home screen."
         const val NOTE_RESTORE_DISMISSED =
             "Dismissed the restore commands that failed. The settings they were meant to put back stay as they are."
         const val NOTE_IMS_UNBIND_BLOCKED =
-            "You said the phone restarted by itself while the IMS service was unbound, so Ghost Mode no longer unbinds it on this phone. A restart is needed instead."
+            "You said the phone restarted by itself while the IMS service was unbound, so Ghost Mode no longer unbinds it on this phone. Calls may still come through."
         const val NOTE_IMS_UNBIND_BLOCKED_FOR_GOOD =
-            "The phone restarted by itself again after you tried again, so Ghost Mode no longer unbinds the IMS service on this phone. A restart is needed instead."
+            "The phone restarted by itself again after you tried again, so Ghost Mode no longer unbinds the IMS service on this phone. Calls may still come through."
         const val NOTE_USER_RESTARTED =
             "You said you restarted the phone yourself, so Ghost Mode keeps unbinding the IMS service when the carrier forces VoLTE."
         const val NOTE_CALLS_CONFIRMED =
             "You checked that calls don't come through with the IMS service unbound, so Ghost Mode won't ask you to check again."
         const val NOTE_UNBIND_ALLOWED_AGAIN =
-            "You chose to try again without a restart, so Ghost Mode unbinds the IMS service again. If the phone then restarts by itself, it will ask you about it on the home screen."
-        const val RESTART_COMMAND = "svc power reboot"
+            "You chose to try again, so Ghost Mode unbinds the IMS service again. If the phone then restarts by itself, it will ask you about it on the home screen."
+        const val NOTE_SAMSUNG_IMS_KEPT =
+            "Samsung's IMS app is left enabled: with it disabled, Samsung phones restarted on calls or in a loop."
+        const val NOTE_SAMSUNG_IMS_REENABLED =
+            "Re-enabled Samsung's IMS app that an older Ghost Mode version disabled: with it disabled, Samsung phones restarted on calls or in a loop."
         const val NOTE_IMS_NOT_DISABLED =
             "None of these IMS packages could be disabled — calls over VoLTE / VoWiFi may still come through."
 

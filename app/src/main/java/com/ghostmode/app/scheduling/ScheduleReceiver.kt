@@ -26,6 +26,9 @@ class ScheduleReceiver : BroadcastReceiver() {
                     controller.checkRebootWhileUnbound()
                     if (controller.needsReapply()) reapply()
                 }
+                if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+                    controller.repairSamsungIms()
+                }
                 applySchedule(boundaryMs, context = appContext)
             } catch (error: Exception) {
                 Log.e(TAG, "Handling $action failed", error)

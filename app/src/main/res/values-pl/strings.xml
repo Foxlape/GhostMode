@@ -148,7 +148,7 @@
     <string name="preset_xiaomi_title">Xiaomi HyperOS / MIUI</string>
     <string name="preset_xiaomi_desc">Te same polecenia co w presecie Czysty Android. Ukryte menu sieci jest zablokowane w HyperOS, ale polecenia powłoki telefonii nadal działają.</string>
     <string name="preset_samsung_title">Samsung One UI</string>
-    <string name="preset_samsung_desc">Wyłącza VoLTE, połączenia wideo i Rozmowy przez Wi-Fi za pomocą przełączników Samsunga, blokuje sieć w trybie LTE i wyłącza pakiety IMS Samsunga. U operatorów wymagających VoLTE (np. Jio) może być konieczne ponowne uruchomienie telefonu — Ghost Mode wyświetli odpowiednią opcję na ekranie głównym.</string>
+    <string name="preset_samsung_desc">Wyłącza VoLTE, połączenia wideo i Rozmowy przez Wi-Fi za pomocą przełączników Samsunga i blokuje sieć w trybie LTE. U operatorów wymagających VoLTE (np. Jio) Ghost Mode dodatkowo odłącza usługę IMS Samsunga do następnego ponownego uruchomienia. Nigdy nie wyłącza aplikacji IMS: na niektórych telefonach Samsung powodowało to restarty.</string>
     <string name="preset_oneplus_title">OnePlus / OxygenOS</string>
     <string name="preset_oneplus_desc">Polecenia AOSP oraz wyłączenie usługi IMS Qualcomm (org.codeaurora.ims) lub MediaTek (com.mediatek.ims). Potwierdzono działanie na OnePlus 13.</string>
     <string name="preset_vivo_title">vivo / iQOO</string>
@@ -182,26 +182,21 @@
     <string name="message_no_preset">Nie znaleziono wybranego presetu.</string>
     <string name="message_all_failed">Polecenia nie powiodły się — niczego nie zmieniono.</string>
     <string name="message_partial_on">Ghost Mode jest włączony, ale część poleceń zakończyła się niepowodzeniem.</string>
-    <string name="message_volte_forced">Ghost Mode jest włączony, ale operator wymusza VoLTE, więc połączenia mogą nadal przychodzić do czasu ponownego uruchomienia telefonu.</string>
-    <string name="alert_restart_title">Uruchom ponownie, aby dokończyć</string>
-    <string name="alert_restart_text">Operator wymusza VoLTE, a usługa IMS Samsunga działa do ponownego uruchomienia telefonu, więc połączenia mogą nadal przychodzić. Po ponownym uruchomieniu Ghost Mode pozostanie włączony, a usługa nie uruchomi się ponownie.</string>
-    <string name="alert_restart_blocked_text">Operator wymusza VoLTE, więc połączenia mogą przychodzić do czasu ponownego uruchomienia telefonu. Metoda niewymagająca restartu została wyłączona na tym telefonie, ponieważ zgłoszono samoczynny restart podczas jej używania. Jeśli tak się nie stało, wybierz „Spróbuj ponownie”.</string>
-    <string name="alert_restart_blocked_for_good_text">Operator wymusza VoLTE, więc połączenia mogą przychodzić do czasu ponownego uruchomienia telefonu. Ten telefon uruchomił się samoczynnie dwa razy, gdy Ghost Mode blokował połączenia bez restartu, dlatego teraz wymagane jest ponowne uruchomienie.</string>
+    <string name="message_volte_forced">Ghost Mode jest włączony, ale operator wymusza VoLTE, więc połączenia mogą nadal przychodzić.</string>
+    <string name="alert_volte_forced_title">Połączenia mogą nadal przychodzić</string>
+    <string name="alert_volte_forced_text">Operator wymusza VoLTE, a usługa IMS Samsunga nadal jest podłączona, więc połączenia mogą przychodzić przez VoLTE.</string>
+    <string name="alert_volte_forced_blocked_text">Operator wymusza VoLTE, więc połączenia mogą przychodzić. Ghost Mode nie odłącza już usługi IMS Samsunga na tym telefonie, bo wskazano, że raz uruchomił się ponownie samoczynnie po odłączeniu. Jeśli tak nie było, wybierz „Spróbuj ponownie”.</string>
+    <string name="alert_volte_forced_blocked_for_good_text">Operator wymusza VoLTE, więc połączenia mogą przychodzić. Ten telefon dwa razy uruchomił się ponownie samoczynnie z odłączoną usługą IMS Samsunga, więc Ghost Mode już jej tu nie odłącza.</string>
     <string name="alert_check_calls_title">Sprawdź, czy połączenia są blokowane</string>
-    <string name="alert_check_calls_text">Operator wymusza VoLTE, dlatego Ghost Mode odłączył usługę IMS Samsunga, aby uniknąć restartu. Zadzwoń na ten telefon z innego urządzenia przy wyłączonym Wi-Fi. Jeśli nadal dzwoni, uruchom telefon ponownie. Jeśli nie, wybierz „Połączenia są blokowane” — ten komunikat nie pojawi się ponownie.</string>
-    <string name="action_restart">Uruchom ponownie</string>
+    <string name="alert_check_calls_text">Operator wymusza VoLTE, dlatego Ghost Mode odłączył usługę IMS Samsunga do następnego ponownego uruchomienia. Zadzwoń na ten telefon z innego urządzenia przy wyłączonym Wi-Fi. Jeśli nie dzwoni, wybierz „Połączenia są blokowane” i ten komunikat już się nie pojawi.</string>
     <string name="action_calls_blocked">Połączenia są blokowane</string>
     <string name="action_retry_without_restart">Spróbuj ponownie</string>
-    <string name="restart_dialog_title">Uruchomić telefon ponownie?</string>
-    <string name="restart_dialog_text">Ghost Mode pozostanie włączony po ponownym uruchomieniu.</string>
-    <string name="restart_dialog_shizuku">Shizuku zatrzymuje się po ponownym uruchomieniu telefonu. Uruchom je ponownie po restarcie, w przeciwnym razie Ghost Mode nie będzie można wyłączyć.</string>
     <string name="alert_reboot_question_title">Czy telefon został uruchomiony ponownie?</string>
-    <string name="alert_reboot_question_text">Telefon uruchomił się ponownie, gdy Ghost Mode blokował połączenia bez restartu. Jeśli stało się to samoczynnie, przyczyną mogła być ta metoda. Na tym telefonie Ghost Mode będzie teraz wymagał ponownego uruchomienia.</string>
+    <string name="alert_reboot_question_text">Telefon uruchomił się ponownie, gdy usługa IMS Samsunga była odłączona. Jeśli stało się to samoczynnie, przyczyną mogło być odłączenie i Ghost Mode przestanie to robić na tym telefonie.</string>
     <string name="action_restarted_by_itself">Nie, samoczynnie</string>
     <string name="action_restarted_by_me">Tak, przeze mnie</string>
-    <string name="message_restart_failed">Nie udało się ponownie uruchomić telefonu. Uruchom go ręcznie — Ghost Mode pozostanie włączony.</string>
-    <string name="notification_restart_title">Uruchom ponownie, aby dokończyć działanie Ghost Mode</string>
-    <string name="notification_restart_text">Operator wymusza VoLTE, więc połączenia mogą przychodzić do czasu ponownego uruchomienia telefonu.</string>
+    <string name="notification_volte_forced_title">Ghost Mode jest włączony, ale połączenia mogą przychodzić</string>
+    <string name="notification_volte_forced_text">Operator wymusza VoLTE.</string>
     <string name="message_ims_still_active">Ghost Mode jest włączony, ale nie udało się wyłączyć usługi IMS: połączenia przez VoLTE / Rozmowy przez Wi-Fi mogą nadal przychodzić. Sprawdź dziennik poleceń lub spróbuj użyć roota.</string>
     <string name="message_partial_off">Ghost Mode jest wyłączony, ale część poleceń przywracających ustawienia nie powiodła się.</string>
     <string name="restore_pending_title">Niektóre ustawienia nie zostały przywrócone</string>
@@ -265,12 +260,6 @@
     <string name="theme_dark">Ciemny</string>
     <string name="theme_light">Jasny</string>
     <string name="language_system">Domyślny systemowy</string>
-    <string name="language_polish" translatable="false">Polski</string>
-    <string name="language_english" translatable="false">English</string>
-    <string name="language_russian" translatable="false">Русский</string>
-    <string name="language_chinese_simplified" translatable="false">简体中文</string>
-    <string name="language_portuguese_brazil" translatable="false">Português (Brasil)</string>
-    <string name="language_arabic" translatable="false">العربية</string>
     <string name="update_idle">Dotknij, aby sprawdzić dostępność nowszej wersji na GitHubie</string>
     <string name="update_checking">Sprawdzanie…</string>
     <string name="update_up_to_date">Masz najnowszą wersję</string>

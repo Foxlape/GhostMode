@@ -124,6 +124,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     init {
         // The boot receiver may not have run (app force-stopped, or restricted by the vendor).
         controller.checkRebootWhileUnbound()
+        // Same for the update broadcast; also catches Shizuku started only after the update.
+        graph.scope.launch { controller.repairSamsungIms() }
     }
 
     fun answerRebootQuestion(restartedByUser: Boolean) = controller.answerRebootQuestion(restartedByUser)
@@ -134,13 +136,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun retryWithoutRestart() {
         controller.allowUnbindingAgain()
         reapply()
-    }
-
-    fun restartPhone() {
-        val restarted = graph.scope.async { controller.restartPhone() }
-        viewModelScope.launch {
-            if (!restarted.await()) messageChannel.send(UiMessage(R.string.message_restart_failed, showLogAction = true))
-        }
     }
 
     private val diagnosticsFlow = MutableStateFlow(DiagnosticsUiState())
