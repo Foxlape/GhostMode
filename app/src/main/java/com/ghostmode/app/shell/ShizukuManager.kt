@@ -101,33 +101,43 @@ open class ShizukuManager(
         statusFlow.value = computeStatus()
     }
 
-    /** True only for Shizuku builds that include the optional auto-start receiver. */
+    /** True when the installed Shizuku manager exposes its authenticated start receiver. */
     fun supportsAutoStart(): Boolean {
-        val ctx = context ?: return false
-        return try {
-            ctx.packageManager.getReceiverInfo(
-                ComponentName(SHIZUKU_PACKAGE, AUTO_START_RECEIVER),
-                0
-            )
-            true
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
-        } catch (_: RuntimeException) {
-            false
+        val pm = context?.packageManager ?: return false
+        return AUTO_START_TARGETS.any { target ->
+            try {
+                pm.getReceiverInfo(ComponentName(target.packageName, target.receiverClass), 0)
+                true
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            } catch (_: RuntimeException) {
+                false
+            }
         }
     }
 
-    /** Sends the package-scoped start broadcast when an auth value has been configured. */
+    /** Sends the authenticated start broadcast to the detected Shizuku manager. */
     fun requestAutoStart(): ShizukuAutoStartRequest {
         val ctx = context ?: return ShizukuAutoStartRequest.UNSUPPORTED
-        if (!supportsAutoStart()) return ShizukuAutoStartRequest.UNSUPPORTED
+        val pm = ctx.packageManager
+        val target = AUTO_START_TARGETS.firstOrNull { candidate ->
+            try {
+                pm.getReceiverInfo(ComponentName(candidate.packageName, candidate.receiverClass), 0)
+                true
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            } catch (_: RuntimeException) {
+                false
+            }
+        } ?: return ShizukuAutoStartRequest.UNSUPPORTED
+
         val auth = autoStartStore?.read()?.takeIf(String::isNotBlank)
             ?: return ShizukuAutoStartRequest.MISSING_AUTH
 
         return try {
             ctx.sendBroadcast(
-                Intent(AUTO_START_ACTION)
-                    .setComponent(ComponentName(SHIZUKU_PACKAGE, AUTO_START_RECEIVER))
+                Intent(target.action)
+                    .setComponent(ComponentName(target.packageName, target.receiverClass))
                     .putExtra(AUTO_START_AUTH_EXTRA, auth)
             )
             ShizukuAutoStartRequest.BROADCAST_SENT
@@ -331,14 +341,29 @@ open class ShizukuManager(
         const val PROCESS_NAME_SUFFIX = "service"
         const val PERMISSION_REQUEST_CODE = 101
         const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
-        const val AUTO_START_ACTION = "moe.shizuku.privileged.api.START"
+        const val SHIZUKU_PLUS_PACKAGE = "af.shizuku.plus.api"
+        const val AUTO_START_ACTION = "$SHIZUKU_PACKAGE.START"
         private const val AUTO_START_AUTH_EXTRA = "auth"
         private const val AUTO_START_RECEIVER = "moe.shizuku.manager.receiver.ManualStartReceiver"
+        private const val SHIZUKU_PLUS_START_RECEIVER = "af.shizuku.manager.receiver.ManualStartReceiver"
+        private data class AutoStartTarget(
+            val packageName: String,
+            val action: String,
+            val receiverClass: String
+        )
+        private val AUTO_START_TARGETS = listOf(
+            AutoStartTarget(SHIZUKU_PACKAGE, AUTO_START_ACTION, AUTO_START_RECEIVER),
+            AutoStartTarget(
+                SHIZUKU_PLUS_PACKAGE,
+                "$SHIZUKU_PLUS_PACKAGE.START",
+                SHIZUKU_PLUS_START_RECEIVER
+            )
+        )
         const val SHIZUKU_RELEASES_URL = "https://github.com/RikkaApps/Shizuku/releases/latest"
         const val SHIZUKU_SITE_URL = "https://shizuku.rikka.app/download/"
         const val NIGHTZUKU_PACKAGE = "kerneldroid.nightzuku"
         const val OMNISHIZUKU_PACKAGE = "com.krishna.omnishizuku"
-        val SHIZUKU_PACKAGES = listOf(SHIZUKU_PACKAGE, "rikka.sui", NIGHTZUKU_PACKAGE, OMNISHIZUKU_PACKAGE)
+        val SHIZUKU_PACKAGES = listOf(SHIZUKU_PACKAGE, SHIZUKU_PLUS_PACKAGE, "rikka.sui", NIGHTZUKU_PACKAGE, OMNISHIZUKU_PACKAGE)
         const val MIN_SHIZUKU_VERSION = 11
 
         /** A working user service connects in a second or two; past this, commands run directly. */
