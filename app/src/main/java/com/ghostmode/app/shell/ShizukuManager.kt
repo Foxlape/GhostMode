@@ -101,10 +101,10 @@ open class ShizukuManager(
         statusFlow.value = computeStatus()
     }
 
-    /** True when the installed Shizuku manager exposes its authenticated start receiver. */
-    fun supportsAutoStart(): Boolean {
-        val pm = context?.packageManager ?: return false
-        return AUTO_START_TARGETS.any { target ->
+    /** Finds a Shizuku manager that exposes its authenticated start receiver. */
+    private fun findAutoStartTarget(): AutoStartTarget? {
+        val pm = context?.packageManager ?: return null
+        return AUTO_START_TARGETS.firstOrNull { target ->
             try {
                 pm.getReceiverInfo(ComponentName(target.packageName, target.receiverClass), 0)
                 true
@@ -116,20 +116,13 @@ open class ShizukuManager(
         }
     }
 
+    /** True when an installed Shizuku manager exposes its authenticated start receiver. */
+    fun supportsAutoStart(): Boolean = findAutoStartTarget() != null
+
     /** Sends the authenticated start broadcast to the detected Shizuku manager. */
     fun requestAutoStart(): ShizukuAutoStartRequest {
         val ctx = context ?: return ShizukuAutoStartRequest.UNSUPPORTED
-        val pm = ctx.packageManager
-        val target = AUTO_START_TARGETS.firstOrNull { candidate ->
-            try {
-                pm.getReceiverInfo(ComponentName(candidate.packageName, candidate.receiverClass), 0)
-                true
-            } catch (_: PackageManager.NameNotFoundException) {
-                false
-            } catch (_: RuntimeException) {
-                false
-            }
-        } ?: return ShizukuAutoStartRequest.UNSUPPORTED
+        val target = findAutoStartTarget() ?: return ShizukuAutoStartRequest.UNSUPPORTED
 
         val auth = autoStartStore?.read()?.takeIf(String::isNotBlank)
             ?: return ShizukuAutoStartRequest.MISSING_AUTH
